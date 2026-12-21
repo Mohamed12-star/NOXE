@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../models/match_model.dart';
 import '../theme/app_theme.dart';
+import 'remote_image.dart';
 
-/// Renders one [MatchModel]: league header, teams with score/result
-/// pastille, and the bicolor prediction banner.
+const Color _cardBorder = Color(0xFF1A1A1A);
+
+/// Renders one [MatchModel] in the "PRONOS SÛRS" style: a white card with a
+/// dark outline, league (flag/logo + name) with the time chip and star, the
+/// two teams with their crest around the result mark, and the bicolor
+/// prediction banner (prediction on yellow, odds on green).
 class MatchPredictionCard extends StatelessWidget {
   final MatchModel match;
   final VoidCallback? onFavoriteToggle;
@@ -17,17 +22,48 @@ class MatchPredictionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final finished = match.status != MatchResultStatus.pending;
+    final score = match.parsedScore;
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: cardDecoration(radius: 20),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _cardBorder, width: 1.4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(match: match, onFavoriteToggle: onFavoriteToggle),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           _TeamsRow(match: match),
-          const SizedBox(height: 16),
+          // A result written in words (not a score like "2-0") goes under the teams.
+          if (finished && score == null && match.resultLabel.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: (match.status == MatchResultStatus.win
+                          ? AppColors.success
+                          : AppColors.fail)
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'Résultat : ${match.resultLabel}',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.teamName.copyWith(
+                    color: match.status == MatchResultStatus.win
+                        ? AppColors.success
+                        : AppColors.fail,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
           _PredictionBanner(prediction: match.prediction),
         ],
       ),
@@ -43,15 +79,22 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flag = match.flagEmoji.isEmpty
+        ? const SizedBox.shrink()
+        : Text(match.flagEmoji, style: const TextStyle(fontSize: 20));
     return Row(
       children: [
-        Text(match.flagEmoji, style: const TextStyle(fontSize: 18)),
-        const SizedBox(width: 8),
+        if (match.leagueLogoUrl.isNotEmpty)
+          RemoteImage(url: match.leagueLogoUrl, size: 28, fallback: flag)
+        else if (match.flagEmoji.isNotEmpty)
+          flag,
+        if (match.leagueLogoUrl.isNotEmpty || match.flagEmoji.isNotEmpty)
+          const SizedBox(width: 8),
+        // The competition name is always shown in full.
         Expanded(
           child: Text(
             match.leagueName,
             style: AppTextStyles.leagueName,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
         const SizedBox(width: 8),
@@ -59,17 +102,15 @@ class _Header extends StatelessWidget {
         const SizedBox(width: 8),
         GestureDetector(
           onTap: onFavoriteToggle,
-          child: Icon(
-            match.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-            color: const Color(0xFFFFC107),
-            size: 22,
-          ),
+          child: const Icon(Icons.star_border_rounded, color: Color(0xFFFFB300), size: 26),
         ),
       ],
     );
   }
 }
 
+/// Light chip with the kick-off time: a green check once the match is
+/// settled, a clock while it is still pending.
 class _StatusChip extends StatelessWidget {
   final MatchResultStatus status;
   final String time;
@@ -78,35 +119,26 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final IconData icon;
-    final Color color;
-    switch (status) {
-      case MatchResultStatus.win:
-        icon = Icons.check_rounded;
-        color = AppColors.success;
-        break;
-      case MatchResultStatus.loss:
-        icon = Icons.close_rounded;
-        color = AppColors.fail;
-        break;
-      case MatchResultStatus.pending:
-        icon = Icons.access_time_rounded;
-        color = AppColors.primaryDark;
-        break;
-    }
-
+    final finished = status != MatchResultStatus.pending;
+    final color = finished ? AppColors.success : AppColors.primaryDark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFFF1F3F5),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 4),
-          Text(time, style: AppTextStyles.chip.copyWith(color: color)),
+          Icon(finished ? Icons.check_rounded : Icons.access_time_rounded,
+              size: 14, color: color),
+          if (time.isNotEmpty) ...[
+            const SizedBox(width: 4),
+            Text(
+              time,
+              style: AppTextStyles.chip.copyWith(color: const Color(0xFF555B63)),
+            ),
+          ],
         ],
       ),
     );
@@ -121,12 +153,38 @@ class _TeamsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: _TeamColumn(team: match.homeTeam)),
-        _ScoreBlock(match: match),
+        // Aligned with the crests, not with the (variable) team names.
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: _ScoreBlock(match: match),
+        ),
         Expanded(child: _TeamColumn(team: match.awayTeam)),
       ],
     );
+  }
+}
+
+/// The team's crest when we have one, otherwise a circle with its initials.
+class _TeamLogo extends StatelessWidget {
+  final TeamModel team;
+
+  const _TeamLogo({required this.team});
+
+  @override
+  Widget build(BuildContext context) {
+    final initialsAvatar = CircleAvatar(
+      radius: 26,
+      backgroundColor: team.logoColor.withValues(alpha: 0.12),
+      child: Text(
+        team.initials,
+        style: AppTextStyles.teamName.copyWith(color: team.logoColor),
+      ),
+    );
+    if (team.logoUrl.isEmpty) return SizedBox(height: 52, child: initialsAvatar);
+    return RemoteImage(url: team.logoUrl, size: 52, fallback: initialsAvatar);
   }
 }
 
@@ -139,20 +197,12 @@ class _TeamColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        CircleAvatar(
-          radius: 22,
-          backgroundColor: team.logoColor.withValues(alpha: 0.12),
-          child: Text(
-            team.initials,
-            style: AppTextStyles.teamName.copyWith(color: team.logoColor),
-          ),
-        ),
+        _TeamLogo(team: team),
         const SizedBox(height: 6),
+        // The full team name is shown (it wraps on several lines if needed).
         Text(
           team.name,
           textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: AppTextStyles.teamName,
         ),
       ],
@@ -160,6 +210,8 @@ class _TeamColumn extends StatelessWidget {
   }
 }
 
+/// Result mark between the teams: ✓ (won), ✗ (lost) or a clock (pending),
+/// with the score on each side when the result was typed as "2-0".
 class _ScoreBlock extends StatelessWidget {
   final MatchModel match;
 
@@ -183,22 +235,27 @@ class _ScoreBlock extends StatelessWidget {
         color = AppColors.primaryDark;
         break;
     }
+    final score = match.status == MatchResultStatus.pending ? null : match.parsedScore;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('${match.homeScore}', style: AppTextStyles.score),
-          const SizedBox(width: 8),
+          if (score != null) ...[
+            Text('${score.$1}', style: AppTextStyles.score),
+            const SizedBox(width: 8),
+          ],
           Container(
-            width: 26,
-            height: 26,
+            width: 30,
+            height: 30,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            child: Icon(icon, size: 16, color: Colors.white),
+            child: Icon(icon, size: 18, color: Colors.white),
           ),
-          const SizedBox(width: 8),
-          Text('${match.awayScore}', style: AppTextStyles.score),
+          if (score != null) ...[
+            const SizedBox(width: 8),
+            Text('${score.$2}', style: AppTextStyles.score),
+          ],
         ],
       ),
     );
@@ -213,36 +270,42 @@ class _PredictionBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
-      child: SizedBox(
-        height: 44,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              flex: 7,
-              child: Container(
-                color: AppColors.primary,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  prediction.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.predictionLabel,
+      borderRadius: BorderRadius.circular(10),
+      // The banner grows with the text: the whole prediction is always
+      // readable, on any screen width (no "Deux équipes mar…").
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 42),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 8,
+                child: Container(
+                  color: AppColors.primary,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Text(
+                    prediction.label,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.predictionLabel,
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Container(
-                color: AppColors.success,
-                alignment: Alignment.center,
-                child: Text(prediction.oddsLabel, style: AppTextStyles.odds),
+              Expanded(
+                flex: 2,
+                child: Container(
+                  color: AppColors.success,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(prediction.oddsLabel, style: AppTextStyles.odds),
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

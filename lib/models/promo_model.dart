@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/locale_controller.dart';
 
 /// The promo code shown on the CODE PROMO tab.
-const String kPromoCode = 'NOXE';
+const String kPromoCode = 'N23';
 
 /// Ordered steps shown under "Comment utiliser le code ?", translated into
 /// the app's current language.

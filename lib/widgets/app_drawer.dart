@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../auth/auth_controller.dart';
 import '../auth/user_role.dart';
 import '../l10n/locale_controller.dart';
+import '../screens/privacy_policy_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/terms_of_use_screen.dart';
 import '../theme/app_theme.dart';
 import 'language_picker_sheet.dart';
 import 'notifications_sheet.dart';
@@ -21,6 +24,38 @@ class AppDrawer extends StatelessWidget {
 
   const AppDrawer({super.key, required this.onGoHome});
 
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer mon compte ?'),
+        content: const Text(
+          'Votre profil et votre compte seront supprimés définitivement. '
+          'Votre abonnement VIP en cours sera perdu.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer', style: TextStyle(color: AppColors.fail)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final error = await authController.deleteAccount();
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    } else {
+      navigator.popUntil((route) => route.isFirst);
+    }
+  }
+
   String _planLabel(UserRole role) {
     switch (role) {
       case UserRole.admin:
@@ -32,12 +67,6 @@ class AppDrawer extends StatelessWidget {
     }
   }
 
-  void _comingSoon(BuildContext context, String label) {
-    Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(tr('comingSoon', {'label': label}))),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +103,7 @@ class AppDrawer extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('NOXE Pronos', style: AppTextStyles.leagueName.copyWith(fontSize: 16)),
+                      Text('N23 Pronos', style: AppTextStyles.leagueName.copyWith(fontSize: 16)),
                       const SizedBox(height: 3),
                       ListenableBuilder(
                         listenable: authController,
@@ -119,7 +148,7 @@ class AppDrawer extends StatelessWidget {
               iconBg: const Color(0xFFFDE4E4),
               iconColor: const Color(0xFFE53935),
               title: tr('drawer_deleteAccount'),
-              onTap: () => _comingSoon(context, tr('drawer_deleteAccount')),
+              onTap: () => _confirmDeleteAccount(context),
             ),
             _DrawerTile(
               icon: Icons.notifications_none_rounded,
@@ -136,14 +165,24 @@ class AppDrawer extends StatelessWidget {
               iconBg: const Color(0xFFEFF6D9),
               iconColor: const Color(0xFF9CCC3C),
               title: tr('drawer_privacy'),
-              onTap: () => _comingSoon(context, tr('drawer_privacy')),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+                );
+              },
             ),
             _DrawerTile(
               icon: Icons.description_outlined,
               iconBg: const Color(0xFFE3EEFD),
               iconColor: const Color(0xFF3B82F6),
               title: tr('drawer_eula'),
-              onTap: () => _comingSoon(context, tr('drawer_eula')),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const TermsOfUseScreen()),
+                );
+              },
             ),
             const SizedBox(height: 20),
             _SectionTitle(tr('drawer_links')),
@@ -152,7 +191,10 @@ class AppDrawer extends StatelessWidget {
               iconBg: const Color(0xFFE3EEFD),
               iconColor: const Color(0xFF3B82F6),
               title: tr('drawer_telegram'),
-              onTap: () => _comingSoon(context, tr('drawer_telegram')),
+              onTap: () {
+                Navigator.of(context).pop();
+                launchUrl(Uri.parse('https://t.me/n23pronos'), mode: LaunchMode.externalApplication);
+              },
             ),
             _DrawerTile(
               icon: Icons.info_outline_rounded,
@@ -163,7 +205,7 @@ class AppDrawer extends StatelessWidget {
                 Navigator.of(context).pop();
                 showAboutDialog(
                   context: context,
-                  applicationName: 'NOXE Pronos',
+                  applicationName: 'N23 Pronos',
                   applicationVersion: '1.0.0',
                 );
               },

@@ -6,6 +6,10 @@ import '../theme/app_theme.dart';
 /// The 4 sections reachable from the app's root bottom navigation.
 enum MainTab { gratuit, codePromo, vip, annonces }
 
+/// Set a tab here to make the root screen switch to it (e.g. the profile's
+/// "Voir VIP" button). The root screen resets it to null once handled.
+final ValueNotifier<MainTab?> tabRequest = ValueNotifier<MainTab?>(null);
+
 class _TabSpec {
   final String emoji;
   final String labelKey;
@@ -77,14 +81,18 @@ class MainBottomNav extends StatelessWidget {
                     children: [
                       Text(spec.emoji, style: const TextStyle(fontSize: 20)),
                       const SizedBox(height: 4),
-                      Text(
-                        tr(spec.labelKey),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.chip.copyWith(
-                          color: isActive ? spec.color : AppColors.textGrey,
-                          fontWeight: FontWeight.w700,
+                      // The name shrinks to fit instead of being cut ("CODE PRO…")
+                      // on small phones, long translations and big fonts.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          tr(spec.labelKey),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          style: AppTextStyles.chip.copyWith(
+                            color: isActive ? spec.color : AppColors.textGrey,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],

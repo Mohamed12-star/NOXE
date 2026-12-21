@@ -88,7 +88,13 @@ class AnnouncementCard extends StatefulWidget {
 
   /// Called with the reply's id (the announcement id is already known here).
   final ValueChanged<String> onToggleReplyLike;
-  final void Function(String message) onReply;
+
+  /// Called with the message and, for the admin, the team profile chosen to
+  /// answer as (null for a regular user's private reply).
+  final void Function(String message, String? teamProfile) onReply;
+
+  /// Team profiles the admin can answer as. Empty for regular users.
+  final List<String> teamProfiles;
 
   const AnnouncementCard({
     super.key,
@@ -96,6 +102,7 @@ class AnnouncementCard extends StatefulWidget {
     required this.onToggleLike,
     required this.onToggleReplyLike,
     required this.onReply,
+    this.teamProfiles = const [],
   });
 
   @override
@@ -105,6 +112,7 @@ class AnnouncementCard extends StatefulWidget {
 class _AnnouncementCardState extends State<AnnouncementCard> {
   bool _repliesExpanded = false;
   final _replyController = TextEditingController();
+  String? _selectedProfile;
 
   @override
   void dispose() {
@@ -114,7 +122,12 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
 
   void _submitReply() {
     if (_replyController.text.trim().isEmpty) return;
-    widget.onReply(_replyController.text);
+    final profile = widget.teamProfiles.isEmpty
+        ? null
+        : (widget.teamProfiles.contains(_selectedProfile)
+            ? _selectedProfile
+            : widget.teamProfiles.first);
+    widget.onReply(_replyController.text, profile);
     _replyController.clear();
     FocusScope.of(context).unfocus();
   }
@@ -235,6 +248,36 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
             ),
             const SizedBox(height: 10),
           ],
+          if (widget.teamProfiles.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Row(
+                children: [
+                  const Text(
+                    'Répondre en tant que :',
+                    style: TextStyle(color: SocialFeedColors.textSecondary, fontSize: 12),
+                  ),
+                  const SizedBox(width: 8),
+                  DropdownButton<String>(
+                    value: widget.teamProfiles.contains(_selectedProfile)
+                        ? _selectedProfile
+                        : widget.teamProfiles.first,
+                    isDense: true,
+                    dropdownColor: SocialFeedColors.card,
+                    style: const TextStyle(
+                      color: SocialFeedColors.header,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                    items: [
+                      for (final p in widget.teamProfiles)
+                        DropdownMenuItem(value: p, child: Text(p)),
+                    ],
+                    onChanged: (p) => setState(() => _selectedProfile = p),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
@@ -300,6 +343,24 @@ class _ReplyTile extends StatelessWidget {
                   fontSize: 13,
                 ),
               ),
+              if (reply.isTeam) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: SocialFeedColors.header,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    'Équipe',
+                    style: TextStyle(
+                      color: SocialFeedColors.onHeader,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(width: 8),
               Text(
                 _relativeTime(reply.createdAt),
@@ -312,14 +373,16 @@ class _ReplyTile extends StatelessWidget {
             reply.message,
             style: const TextStyle(color: SocialFeedColors.textPrimary, fontSize: 13, height: 1.4),
           ),
-          const SizedBox(height: 6),
-          _ReactionButton(
-            icon: Icons.favorite_border_rounded,
-            activeIcon: Icons.favorite_rounded,
-            active: reply.likedByMe,
-            count: reply.likeCount,
-            onTap: onToggleLike,
-          ),
+          if (!reply.isTeam) ...[
+            const SizedBox(height: 6),
+            _ReactionButton(
+              icon: Icons.favorite_border_rounded,
+              activeIcon: Icons.favorite_rounded,
+              active: reply.likedByMe,
+              count: reply.likeCount,
+              onTap: onToggleLike,
+            ),
+          ],
         ],
       ),
     );

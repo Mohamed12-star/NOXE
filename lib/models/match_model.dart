@@ -42,10 +42,15 @@ class TeamModel {
 
   final Color logoColor;
 
+  /// Optional crest image URL. When missing or failing to load, the initials
+  /// circle is shown instead.
+  final String logoUrl;
+
   const TeamModel({
     required this.name,
     required this.initials,
     required this.logoColor,
+    this.logoUrl = '',
   });
 }
 
@@ -71,6 +76,9 @@ class MatchModel {
   final String id;
   final String leagueName;
   final String flagEmoji;
+
+  /// Optional competition emblem image URL (shown instead of the emoji).
+  final String leagueLogoUrl;
   final String time;
   final MatchResultStatus status;
   final TeamModel homeTeam;
@@ -87,16 +95,40 @@ class MatchModel {
     required this.id,
     required this.leagueName,
     required this.flagEmoji,
+    this.leagueLogoUrl = '',
     required this.time,
     required this.status,
     required this.homeTeam,
     required this.awayTeam,
-    this.homeScore = 0,
-    this.awayScore = 0,
+    this.homeScore = -1,
+    this.awayScore = -1,
     this.isFavorite = false,
     required this.prediction,
     this.isLocked = false,
+    this.resultText = '',
   });
+
+  /// Result typed freely by the admin once the prediction is settled
+  /// (letters or numbers, e.g. "2-0" or "Victoire de PSG"). Empty = none.
+  final String resultText;
+
+  /// The result as two numbers when it was typed like "2-0" (or "2:1"), or came
+  /// from the old numeric score; null when it is written in words.
+  (int, int)? get parsedScore {
+    final m = RegExp(r'^\s*(\d{1,3})\s*[-–:]\s*(\d{1,3})\s*$').firstMatch(resultText);
+    if (m != null) return (int.parse(m.group(1)!), int.parse(m.group(2)!));
+    if (resultText.trim().isEmpty && hasScore) return (homeScore, awayScore);
+    return null;
+  }
+
+  /// What to show as the result: the typed text, else the old numeric score.
+  String get resultLabel => resultText.trim().isNotEmpty
+      ? resultText.trim()
+      : (hasScore ? '$homeScore-$awayScore' : '');
+
+  /// A score is only shown once the admin typed one (negative = none).
+  /// Many predictions are options (e.g. "Plus de 1.5 buts"), not scores.
+  bool get hasScore => homeScore >= 0 && awayScore >= 0;
 }
 
 /// Menu entry shown on the main menu screen.
@@ -115,34 +147,19 @@ class MenuCategoryItem {
 /// Categories shown on the GRATUIT tab.
 const List<MenuCategoryItem> mockGratuitCategories = [
   MenuCategoryItem(
-    title: 'PRONOS RECOMMANDÉS',
-    icon: Icons.shield_rounded,
-    iconColor: Color(0xFF2ECE89),
-  ),
-  MenuCategoryItem(
-    title: 'PLUS/MOINS DE BUTS',
-    icon: Icons.sports_soccer_rounded,
-    iconColor: Color(0xFFAB47BC),
-  ),
-  MenuCategoryItem(
-    title: 'MATCH SIMPLE',
+    title: 'COTE 1,5+',
     icon: Icons.stadium_rounded,
     iconColor: Color(0xFF5C6BC0),
   ),
   MenuCategoryItem(
-    title: 'TOP 5 DU JOUR',
+    title: 'COTE 2+',
+    icon: Icons.shield_rounded,
+    iconColor: Color(0xFF2ECE89),
+  ),
+  MenuCategoryItem(
+    title: 'COTE 5+',
     icon: Icons.star_rounded,
     iconColor: Color(0xFFFFD54F),
-  ),
-  MenuCategoryItem(
-    title: 'SCORE EXACT',
-    icon: Icons.scoreboard_rounded,
-    iconColor: Color(0xFF26A69A),
-  ),
-  MenuCategoryItem(
-    title: 'BASKETBALL',
-    icon: Icons.sports_basketball_rounded,
-    iconColor: Color(0xFFFF7043),
   ),
 ];
 
@@ -150,357 +167,28 @@ const List<MenuCategoryItem> mockGratuitCategories = [
 /// "VIP" suffix), plus categories exclusive to VIP members.
 const List<MenuCategoryItem> mockVipCategories = [
   MenuCategoryItem(
-    title: 'PRONOS RECOMMANDÉS VIP',
-    icon: Icons.shield_rounded,
-    iconColor: Color(0xFF2ECE89),
-  ),
-  MenuCategoryItem(
-    title: 'PLUS/MOINS DE BUTS VIP',
-    icon: Icons.sports_soccer_rounded,
-    iconColor: Color(0xFFAB47BC),
-  ),
-  MenuCategoryItem(
-    title: 'MATCH SIMPLE VIP',
+    title: 'COTE 1,5+ VIP',
     icon: Icons.stadium_rounded,
     iconColor: Color(0xFF5C6BC0),
   ),
   MenuCategoryItem(
-    title: 'TOP 5 DU JOUR VIP',
+    title: 'COTE 2+ VIP',
+    icon: Icons.shield_rounded,
+    iconColor: Color(0xFF2ECE89),
+  ),
+  MenuCategoryItem(
+    title: 'COTE 5+ VIP',
     icon: Icons.star_rounded,
     iconColor: Color(0xFFFFD54F),
   ),
   MenuCategoryItem(
-    title: 'SCORE EXACT VIP',
-    icon: Icons.scoreboard_rounded,
-    iconColor: Color(0xFF26A69A),
-  ),
-  MenuCategoryItem(
-    title: 'BASKETBALL VIP',
-    icon: Icons.sports_basketball_rounded,
-    iconColor: Color(0xFFFF7043),
+    title: 'COTE 50+ VIP',
+    icon: Icons.local_fire_department_rounded,
+    iconColor: Color(0xFFE53935),
   ),
   MenuCategoryItem(
     title: 'DÉFI MONTANT VIP',
     icon: Icons.savings_rounded,
     iconColor: Color(0xFFFFB74D),
   ),
-  MenuCategoryItem(
-    title: '+50 ODDS VIP',
-    icon: Icons.local_fire_department_rounded,
-    iconColor: Color(0xFFE53935),
-  ),
-  MenuCategoryItem(
-    title: 'HT/FT VIP',
-    icon: Icons.schedule_rounded,
-    iconColor: Color(0xFF7E57C2),
-  ),
 ];
-
-const _vitoria = TeamModel(
-  name: 'Vitória',
-  initials: 'VIT',
-  logoColor: Color(0xFF212121),
-);
-const _gremio = TeamModel(
-  name: 'Grêmio',
-  initials: 'GRE',
-  logoColor: Color(0xFF1565C0),
-);
-const _elche = TeamModel(
-  name: 'Elche',
-  initials: 'ELC',
-  logoColor: Color(0xFF2E7D32),
-);
-const _realSociedad = TeamModel(
-  name: 'Real Sociedad',
-  initials: 'RSO',
-  logoColor: Color(0xFF0D47A1),
-);
-const _estoril = TeamModel(
-  name: 'Estoril Praia',
-  initials: 'EST',
-  logoColor: Color(0xFFFFC107),
-);
-const _arouca = TeamModel(
-  name: 'Arouca',
-  initials: 'ARO',
-  logoColor: Color(0xFFFFEB3B),
-);
-const _udinese = TeamModel(
-  name: 'Udinese',
-  initials: 'UDI',
-  logoColor: Color(0xFF212121),
-);
-const _lazio = TeamModel(
-  name: 'Lazio',
-  initials: 'LAZ',
-  logoColor: Color(0xFF64B5F6),
-);
-const _getafe = TeamModel(
-  name: 'Getafe',
-  initials: 'GET',
-  logoColor: Color(0xFF1565C0),
-);
-const _celta = TeamModel(
-  name: 'Celta',
-  initials: 'CEL',
-  logoColor: Color(0xFF63992B),
-);
-
-/// "PRONOS RECOMMANDÉS" — finished matches with a settled prediction (07 Sep 2026).
-final List<MatchModel> mockSureMatches = [
-  MatchModel(
-    id: 'sure-1',
-    leagueName: 'Campeonato Brasileiro Série A',
-    flagEmoji: '🇧🇷',
-    time: '23:00',
-    status: MatchResultStatus.loss,
-    homeTeam: _vitoria,
-    awayTeam: _gremio,
-    homeScore: 1,
-    awayScore: 0,
-    isFavorite: true,
-    prediction: const PredictionModel(labelKey: 'pred_over15', odds: 1.33),
-  ),
-  MatchModel(
-    id: 'sure-2',
-    leagueName: 'Primera Division',
-    flagEmoji: '🇪🇸',
-    time: '19:30',
-    status: MatchResultStatus.win,
-    homeTeam: _elche,
-    awayTeam: _realSociedad,
-    homeScore: 2,
-    awayScore: 3,
-    isFavorite: true,
-    prediction:
-        const PredictionModel(labelKey: 'pred_bttsYes', odds: 1.61),
-  ),
-  MatchModel(
-    id: 'sure-3',
-    leagueName: 'Primeira Liga',
-    flagEmoji: '🇵🇹',
-    time: '19:15',
-    status: MatchResultStatus.loss,
-    homeTeam: _estoril,
-    awayTeam: _arouca,
-    homeScore: 0,
-    awayScore: 0,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_asianTotal',
-      labelArgs: {'line': '+1.75'},
-      odds: 1.30,
-    ),
-  ),
-  MatchModel(
-    id: 'sure-4',
-    leagueName: 'Serie A',
-    flagEmoji: '🇮🇹',
-    time: '18:45',
-    status: MatchResultStatus.win,
-    homeTeam: _udinese,
-    awayTeam: _lazio,
-    homeScore: 1,
-    awayScore: 2,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'Lazio'},
-      odds: 2.05,
-    ),
-  ),
-];
-
-/// "MATCH SIMPLE" — finished matches, simple 1X2-style prediction (07 Sep 2026).
-final List<MatchModel> mockSimpleMatches = [
-  MatchModel(
-    id: 'simple-1',
-    leagueName: 'Campeonato Brasileiro Série A',
-    flagEmoji: '🇧🇷',
-    time: '23:00',
-    status: MatchResultStatus.win,
-    homeTeam: _vitoria,
-    awayTeam: _gremio,
-    homeScore: 1,
-    awayScore: 0,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'Vitória'},
-      odds: 1.76,
-    ),
-  ),
-  MatchModel(
-    id: 'simple-2',
-    leagueName: 'Primera Division',
-    flagEmoji: '🇪🇸',
-    time: '19:30',
-    status: MatchResultStatus.loss,
-    homeTeam: _elche,
-    awayTeam: _realSociedad,
-    homeScore: 2,
-    awayScore: 3,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'Elche'},
-      odds: 1.76,
-    ),
-  ),
-  MatchModel(
-    id: 'simple-3',
-    leagueName: 'Primeira Liga',
-    flagEmoji: '🇵🇹',
-    time: '19:15',
-    status: MatchResultStatus.loss,
-    homeTeam: _estoril,
-    awayTeam: _arouca,
-    homeScore: 0,
-    awayScore: 0,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'Arouca'},
-      odds: 1.82,
-    ),
-  ),
-  MatchModel(
-    id: 'simple-4',
-    leagueName: 'Primera Division',
-    flagEmoji: '🇪🇸',
-    time: '17:00',
-    status: MatchResultStatus.win,
-    homeTeam: _getafe,
-    awayTeam: _celta,
-    homeScore: 1,
-    awayScore: 1,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamOrDraw',
-      labelArgs: {'team': 'Getafe'},
-      odds: 1.35,
-    ),
-  ),
-];
-
-const _home = TeamModel(
-  name: 'Home',
-  initials: 'H',
-  logoColor: Color(0xFFBDBDBD),
-);
-const _away = TeamModel(
-  name: 'Away',
-  initials: 'A',
-  logoColor: Color(0xFFBDBDBD),
-);
-const _paeAek = TeamModel(
-  name: 'PAE AEK',
-  initials: 'AEK',
-  logoColor: Color(0xFFFFEB3B),
-);
-const _lask = TeamModel(
-  name: 'LASK',
-  initials: 'LAS',
-  logoColor: Color(0xFF212121),
-);
-const _nec = TeamModel(
-  name: 'NEC',
-  initials: 'NEC',
-  logoColor: Color(0xFFD32F2F),
-);
-const _excelsior = TeamModel(
-  name: 'Excelsior',
-  initials: 'EXC',
-  logoColor: Color(0xFFC62828),
-);
-const _clubBrugge = TeamModel(
-  name: 'Club Brugge',
-  initials: 'CLB',
-  logoColor: Color(0xFF1565C0),
-);
-const _astonVilla = TeamModel(
-  name: 'Aston Villa',
-  initials: 'AVL',
-  logoColor: Color(0xFF7B1FA2),
-);
-
-/// "MATCH SIMPLE" — upcoming fixtures, not started yet (08 Sep 2026).
-final List<MatchModel> mockUpcomingMatches = [
-  MatchModel(
-    id: 'upcoming-1',
-    leagueName: 'Copa Libertadores',
-    flagEmoji: '🏆',
-    time: '00:00',
-    status: MatchResultStatus.pending,
-    homeTeam: _home,
-    awayTeam: _away,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'Home'},
-      odds: 1.76,
-    ),
-  ),
-  MatchModel(
-    id: 'upcoming-2',
-    leagueName: 'UEFA Champions League',
-    flagEmoji: '🇪🇺',
-    time: '16:45',
-    status: MatchResultStatus.pending,
-    homeTeam: _paeAek,
-    awayTeam: _lask,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'LASK'},
-      odds: 1.82,
-    ),
-  ),
-  MatchModel(
-    id: 'upcoming-3',
-    leagueName: 'Eredivisie',
-    flagEmoji: '🇳🇱',
-    time: '16:45',
-    status: MatchResultStatus.pending,
-    homeTeam: _nec,
-    awayTeam: _excelsior,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'NEC'},
-      odds: 1.76,
-    ),
-  ),
-  MatchModel(
-    id: 'upcoming-4',
-    leagueName: 'UEFA Champions League',
-    flagEmoji: '🇪🇺',
-    time: '16:45',
-    status: MatchResultStatus.pending,
-    homeTeam: _clubBrugge,
-    awayTeam: _astonVilla,
-    isFavorite: true,
-    prediction: const PredictionModel(
-      labelKey: 'pred_teamWins',
-      labelArgs: {'team': 'Club Brugge'},
-      odds: 1.90,
-    ),
-  ),
-];
-
-/// "PRONOS RECOMMANDÉS" for a day still reserved to the Pro plan (08 Sep 2026).
-final List<MatchModel> mockLockedMatches = List.generate(
-  4,
-  (index) => MatchModel(
-    id: 'locked-$index',
-    leagueName: '',
-    flagEmoji: '',
-    time: '',
-    status: MatchResultStatus.pending,
-    homeTeam: _home,
-    awayTeam: _away,
-    isLocked: true,
-    prediction: const PredictionModel(labelKey: '', odds: 0),
-  ),
-);

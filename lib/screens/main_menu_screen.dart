@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/match_model.dart';
+import '../services/coupons_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/menu_category_card.dart';
 import 'match_list_screen.dart';
@@ -10,47 +11,34 @@ import 'montant_challenge_screen.dart';
 class MainMenuScreen extends StatelessWidget {
   final List<MenuCategoryItem> categories;
 
-  const MainMenuScreen({super.key, required this.categories});
+  /// Free users browsing the VIP categories: results history only.
+  final bool historyOnly;
 
-  /// Builds the [MatchListScreen] configuration for a given category.
-  ///
-  /// "RÉCENT" always shows the newest published predictions (not yet
-  /// played/resolved); "HISTORIQUE" always shows past matches with their
-  /// results. VIP categories reuse the same data as their GRATUIT
-  /// counterpart — only the "VIP" suffix in [title] differs — so the suffix
-  /// is stripped before matching.
-  ///
-  /// "PRONOS RECOMMANDÉS" and "MATCH SIMPLE" reuse the exact data sets shown
-  /// in the design; every other category falls back to a generic demo data
-  /// set.
-  MatchListScreen _screenFor(String title) {
+  const MainMenuScreen({super.key, required this.categories, this.historyOnly = false});
+
+  /// Builds the list screen for a category. "RÉCENT" shows the pending
+  /// coupons and "HISTORIQUE" the finished ones. They come from Firestore
+  /// (published by the admin, see AdminCouponsScreen) and update live.
+  /// Gratuit and VIP categories have separate coupons (the VIP title carries
+  /// the " VIP" suffix).
+  Widget _screenFor(String title) {
     final displayTitle = categoryDisplayTitle(title);
-    switch (_baseTitle(title)) {
-      case 'PRONOS RECOMMANDÉS':
+    return ListenableBuilder(
+      listenable: couponsRepository,
+      builder: (context, _) {
+        final coupons = couponsRepository.categoryCoupons(title);
         return MatchListScreen(
           categoryTitle: displayTitle,
-          recentMatches: mockLockedMatches,
-          recentDateLabel: '08.09.2026 $displayTitle',
-          historiqueMatches: mockSureMatches,
-          historiqueDateLabel: '07 Sep 2026',
+          recentMatches: coupons.recent,
+          recentDateLabel: coupons.recentDateLabel,
+          historiqueMatches: coupons.history,
+          historiqueDateLabel: coupons.historyDateLabel,
+          bookmaker: coupons.bookmaker,
+          bookingCode: coupons.bookingCode,
+          historyOnly: historyOnly,
         );
-      case 'MATCH SIMPLE':
-        return MatchListScreen(
-          categoryTitle: displayTitle,
-          recentMatches: mockUpcomingMatches,
-          recentDateLabel: '08.09.2026 $displayTitle',
-          historiqueMatches: mockSimpleMatches,
-          historiqueDateLabel: '07 Sep 2026',
-        );
-      default:
-        return MatchListScreen(
-          categoryTitle: displayTitle,
-          recentMatches: mockUpcomingMatches,
-          recentDateLabel: '08.09.2026',
-          historiqueMatches: mockSimpleMatches,
-          historiqueDateLabel: '07 Sep 2026',
-        );
-    }
+      },
+    );
   }
 
   /// Strips the "VIP" suffix so a VIP category matches its GRATUIT case.
@@ -76,7 +64,7 @@ class MainMenuScreen extends StatelessWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => _baseTitle(item.title) == 'DÉFI MONTANT'
-                        ? const MontantChallengeScreen()
+                        ? MontantChallengeScreen(historyOnly: historyOnly)
                         : _screenFor(item.title),
                   ),
                 );

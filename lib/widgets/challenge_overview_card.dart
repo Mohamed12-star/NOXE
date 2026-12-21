@@ -24,7 +24,7 @@ class ChallengeOverviewCard extends StatelessWidget {
                 child: _StatTile(
                   icon: Icons.attach_money_rounded,
                   label: tr('challenge_minStake'),
-                  value: '${challenge.minStakeFcfa} FCFA',
+                  value: '${_spaced(challenge.minStakeFcfa)} FCFA',
                 ),
               ),
               const SizedBox(width: 12),
@@ -44,7 +44,7 @@ class ChallengeOverviewCard extends StatelessWidget {
                 child: _StatTile(
                   icon: Icons.flag_rounded,
                   label: tr('challenge_finalGoal'),
-                  value: '${challenge.finalGoalFcfa} FCFA',
+                  value: '${_spaced(challenge.finalGoalFcfa)} FCFA',
                 ),
               ),
               const SizedBox(width: 12),
@@ -62,6 +62,12 @@ class ChallengeOverviewCard extends StatelessWidget {
     );
   }
 }
+
+/// 400000 -> "400 000" (thin readability for large amounts).
+String _spaced(Object amount) => amount.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ' ',
+    );
 
 class _StatTile extends StatelessWidget {
   final IconData icon;
@@ -126,15 +132,28 @@ class ChallengeProgressCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(tr('challenge_progress'), style: AppTextStyles.leagueName.copyWith(fontSize: 16)),
-              Text(
-                tr('challenge_daysProgress', {
-                  'done': '${challenge.completedDays}',
-                  'total': '${challenge.durationDays}',
-                }),
-                style: AppTextStyles.chip.copyWith(
-                  color: AppColors.primaryDark,
-                  fontSize: 14,
+              Flexible(
+                child: Text(
+                  tr('challenge_progress'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.leagueName.copyWith(fontSize: 16),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tr('challenge_daysProgress', {
+                      'done': '${challenge.completedDays}',
+                      'total': '${challenge.durationDays}',
+                    }),
+                    style: AppTextStyles.chip.copyWith(
+                      color: AppColors.primaryDark,
+                      fontSize: 14,
+                    ),
+                  ),
                 ),
               ),
             ],

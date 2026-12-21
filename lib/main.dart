@@ -6,15 +6,83 @@ import 'firebase_options.dart';
 import 'l10n/locale_controller.dart';
 import 'screens/root_screen.dart';
 import 'screens/sign_in_screen.dart';
+import 'services/push_service.dart';
+import 'services/vip_controller.dart';
 import 'theme/app_theme.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await initializeGoogleSignIn();
-  authController.listenToAuthChanges();
-  appLocale.restore();
-  runApp(const NoxeApp());
+  // Show something right away; Firebase & Google start up in the background.
+  runApp(const _Bootstrap());
+}
+
+/// Starts Firebase and Google Sign-In (in parallel), showing the orange
+/// welcome background meanwhile so the app appears instantly.
+class _Bootstrap extends StatefulWidget {
+  const _Bootstrap();
+
+  @override
+  State<_Bootstrap> createState() => _BootstrapState();
+}
+
+class _BootstrapState extends State<_Bootstrap> {
+  bool _ready = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    setState(() => _failed = false);
+    try {
+      await Future.wait([
+        Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+        initializeGoogleSignIn(),
+      ]);
+      authController.listenToAuthChanges();
+      vipController.listenToAuth();
+      appLocale.restore();
+      if (mounted) setState(() => _ready = true);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_ready) return const NoxeApp();
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFE8590C), Color(0xFF160800)],
+          ),
+        ),
+        child: Center(
+          child: _failed
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Démarrage impossible.\nVérifiez votre connexion internet.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(onPressed: _start, child: const Text('Réessayer')),
+                  ],
+                )
+              : null,
+        ),
+      ),
+    );
+  }
 }
 
 class NoxeApp extends StatelessWidget {
@@ -26,9 +94,11 @@ class NoxeApp extends StatelessWidget {
       listenable: appLocale,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Noxe Pronos',
+          title: 'N23 Pronos',
+          scaffoldMessengerKey: pushService.messengerKey,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
+          // Écran de connexion (Google) tant que personne n'est connecté.
           home: ListenableBuilder(
             listenable: authController,
             builder: (context, _) {

@@ -76,7 +76,7 @@ class _NavPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           color: isActive ? color : color.withValues(alpha: 0.45),
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(14),
           boxShadow: isActive
               ? [
                   BoxShadow(

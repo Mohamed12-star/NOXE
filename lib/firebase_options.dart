@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBVMqEGnpwgovnqmrPsJDpYsQBq27CAHag',
-    appId: '1:84206729969:android:b56a1f51946730893a4750',
+    appId: '1:84206729969:android:c549deada1beb46f3a4750',
     messagingSenderId: '84206729969',
     projectId: 'noxe-pronos',
     storageBucket: 'noxe-pronos.firebasestorage.app',

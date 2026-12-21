@@ -8,12 +8,11 @@ const String _prefsKey = 'app_language_code';
 
 /// Holds the language the whole app is currently displayed in.
 ///
-/// Defaults to the device's system language when it's one of
-/// [kSupportedLanguages], otherwise falls back to French. The user's
-/// explicit choice (from the drawer's "Langue" picker) is persisted and
-/// takes priority over the system language on the next launch.
+/// Always starts in French ([kDefaultLanguage]). The user's explicit choice
+/// (from the drawer's "Langue" picker) is persisted and takes priority on
+/// the next launch.
 class LocaleController extends ChangeNotifier {
-  AppLanguage _current = _resolveSystemLanguage();
+  AppLanguage _current = kDefaultLanguage;
   bool _restored = false;
 
   AppLanguage get current => _current;
@@ -49,11 +48,6 @@ class LocaleController extends ChangeNotifier {
     }
   }
 
-  static AppLanguage _resolveSystemLanguage() {
-    final systemCode = PlatformDispatcher.instance.locale.languageCode;
-    final match = kSupportedLanguages.where((l) => l.code == systemCode);
-    return match.isNotEmpty ? match.first : kDefaultLanguage;
-  }
 }
 
 /// App-wide singleton — every screen listens to the same controller so a

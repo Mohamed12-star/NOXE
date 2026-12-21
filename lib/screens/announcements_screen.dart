@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../auth/auth_controller.dart';
 import '../auth/user_role.dart';
+import '../data/team_profiles.dart';
 import '../l10n/locale_controller.dart';
 import '../services/announcements_repository.dart';
 import '../theme/social_feed_theme.dart';
@@ -19,7 +20,7 @@ class AnnouncementsScreen extends StatefulWidget {
 }
 
 class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
-  final AnnouncementsRepository _repository = InMemoryAnnouncementsRepository();
+  final AnnouncementsRepository _repository = FirestoreAnnouncementsRepository();
 
   String get _currentUserName =>
       authController.currentUser?.displayName ?? tr('profile_name');
@@ -47,7 +48,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
             const _SocialFeedHeader(),
             Expanded(
               child: ListenableBuilder(
-                listenable: _repository,
+                listenable: Listenable.merge([_repository, authController]),
                 builder: (context, _) {
                   final announcements = _repository.announcements;
                   return CustomScrollView(
@@ -93,11 +94,20 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                 onToggleLike: _repository.toggleLike,
                                 onToggleReplyLike: (replyId) =>
                                     _repository.toggleReplyLike(announcement.id, replyId),
-                                onReply: (message) => _repository.reply(
-                                  announcementId: announcement.id,
-                                  authorName: _currentUserName,
-                                  message: message,
-                                ),
+                                teamProfiles: authController.role == UserRole.admin
+                                    ? kTeamProfiles
+                                    : const [],
+                                onReply: (message, teamProfile) => teamProfile != null
+                                    ? _repository.teamReply(
+                                        announcementId: announcement.id,
+                                        profileName: teamProfile,
+                                        message: message,
+                                      )
+                                    : _repository.reply(
+                                        announcementId: announcement.id,
+                                        authorName: _currentUserName,
+                                        message: message,
+                                      ),
                               );
                             },
                           ),

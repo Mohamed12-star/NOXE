@@ -4,7 +4,13 @@ import '../auth/auth_controller.dart';
 import '../auth/user_role.dart';
 import '../l10n/locale_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/main_bottom_nav.dart';
 import '../widgets/rtl_icons.dart';
+import '../services/vip_controller.dart';
+import 'admin_coupons_screen.dart';
+import 'admin_update_screen.dart';
+import 'admin_keys_screen.dart';
+import 'admin_login_screen.dart';
 import 'support_screen.dart';
 
 /// "Mon profil" screen, opened from the drawer — shows the signed-in
@@ -26,10 +32,13 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: authController,
+      listenable: Listenable.merge([authController, vipController]),
       builder: (context, _) {
         final user = authController.currentUser;
-        final role = authController.role;
+        // A customer with an active activation key shows as VIP.
+        final role = (authController.role == UserRole.free && vipController.isVip)
+            ? UserRole.vip
+            : authController.role;
         return Scaffold(
           backgroundColor: AppColors.screenBackground,
           body: SafeArea(
@@ -44,10 +53,16 @@ class ProfileScreen extends StatelessWidget {
                       color: AppColors.textDark,
                     ),
                     Expanded(
-                      child: Text(
-                        tr('profile_title'),
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.screenTitle,
+                      // Accès admin caché : appui long sur le titre.
+                      child: GestureDetector(
+                        onLongPress: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const AdminLoginScreen()),
+                        ),
+                        child: Text(
+                          tr('profile_title'),
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.screenTitle,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 48),
@@ -104,26 +119,34 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Text(_planLabel(role), style: AppTextStyles.leagueName.copyWith(fontSize: 15)),
                             const SizedBox(height: 4),
-                            Text(
-                              tr('profile_planDescription'),
-                              style: AppTextStyles.chip.copyWith(
-                                color: AppColors.textGrey,
-                                fontWeight: FontWeight.w400,
+                            // The "discover VIP" pitch only makes sense for free users.
+                            if (role == UserRole.free)
+                              Text(
+                                tr('profile_planDescription'),
+                                style: AppTextStyles.chip.copyWith(
+                                  color: AppColors.textGrey,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      ElevatedButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      if (role == UserRole.free) ...[
+                        const SizedBox(width: 12),
+                        ElevatedButton(
+                          onPressed: () {
+                            // Back to the main screen, on the VIP tab.
+                            Navigator.of(context).maybePop();
+                            tabRequest.value = MainTab.vip;
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: Text(tr('profile_viewVip')),
                         ),
-                        child: Text(tr('profile_viewVip')),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -135,20 +158,24 @@ class ProfileScreen extends StatelessWidget {
                   title: tr('profile_subscription'),
                   value: _planLabel(role),
                 ),
-                _InfoTile(
-                  icon: Icons.mail_outline_rounded,
-                  iconBg: const Color(0xFFE3EEFD),
-                  iconColor: const Color(0xFF3B82F6),
-                  title: tr('profile_email'),
-                  value: user?.email ?? tr('profile_emailPlaceholder'),
-                ),
-                _InfoTile(
-                  icon: Icons.vpn_key_outlined,
-                  iconBg: const Color(0xFFEFF6D9),
-                  iconColor: const Color(0xFF9CCC3C),
-                  title: tr('profile_loginMethod'),
-                  value: 'Google',
-                ),
+                if (user != null) ...[
+                  _InfoTile(
+                    icon: Icons.mail_outline_rounded,
+                    iconBg: const Color(0xFFE3EEFD),
+                    iconColor: const Color(0xFF3B82F6),
+                    title: tr('profile_email'),
+                    value: user.email ?? tr('profile_emailPlaceholder'),
+                  ),
+                  _InfoTile(
+                    icon: Icons.vpn_key_outlined,
+                    iconBg: const Color(0xFFEFF6D9),
+                    iconColor: const Color(0xFF9CCC3C),
+                    title: tr('profile_loginMethod'),
+                    value: user.providerData.any((p) => p.providerId == 'google.com')
+                        ? 'Google'
+                        : 'E-mail',
+                  ),
+                ],
                 const SizedBox(height: 12),
                 InkWell(
                   onTap: () => Navigator.of(context).push(
@@ -171,23 +198,92 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                InkWell(
-                  onTap: authController.signOut,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.logout_rounded, color: AppColors.fail, size: 20),
-                        const SizedBox(width: 14),
-                        Text(
-                          tr('profile_signOut'),
-                          style: AppTextStyles.categoryTitle.copyWith(color: AppColors.fail),
-                        ),
-                      ],
+                if (authController.role == UserRole.admin) ...[
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminUpdateScreen()),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                      decoration: const BoxDecoration(
+                        border: Border(bottom: BorderSide(color: Color(0xFFEDEDED))),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.system_update_rounded, color: AppColors.textDark, size: 20),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text('Publier une mise à jour', style: AppTextStyles.categoryTitle),
+                          ),
+                          Icon(chevronIconFor(context), color: AppColors.textGrey),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminCouponsScreen()),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                      decoration: const BoxDecoration(
+                        border: Border(bottom: BorderSide(color: Color(0xFFEDEDED))),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.sports_soccer_rounded, color: AppColors.textDark, size: 20),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text('Gérer les coupons', style: AppTextStyles.categoryTitle),
+                          ),
+                          Icon(chevronIconFor(context), color: AppColors.textGrey),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminKeysScreen()),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                      decoration: const BoxDecoration(
+                        border: Border(bottom: BorderSide(color: Color(0xFFEDEDED))),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.vpn_key_outlined, color: AppColors.textDark, size: 20),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text('Générer des clés VIP', style: AppTextStyles.categoryTitle),
+                          ),
+                          Icon(chevronIconFor(context), color: AppColors.textGrey),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                if (user != null)
+                  InkWell(
+                    onTap: authController.signOut,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.logout_rounded, color: AppColors.fail, size: 20),
+                          const SizedBox(width: 14),
+                          Text(
+                            tr('profile_signOut'),
+                            style: AppTextStyles.categoryTitle.copyWith(color: AppColors.fail),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

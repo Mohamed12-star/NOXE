@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../auth/auth_controller.dart';
+import '../auth/user_role.dart';
 import '../l10n/locale_controller.dart';
+import '../services/update_checker.dart';
+import '../services/vip_controller.dart';
 import '../models/match_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_drawer.dart';
@@ -8,7 +12,9 @@ import '../widgets/main_bottom_nav.dart';
 import '../widgets/notifications_sheet.dart';
 import 'announcements_screen.dart';
 import 'code_promo_screen.dart';
+import '../services/push_service.dart';
 import 'main_menu_screen.dart';
+import 'vip_paywall.dart';
 
 /// App root: hosts the 4-tab bottom navigation (GRATUIT / CODE PROMO / VIP /
 /// ANNONCES).
@@ -29,6 +35,30 @@ class _RootScreenState extends State<RootScreen> {
 
   static const List<MainTab> _tabOrder = MainTab.values;
 
+  @override
+  void initState() {
+    super.initState();
+    tabRequest.addListener(_onTabRequest);
+    // Tell the user when a newer version of the app is available.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) checkForUpdate(context);
+      pushService.start(context);
+    });
+  }
+
+  void _onTabRequest() {
+    final tab = tabRequest.value;
+    if (tab == null) return;
+    tabRequest.value = null;
+    if (mounted) setState(() => _selectedTab = tab);
+  }
+
+  @override
+  void dispose() {
+    tabRequest.removeListener(_onTabRequest);
+    super.dispose();
+  }
+
   // Deliberately NOT const: these widgets must be rebuilt (not reused as
   // identical instances) whenever RootScreen rebuilds — e.g. on a language
   // change — otherwise Flutter's element diffing sees `oldWidget == newWidget`
@@ -39,7 +69,7 @@ class _RootScreenState extends State<RootScreen> {
   List<Widget> _tabBodies() => [
         MainMenuScreen(key: const ValueKey('gratuit'), categories: mockGratuitCategories),
         CodePromoScreen(),
-        MainMenuScreen(key: const ValueKey('vip'), categories: mockVipCategories),
+        const _VipTab(),
         AnnouncementsScreen(),
       ];
 
@@ -71,6 +101,25 @@ class _RootScreenState extends State<RootScreen> {
             onTabSelected: (tab) => setState(() => _selectedTab = tab),
           ),
         );
+      },
+    );
+  }
+}
+
+/// The VIP tab: the VIP categories once VIP is active (activation key or
+/// admin), otherwise the paywall.
+class _VipTab extends StatelessWidget {
+  const _VipTab();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([vipController, authController, appLocale]),
+      builder: (context, _) {
+        final unlocked = vipController.isVip || authController.role == UserRole.admin;
+        return unlocked
+            ? MainMenuScreen(key: const ValueKey('vip'), categories: mockVipCategories)
+            : const VipPaywall();
       },
     );
   }

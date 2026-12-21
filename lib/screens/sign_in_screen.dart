@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../auth/auth_controller.dart';
 import '../l10n/locale_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/google_logo.dart';
+import 'admin_login_screen.dart';
 
 /// Shown before anything else in the app until the user signs in with
 /// Google — see [AuthController].
@@ -26,23 +29,40 @@ class SignInScreen extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: ListenableBuilder(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // Everything scales with the screen height, so the Google button
+              // is always visible on small phones and tablets alike.
+              final logoHeight = (box.maxHeight * 0.2).clamp(80.0, 220.0);
+              return ListenableBuilder(
             listenable: authController,
             builder: (context, _) {
               return Padding(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                 child: Column(
                   children: [
-                    const Spacer(flex: 3),
-                    const _IllustrationPlaceholder(),
-                    const Spacer(flex: 2),
-                    Text(
-                      tr('signIn_tagline'),
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.screenTitle.copyWith(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
+                    // Logo N23
+                    Image.asset('assets/welcome/logo.png', height: logoHeight),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, area) => Center(
+                          child: _Illustration(height: area.maxHeight.clamp(0.0, 320.0)),
+                        ),
+                      ),
+                    ),
+                    // Accès admin caché : appui long sur ce texte.
+                    GestureDetector(
+                      onLongPress: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const AdminLoginScreen()),
+                      ),
+                      child: Text(
+                        tr('signIn_tagline'),
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.screenTitle.copyWith(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -75,17 +95,11 @@ class SignInScreen extends StatelessWidget {
                         label: Text(tr('signIn_google'), style: AppTextStyles.leagueName),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      tr('signIn_terms'),
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.chip.copyWith(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
+                    const SizedBox(height: 12),
                   ],
                 ),
+              );
+            },
               );
             },
           ),
@@ -95,12 +109,65 @@ class SignInScreen extends StatelessWidget {
   }
 }
 
-/// Empty for now — swap for a Lottie/SVG animation once provided.
-class _IllustrationPlaceholder extends StatelessWidget {
-  const _IllustrationPlaceholder();
+/// The welcome animation (the footballer with the ball).
+///
+/// `assets/welcome/footballer.svg` uses SVG (SMIL) animations, which Flutter's
+/// own SVG renderer can't play — it would only show a still frame. So it is
+/// displayed in a transparent WebView, which plays them. If anything fails
+/// (no WebView, missing file), the area just stays empty.
+class _Illustration extends StatefulWidget {
+  final double height;
+
+  const _Illustration({required this.height});
+
+  @override
+  State<_Illustration> createState() => _IllustrationState();
+}
+
+class _IllustrationState extends State<_Illustration> {
+  WebViewController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final svg = await rootBundle.loadString('assets/welcome/team.svg');
+      final html = '<!doctype html><html><head>'
+          '<meta name="viewport" content="width=device-width, initial-scale=1">'
+          '<style>html,body{margin:0;padding:0;width:100%;height:100%;'
+          'background:transparent;overflow:hidden}'
+          'svg{width:100%;height:100%;display:block}</style></head>'
+          '<body>$svg</body></html>';
+      final controller = WebViewController()
+        ..setBackgroundColor(Colors.transparent)
+        ..setJavaScriptMode(JavaScriptMode.disabled)
+        ..loadHtmlString(html);
+      if (mounted) setState(() => _controller = controller);
+    } catch (_) {
+      // Keep the empty placeholder.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(height: 160);
+    final controller = _controller;
+    if (controller == null) return SizedBox(height: widget.height);
+    return SizedBox(
+      height: widget.height,
+      // The animation is decoration only: ignore touches. It loads in the
+      // background and fades in, so it never delays the screen itself.
+      child: IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 500),
+          builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
+          child: WebViewWidget(controller: controller),
+        ),
+      ),
+    );
   }
 }

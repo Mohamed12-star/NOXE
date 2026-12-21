@@ -17,7 +17,7 @@ class ChallengeDayCard extends StatelessWidget {
     final isActive = day.status == ChallengeDayStatus.inProgress;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -30,8 +30,12 @@ class ChallengeDayCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      // The content shrinks to fit the card on narrow screens and with big
+      // fonts, instead of overflowing.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             width: 40,
@@ -44,14 +48,18 @@ class ChallengeDayCard extends StatelessWidget {
             tr('day_label', {'n': '${day.dayNumber}'}),
             style: AppTextStyles.teamName.copyWith(fontSize: 13),
           ),
-          if (day.odds != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              tr('day_odds', {'odds': '${day.odds}'}),
-              style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 11),
-            ),
-          ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
+          // Fixed-height slot so every card lines up whether or not it has odds.
+          SizedBox(
+            height: 16,
+            child: day.odds != null
+                ? Text(
+                    tr('day_odds', {'odds': '${day.odds}'}),
+                    style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 11),
+                  )
+                : null,
+          ),
+          const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
@@ -68,6 +76,7 @@ class ChallengeDayCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

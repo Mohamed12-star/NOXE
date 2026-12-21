@@ -1,0 +1,152 @@
+=====================================================================
+ BASE DE DONNÉES FIRESTORE — N23 PRONOS  (projet Firebase : noxe-pronos)
+=====================================================================
+
+ÉTAPE 1 — CRÉER LA BASE (une seule fois)
+  Console Firebase > Firestore Database > "Créer une base de données"
+  > mode PRODUCTION > choisir une région > Activer.
+
+ÉTAPE 2 — COLLER LES RÈGLES
+  Firestore Database > onglet "Règles" > effacer tout > coller le bloc
+  ci-dessous (de "rules_version" jusqu'à la dernière accolade) > "Publier".
+  À refaire après chaque modification des règles.
+
+---------------------------- DÉBUT DES RÈGLES ----------------------------
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Vrai si l'utilisateur connecté est admin (users/{uid}.role == "admin").
+    // Le champ `role` ne peut être modifié que depuis la console Firebase.
+    function isAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Annonces : tout le monde peut lire, seul l'admin peut écrire.
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+
+      // Réponses officielles de l'équipe : tout le monde lit, l'admin écrit.
+      match /replies/{replyId} {
+        allow read: if true;
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    // Coupons (pronostics) : tout le monde lit, seul l'admin écrit.
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Défi Montant : tout le monde lit, seul l'admin écrit.
+    match /challenges/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Code du coupon (bookmaker + code) de chaque catégorie : tout le monde lit,
+    // seul l'admin écrit.
+    match /coupon_codes/{category} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Configuration de l'app (version à jour, lien de mise à jour) :
+    // tout le monde lit, seul l'admin écrit.
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Clés d'activation VIP.
+    // - Un utilisateur connecté peut lire une clé dont il connaît l'identifiant
+    //   (long et aléatoire) et l'ACTIVER une seule fois : la clé est alors liée
+    //   à son compte (uid + e-mail) avec une date de fin.
+    // - Il peut lister uniquement SES clés (celles liées à son uid) : c'est ce
+    //   qui retrouve son abonnement sur un autre téléphone.
+    // - Seul l'admin peut lister toutes les clés, en créer ou en supprimer.
+    match /activation_keys/{keyId} {
+      allow get: if request.auth != null;
+      allow list: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (
+          request.auth != null
+          && resource.data.used == false
+          && request.resource.data.used == true
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.expiresAt <= request.time + duration.value(resource.data.days + 400, 'd')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt', 'expiresAt', 'uid', 'email'])
+        );
+    }
+
+    // Profils : chacun ne lit que le sien. Il peut le créer uniquement avec
+    // le rôle "free", le supprimer (suppression de compte), mais jamais le
+    // modifier (donc pas se promouvoir admin).
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.role == 'free';
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Tout le reste est interdit.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+----------------------------- FIN DES RÈGLES -----------------------------
+
+ÉTAPE 3 — DEVENIR ADMIN
+  a) Authentication > Sign-in method : activer "Google" ET "E-mail/Mot de
+     passe".
+  b) Authentication > Utilisateurs > "Ajouter un utilisateur" : votre e-mail
+     admin + un mot de passe. Copier son "UID".
+  c) Firestore Database > "Démarrer une collection" :
+       ID de collection : users
+       ID du document   : (coller l'UID)
+       Champ : role   (string)   =  admin
+       Champ : email  (string)   =  votre e-mail admin
+  d) Dans l'app : appui long sur le titre "Mon profil" (ou sur la phrase sous
+     l'illustration de l'écran d'accueil) > connexion admin.
+
+ÉTAPE 4 — LES COLLECTIONS (créées toutes seules par l'app)
+  Vous n'avez RIEN à créer à la main, sauf le document admin ci-dessus.
+
+  users/{uid}            role ("free"|"admin"), displayName, email, photoUrl, createdAt
+  coupons/{id}           category ("COTE 2+", "COTE 5+ VIP"...), leagueName,
+                         flagEmoji, leagueLogo, homeTeam, awayTeam, homeLogo,
+                         awayLogo, time, predictionText, odds, status
+                         ("pending"|"win"|"loss"), homeScore, awayScore, day,
+                         createdAt, settledAt, expireAt
+  coupon_codes/{categorie}  bookmaker, code, updatedAt
+  challenges/recent|history  minStakeFcfa, dailyOdds, finalGoalFcfa,
+                         durationDays, days[{odds,status}], updatedAt
+  activation_keys/{clé 12 car.}  plan, days, used, usedAt, expiresAt, uid,
+                         email, replacedBy, createdAt
+  announcements/{id}     (+ sous-collection replies)
+  config/app             latestVersion, minVersion, updateUrl, message,
+                         publishedAt   (écrit par l'écran "Publier une mise
+                         à jour")
+
+ÉTAPE 5 — SUPPRESSION AUTOMATIQUE (facultatif)
+  Firestore Database > onglet "Time-to-live" (TTL) > Créer une stratégie :
+  collection "coupons", champ "expireAt". Les coupons terminés sont alors
+  supprimés 30 jours après leur résultat. (L'app les masque déjà après
+  30 jours ; le bouton "Supprimer l'historique de plus de 30 jours" fait la
+  même chose à la demande.)
+
+ÉTAPE 6 — NOTIFICATIONS (campagnes)
+  Console Firebase > Messaging > "Nouvelle campagne" > Notification >
+  titre + texte > Cible : "Sujet" = all > Envoyer.
+
+INDEX
+  Aucun index composite n'est nécessaire.

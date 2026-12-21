@@ -1,4 +1,4 @@
-package com.example.noxe
+package com.n23pronos.app
 
 import io.flutter.embedding.android.FlutterActivity
 

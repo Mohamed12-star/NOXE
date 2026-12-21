@@ -14,6 +14,38 @@
       },
       "oauth_client": [
         {
+          "client_id": "84206729969-00bolhtb3tvfaft0p9bprsthi4q6dhss.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.noxe",
+            "certificate_hash": "649db4b759de412b3cc681a1d3089923d4cbf997"
+          }
+        },
+        {
+          "client_id": "84206729969-0p8nlrnocern0o3vfq77459fdo2n9bsn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.noxe",
+            "certificate_hash": "92a96408762c7a8af117a754ce3f4187f3aca817"
+          }
+        },
+        {
+          "client_id": "84206729969-ide9hri92ej98j0h2fbp95v47j24csn7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.noxe",
+            "certificate_hash": "4b8b6b3f326f14a57c1cd03e20b55545fa18533f"
+          }
+        },
+        {
+          "client_id": "84206729969-pcjmmr7h8nbqbh5h4c02p3g2esrviraj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.noxe",
+            "certificate_hash": "c975560fa0252ff3b617d9eba427c67e6fe7e21f"
+          }
+        },
+        {
           "client_id": "84206729969-0iaf9fte8jgb71bg85iv1nalob8h81tc.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +61,65 @@
             {
               "client_id": "84206729969-0iaf9fte8jgb71bg85iv1nalob8h81tc.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "84206729969-8cgs2vfmj8i06j6c4v00oc62ga8hkjed.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.noxe"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:84206729969:android:c549deada1beb46f3a4750",
+        "android_client_info": {
+          "package_name": "com.n23pronos.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "84206729969-1l6faeu49bbopcequ3ko5cd76qgd4ihg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.n23pronos.app",
+            "certificate_hash": "c975560fa0252ff3b617d9eba427c67e6fe7e21f"
+          }
+        },
+        {
+          "client_id": "84206729969-2tb2v0pdur91a3175qpltc2sfl86gp3v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.n23pronos.app",
+            "certificate_hash": "4b8b6b3f326f14a57c1cd03e20b55545fa18533f"
+          }
+        },
+        {
+          "client_id": "84206729969-0iaf9fte8jgb71bg85iv1nalob8h81tc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVMqEGnpwgovnqmrPsJDpYsQBq27CAHag"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "84206729969-0iaf9fte8jgb71bg85iv1nalob8h81tc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "84206729969-8cgs2vfmj8i06j6c4v00oc62ga8hkjed.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.noxe"
+              }
             }
           ]
         }
