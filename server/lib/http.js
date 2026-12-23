@@ -49,6 +49,10 @@ export function route(handler) {
       return await handler(request);
     } catch (error) {
       if (error instanceof HttpError) return json({ error: error.message }, error.status);
+      // Clé SasPay pas encore configurée (dossier en cours de validation).
+      if (error?.code === 'config') {
+        return json({ error: 'Paiement bientôt disponible. Réessayez plus tard.' }, 503);
+      }
       console.error(error);
       return json({ error: 'Erreur du serveur. Réessayez plus tard.' }, 500);
     }

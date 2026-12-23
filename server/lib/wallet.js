@@ -188,7 +188,10 @@ export async function approveWithdrawal(admin, id) {
   } catch (error) {
     // Rien n'est parti (ou SasPay a refusé) : le retrait redevient « en attente ».
     const message = describeSasPayError(error);
-    if (error instanceof SasPayError && error.status >= 400 && error.status < 500 && error.status !== 409) {
+    const nothingSent =
+      error instanceof SasPayError &&
+      (error.code === 'config' || (error.status >= 400 && error.status < 500 && error.status !== 409));
+    if (nothingSent) {
       await withdrawals.doc(id).update({ status: 'pending', lastError: message, updatedAt: FieldValue.serverTimestamp() });
       throw new HttpError(422, message);
     }
@@ -267,6 +270,8 @@ function payoutBody(w, id) {
 function describeSasPayError(error) {
   if (!(error instanceof SasPayError)) return 'SasPay injoignable.';
   switch (error.code) {
+    case 'config':
+      return 'Clé SasPay pas encore configurée : payez ce retrait à la main puis touchez « Marquer payé ».';
     case 'ip_not_whitelisted':
       return 'SasPay refuse : l’adresse IP du serveur n’est pas autorisée. Payez ce retrait à la main depuis SasPay puis touchez « Marquer payé ».';
     case 'insufficient_balance':
