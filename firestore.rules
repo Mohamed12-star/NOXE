@@ -82,9 +82,48 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.role == 'free';
+        && request.resource.data.role == 'free'
+        // Le parrainage (referredBy, hasPaid...) n'est écrit que par le serveur.
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoUrl', 'role', 'createdAt']);
       allow update: if false;
       allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ----- Paiements SasPay, parrainage et portefeuille -----
+    // Tout est écrit par le serveur N23 (Vercel, SDK Admin) : l'app ne fait
+    // que lire. Personne ne peut modifier un solde depuis son téléphone.
+
+    // Commandes VIP : chacun lit les siennes.
+    match /orders/{orderId} {
+      allow get, list: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Portefeuille du parrain (code, solde, filleuls).
+    match /affiliates/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // Historique du portefeuille (commissions, retraits, remboursements).
+    match /wallet_transactions/{id} {
+      allow get, list: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Demandes de retrait : le parrain lit les siennes, l'admin toutes.
+    match /withdrawals/{id} {
+      allow get, list: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Codes de parrainage : uniquement côté serveur.
+    match /referral_codes/{code} {
+      allow read, write: if false;
     }
 
     // Tout le reste est interdit.

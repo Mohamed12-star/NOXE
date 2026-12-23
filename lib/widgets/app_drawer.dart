@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../auth/auth_controller.dart';
 import '../auth/user_role.dart';
 import '../l10n/locale_controller.dart';
+import '../screens/affiliate_screen.dart';
 import '../screens/privacy_policy_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/terms_of_use_screen.dart';
@@ -128,6 +129,19 @@ class AppDrawer extends StatelessWidget {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                );
+              },
+            ),
+            _DrawerTile(
+              icon: Icons.card_giftcard_rounded,
+              iconBg: const Color(0xFFFFF3D6),
+              iconColor: const Color(0xFFFF8A00),
+              title: tr('drawer_affiliate'),
+              subtitle: tr('drawer_affiliateSubtitle'),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AffiliateScreen()),
                 );
               },
             ),

@@ -1,24 +1,24 @@
-/// Les formules d'abonnement VIP.
+/// Les formules d'abonnement VIP, payées via SasPay.
 ///
-/// Colle ici tes liens de paiement Chariow. Tant qu'un lien est vide, le
-/// bouton correspondant affiche « bientôt disponible ».
+/// Les prix et les commissions de parrainage font foi côté serveur
+/// (server/lib/rules.js) : les valeurs ci-dessous ne servent qu'à l'affichage.
 class VipPlan {
   final String id;
   final String title;
   final int days;
 
-  /// Texte du prix affiché sur le bouton (ex: '2 000 FCFA'). Peut rester vide.
+  /// Texte du prix affiché sur le bouton (ex: '1 500 FCFA').
   final String priceLabel;
 
-  /// Lien de paiement Chariow (https://...). Vide = pas encore disponible.
-  final String paymentUrl;
+  /// Gain du parrain quand un filleul prend cette formule pour la 1re fois.
+  final int commission;
 
   const VipPlan({
     required this.id,
     required this.title,
     required this.days,
-    this.priceLabel = '',
-    this.paymentUrl = '',
+    required this.priceLabel,
+    required this.commission,
   });
 }
 
@@ -27,7 +27,7 @@ const VipPlan kWeeklyPlan = VipPlan(
   title: 'Hebdomadaire',
   days: 7,
   priceLabel: '1 500 FCFA',
-  paymentUrl: 'https://bnlhgscw.mychariow.online/prd_5egez6li/checkout',
+  commission: 500,
 );
 
 const VipPlan kMonthlyPlan = VipPlan(
@@ -35,7 +35,10 @@ const VipPlan kMonthlyPlan = VipPlan(
   title: 'Mensuel',
   days: 30,
   priceLabel: '5 000 FCFA',
-  paymentUrl: 'https://bnlhgscw.mychariow.online/prd_z0w12sjk/checkout',
+  commission: 1000,
 );
 
 const List<VipPlan> kVipPlans = [kWeeklyPlan, kMonthlyPlan];
+
+/// Retrait minimum du portefeuille de parrainage (FCFA).
+const int kMinWithdrawal = 2000;

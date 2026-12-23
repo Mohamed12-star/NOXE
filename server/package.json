@@ -1,0 +1,17 @@
+{
+  "name": "n23-server",
+  "private": true,
+  "description": "Serveur N23 Pronos : paiements VIP SasPay, parrainage, portefeuille et retraits.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check-config": "node scripts/check-config.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^2.0.0",
+    "firebase-admin": "^13.0.0"
+  }
+}

@@ -10,7 +10,7 @@ import '../widgets/rtl_icons.dart';
 class TermsOfUseScreen extends StatelessWidget {
   const TermsOfUseScreen({super.key});
 
-  static const String _lastUpdate = '6 novembre 2026';
+  static const String _lastUpdate = '23 décembre 2026';
 
   static const List<_Section> _sections = [
     _Section(
@@ -41,11 +41,27 @@ class TermsOfUseScreen extends StatelessWidget {
     ),
     _Section(
       '5. Abonnement VIP',
-      "L'accès VIP s'obtient avec une clé d'activation achetée auprès de notre "
-          "partenaire de paiement Chariow. Une clé est liée à un seul compte et n'est "
-          "valable que pour la durée de la formule achetée. Les clés ne peuvent pas "
-          "être revendues ni partagées. Le remboursement d'un achat est régi par les "
-          "conditions de la plateforme de paiement.",
+      "L'accès VIP s'achète dans l'application, par paiement via notre partenaire "
+          "SasPay (Mobile Money ou carte). Il est lié à votre compte et valable pour la "
+          "durée de la formule achetée. Les clés d'activation déjà délivrées restent "
+          "valables ; elles ne peuvent être ni revendues ni partagées. Le remboursement "
+          "d'un achat est régi par les conditions de la plateforme de paiement.",
+    ),
+    _Section(
+      '5 bis. Parrainage',
+      "Chaque utilisateur reçoit un code de parrainage. Quand une personne saisit "
+          "votre code avant son premier abonnement, vous gagnez 500 FCFA si elle prend "
+          "la formule semaine, ou 1 000 FCFA pour la formule mois. La commission est "
+          "versée une seule fois par filleul, à son premier abonnement payé.\n\n"
+          "Vos gains s'accumulent dans votre portefeuille et peuvent être retirés vers "
+          "un compte mobile money dès 2 000 FCFA. Chaque retrait est vérifié par notre "
+          "équipe avant l'envoi. Vous êtes responsable du numéro indiqué : un envoi vers "
+          "un mauvais numéro ne peut pas être récupéré.\n\n"
+          "Il est interdit de se parrainer soi-même (par exemple avec un autre compte) "
+          "ou de fausser le parrainage. En cas de fraude, nous pouvons refuser les "
+          "retraits, annuler les gains concernés et suspendre le compte. Les montants "
+          "et conditions du parrainage peuvent évoluer ; les gains déjà acquis restent "
+          "dus.",
     ),
     _Section(
       '6. Ce qui est interdit',

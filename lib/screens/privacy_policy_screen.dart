@@ -11,7 +11,7 @@ import '../widgets/rtl_icons.dart';
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
-  static const String _lastUpdate = '5 novembre 2026';
+  static const String _lastUpdate = '23 décembre 2026';
 
   static const List<_Section> _sections = [
     _Section(
@@ -55,16 +55,26 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ),
     _Section(
       'Abonnements VIP',
-      "L'abonnement VIP se paie sur la page de paiement de notre partenaire "
-          "Chariow (Mobile Money ou carte), pas dans l'application. À ce moment, "
-          "Chariow collecte les informations que vous saisissez (par exemple votre "
-          "e-mail et votre téléphone) selon sa propre politique de confidentialité, "
-          "et nous les transmet pour traiter votre commande et vous assister. Nous "
-          "ne recevons jamais vos données bancaires.\n\n"
-          "Après le paiement, vous recevez une clé d'activation à saisir dans "
-          "l'application. Elle est alors liée à votre compte (identifiant, e-mail, "
-          "date d'activation et de fin) pour que votre abonnement vous suive sur "
-          "tous vos téléphones. Une clé ne peut être activée que par un seul compte.",
+      "L'abonnement VIP se paie sur la page de paiement sécurisée de notre "
+          "partenaire SasPay (Mobile Money ou carte), qui s'ouvre depuis l'application. "
+          "SasPay collecte les informations nécessaires au paiement (par exemple votre "
+          "numéro de téléphone) selon sa propre politique de confidentialité. Nous lui "
+          "transmettons votre nom et votre e-mail pour créer la commande. Nous ne "
+          "recevons jamais vos données bancaires ni votre code mobile money.\n\n"
+          "Une fois le paiement confirmé par SasPay, l'accès VIP est lié à votre compte "
+          "(identifiant, e-mail, formule, date de paiement et de fin) pour que votre "
+          "abonnement vous suive sur tous vos téléphones.",
+    ),
+    _Section(
+      'Parrainage et portefeuille',
+      "Si vous utilisez le parrainage, nous enregistrons votre code, le compte qui "
+          "vous a invité, le nombre de vos filleuls et vos commissions. Votre parrain "
+          "voit seulement le prénom (ou le début de l'e-mail) des filleuls qui "
+          "deviennent VIP, jamais leurs coordonnées.\n\n"
+          "Pour un retrait, vous indiquez votre pays, votre réseau mobile money, "
+          "votre numéro et le nom du titulaire. Ces informations servent uniquement à "
+          "vous payer : elles sont vérifiées par notre équipe puis transmises à SasPay, "
+          "qui effectue le transfert. Nous les conservons comme preuve du paiement.",
     ),
     _Section(
       'Conservation et suppression de votre compte',

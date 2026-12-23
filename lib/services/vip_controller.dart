@@ -28,7 +28,8 @@ class _Redeemed {
 
 /// VIP access linked to the user's account.
 ///
-/// A customer pays through Chariow, receives an activation key, and enters it
+/// Payments go through SasPay: the server binds a key to the account once
+/// SasPay confirms (see PaymentService). Keys sold earlier are entered by hand:
 /// in the app. The key is bound to their account in the Firestore
 /// `activation_keys` collection (uid + e-mail + end date), so the subscription
 /// follows them on any phone or after a reinstall: signing in again is enough.

@@ -10,6 +10,7 @@ import '../services/vip_controller.dart';
 import 'admin_coupons_screen.dart';
 import 'admin_update_screen.dart';
 import 'admin_keys_screen.dart';
+import 'admin_withdrawals_screen.dart';
 import 'admin_login_screen.dart';
 import 'support_screen.dart';
 
@@ -259,6 +260,28 @@ class ProfileScreen extends StatelessWidget {
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text('Générer des clés VIP', style: AppTextStyles.categoryTitle),
+                          ),
+                          Icon(chevronIconFor(context), color: AppColors.textGrey),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminWithdrawalsScreen()),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                      decoration: const BoxDecoration(
+                        border: Border(bottom: BorderSide(color: Color(0xFFEDEDED))),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.payments_outlined, color: AppColors.textDark, size: 20),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text('Retraits des parrains', style: AppTextStyles.categoryTitle),
                           ),
                           Icon(chevronIconFor(context), color: AppColors.textGrey),
                         ],

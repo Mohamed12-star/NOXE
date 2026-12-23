@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import '../data/vip_plans.dart';
+import '../services/api_client.dart';
+import '../services/payment_service.dart';
 import '../services/vip_controller.dart';
 import '../theme/app_theme.dart';
+import 'affiliate_screen.dart';
 import 'vip_history_screen.dart';
 
 /// Shown in the VIP tab until the user activates a key (or an admin signs in).
@@ -14,38 +15,88 @@ class VipPaywall extends StatefulWidget {
   State<VipPaywall> createState() => _VipPaywallState();
 }
 
-class _VipPaywallState extends State<VipPaywall> {
+class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
   final _keyController = TextEditingController();
   bool _busy = false;
   String? _message;
   bool _messageIsError = false;
 
+  bool _hasPending = false;
+  bool _checking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkPayment(silent: true);
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _keyController.dispose();
     super.dispose();
   }
 
+  /// Retour dans l'app après la page de paiement : on vérifie tout de suite.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkPayment(silent: true);
+  }
+
   Future<void> _openPayment(VipPlan plan) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (plan.paymentUrl.isEmpty) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Paiement bientôt disponible')),
-      );
-      return;
-    }
-    var opened = false;
     try {
-      opened = await launchUrl(
-        Uri.parse(plan.paymentUrl),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {}
-    if (!opened) {
+      await paymentService.startCheckout(plan);
+      if (mounted) setState(() => _hasPending = true);
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text("Impossible d'ouvrir le lien")),
+        const SnackBar(content: Text('Paiement indisponible pour le moment. Réessayez.')),
       );
     }
+  }
+
+  Future<void> _checkPayment({bool silent = false}) async {
+    if (_checking) return;
+    final pending = await paymentService.hasPending();
+    if (!mounted) return;
+    setState(() => _hasPending = pending);
+    if (!pending) return;
+    setState(() => _checking = true);
+    String? message;
+    var isError = false;
+    try {
+      switch (await paymentService.checkPending()) {
+        case PaymentCheck.paid:
+          message = 'Paiement confirmé : votre VIP est activé !';
+        case PaymentCheck.failed:
+          message = "Le paiement n'a pas abouti. Vous pouvez réessayer.";
+          isError = true;
+        case PaymentCheck.pending:
+          if (!silent) {
+            message = "Paiement pas encore confirmé. Si vous avez payé, patientez une minute puis réessayez.";
+          }
+        case PaymentCheck.none:
+          break;
+      }
+    } on ApiException catch (e) {
+      if (!silent) {
+        message = e.message;
+        isError = true;
+      }
+    }
+    final stillPending = await paymentService.hasPending();
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      _hasPending = stillPending;
+      if (message != null) {
+        _message = message;
+        _messageIsError = isError;
+      }
+    });
   }
 
   Future<void> _activate() async {
@@ -113,10 +164,61 @@ class _VipPaywallState extends State<VipPaywall> {
               style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 13),
             ),
             const SizedBox(height: 22),
-            for (final plan in kVipPlans) ...[
-              _PlanButton(plan: plan, onTap: () => _openPayment(plan)),
+            ListenableBuilder(
+              listenable: paymentService,
+              builder: (context, _) => Column(
+                children: [
+                  for (final plan in kVipPlans) ...[
+                    _PlanButton(
+                      plan: plan,
+                      onTap: paymentService.busy ? null : () => _openPayment(plan),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ],
+              ),
+            ),
+            Text(
+              'Paiement sécurisé par SasPay : Orange Money, Moov, MTN, Wave, carte bancaire...',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 12),
+            ),
+            if (_hasPending) ...[
               const SizedBox(height: 12),
+              ElevatedButton.icon(
+                onPressed: _checking ? null : () => _checkPayment(),
+                icon: _checking
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text("J'ai payé : vérifier mon paiement"),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  backgroundColor: AppColors.success,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              ),
             ],
+            if (_message != null && _hasPending) ...[
+              const SizedBox(height: 8),
+              Text(
+                _message!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: _messageIsError ? AppColors.fail : AppColors.success,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AffiliateScreen()),
+              ),
+              icon: const Icon(Icons.card_giftcard_rounded, size: 18),
+              label: const Text('Un ami vous a invité ? Entrez son code de parrainage'),
+            ),
+            const SizedBox(height: 4),
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const VipHistoryScreen()),
@@ -131,7 +233,7 @@ class _VipPaywallState extends State<VipPaywall> {
             ),
             const SizedBox(height: 8),
             Text(
-              "Après le paiement, vous recevez une clé d'activation à saisir ci-dessous.",
+              'Après le paiement, votre VIP s’active automatiquement sur votre compte.',
               textAlign: TextAlign.center,
               style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
             ),
@@ -199,7 +301,7 @@ class _VipPaywallState extends State<VipPaywall> {
 
 class _PlanButton extends StatelessWidget {
   final VipPlan plan;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _PlanButton({required this.plan, required this.onTap});
 

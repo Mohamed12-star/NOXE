@@ -4,15 +4,23 @@ import 'package:noxe/models/match_model.dart';
 import 'package:noxe/services/update_checker.dart';
 import 'package:noxe/data/vip_plans.dart';
 import 'package:noxe/services/keys_export.dart';
+import 'package:noxe/services/affiliate_service.dart';
 
 void main() {
   _scoreTests();
   _versionTests();
-  test('Les liens de paiement Chariow et les prix sont renseignés', () {
-    for (final plan in kVipPlans) {
-      expect(plan.paymentUrl.startsWith('https://'), isTrue);
-      expect(plan.priceLabel.isNotEmpty, isTrue);
-    }
+  test('Formules VIP : prix et commissions de parrainage', () {
+    expect(kWeeklyPlan.priceLabel, '1 500 FCFA');
+    expect(kWeeklyPlan.commission, 500);
+    expect(kMonthlyPlan.priceLabel, '5 000 FCFA');
+    expect(kMonthlyPlan.commission, 1000);
+    expect(kMinWithdrawal, 2000);
+  });
+  test('Montants FCFA lisibles', () {
+    expect(formatFcfa(500), '500 FCFA');
+    expect(formatFcfa(12500), '12 500 FCFA');
+    expect(formatFcfa(1000000), '1 000 000 FCFA');
+    expect(formatFcfa(-2000), '-2 000 FCFA');
   });
 
   test('Export des clés : une clé par ligne (.txt) et en-tête + lignes (.csv)', () {
