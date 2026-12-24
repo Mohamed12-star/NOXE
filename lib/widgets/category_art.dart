@@ -24,59 +24,65 @@ class IllustratedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
+    // L'effet d'appui est dessiné AU-DESSUS de la tuile (dernier enfant du
+    // Stack) : sous le fond opaque, il était invisible et l'appui semblait
+    // ne pas avoir été pris en compte.
+    return Container(
+      height: 92,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFBFAF0),
         borderRadius: BorderRadius.circular(24),
-        child: Container(
-          height: 92,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFBFAF0),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFFE6E8EE)),
-            boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 12, offset: Offset(0, 4))],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Stack(
-              children: [
-                PositionedDirectional(
-                  top: 0,
-                  bottom: 0,
-                  end: 0,
-                  width: 150,
-                  child: ClipPath(clipper: _DiagonalClipper(isRtl(context)), child: art),
-                ),
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 20, end: 140),
-                    child: Row(
-                      children: [
-                        Icon(icon, color: iconColor, size: 28),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              title,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 2,
-                                color: Colors.black,
-                              ),
-                            ),
+        border: Border.all(color: const Color(0xFFE6E8EE)),
+        boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 12, offset: Offset(0, 4))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: 0,
+              width: 150,
+              child: ClipPath(clipper: _DiagonalClipper(isRtl(context)), child: art),
+            ),
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 20, end: 140),
+                child: Row(
+                  children: [
+                    Icon(icon, color: iconColor, size: 28),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 2,
+                            color: Colors.black,
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+            Positioned.fill(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onTap,
+                  splashColor: const Color(0x22E8590C),
+                  highlightColor: const Color(0x14E8590C),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

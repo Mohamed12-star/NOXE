@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -108,6 +110,54 @@ class AppTheme {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
       ),
+      // Web (PWA) : pages ouvertes plus vite. Les animations par défaut durent
+      // 450 ms (Android) et 500 ms (iPhone), ce qui donne l'impression que
+      // l'appui n'a pas été pris en compte.
+      pageTransitionsTheme: kIsWeb ? _webTransitions : base.pageTransitionsTheme,
+    );
+  }
+
+  static const _webTransitions = PageTransitionsTheme(
+    builders: {
+      // iPhone : même glissement qu'iOS (et retour en balayant depuis le bord).
+      TargetPlatform.iOS: _QuickCupertinoTransitions(),
+      TargetPlatform.macOS: _QuickCupertinoTransitions(),
+      TargetPlatform.android: _QuickFadeTransitions(),
+      TargetPlatform.windows: _QuickFadeTransitions(),
+      TargetPlatform.linux: _QuickFadeTransitions(),
+      TargetPlatform.fuchsia: _QuickFadeTransitions(),
+    },
+  );
+}
+
+class _QuickCupertinoTransitions extends CupertinoPageTransitionsBuilder {
+  const _QuickCupertinoTransitions();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 280);
+}
+
+/// Fondu avec une légère montée : peu coûteux à dessiner, même sur un petit téléphone.
+class _QuickFadeTransitions extends PageTransitionsBuilder {
+  const _QuickFadeTransitions();
+
+  static final _rise = Tween(begin: const Offset(0, 0.03), end: Offset.zero);
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 180);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(position: _rise.animate(curved), child: child),
     );
   }
 }

@@ -71,8 +71,9 @@
 
   <div id="n23-install" role="dialog" aria-label="Installer N23 Pronos">
     <b>Installez N23 Pronos sur votre iPhone</b>
-    Touchez <span class="share" aria-label="Partager"></span> <strong>Partager</strong> en bas de Safari,
-    puis <strong>« Sur l'écran d'accueil »</strong>.
+    Touchez <span class="share" aria-label="Partager"></span> <strong>Partager</strong>
+    <span id="n23-where">en bas de Safari</span>, puis <strong>« Sur l'écran d'accueil »</strong>.
+    Laissez <strong>« Ouvrir en tant qu'app web »</strong> activé.
     <button type="button" aria-label="Fermer" onclick="n23HideInstall()">✕</button>
   </div>
 
@@ -85,6 +86,10 @@
       var dismissed = false;
       try { dismissed = localStorage.getItem('n23-install-dismissed') === '1'; } catch (e) {}
       if (isIos && !standalone && !dismissed) {
+        // Chrome, Edge, Firefox sur iPhone : le bouton Partager est en haut.
+        if (/CriOS|EdgiOS|FxiOS/.test(ua)) {
+          document.getElementById('n23-where').textContent = 'en haut à droite (dans la barre d\u2019adresse)';
+        }
         setTimeout(function () { document.getElementById('n23-install').style.display = 'block'; }, 2500);
       }
       window.n23HideInstall = function () {

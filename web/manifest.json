@@ -1,6 +1,7 @@
 {
     "name": "N23 Pronos",
     "short_name": "N23 Pronos",
+    "id": "/",
     "start_url": ".",
     "scope": ".",
     "display": "standalone",
