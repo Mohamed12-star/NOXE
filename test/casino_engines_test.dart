@@ -362,7 +362,7 @@ void main() {
       expect(state('Aviator'), 'Configuré');
       expect(state('Spaceman'), 'Valeurs par défaut');
       expect(state('Double'), 'Règles : HYPOTHÈSE');
-      expect(state('Penalty'), 'Règles : HYPOTHÈSE');
+      expect(state('Penalty'), 'Règles : ESTIMÉE');
     });
 
     test('Filtres et recherche', () {

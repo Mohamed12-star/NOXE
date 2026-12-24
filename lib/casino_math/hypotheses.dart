@@ -63,21 +63,17 @@ List<AppleRow> rowsWithCalculatedMultipliers(List<AppleRow> rows, double rtp) {
 
 /// Roue de Double à 15 cases (7 rouges ×2, 7 noires ×2, 1 verte ×14) :
 /// structure classique des jeux « Double ». HYPOTHÈSE.
-const doubleWheelHypothesis = [
-  ColorSlot('Rouge', 7, 2),
-  ColorSlot('Noir', 7, 2),
-  ColorSlot('Vert', 1, 14),
-];
+const doubleWheelHypothesis = [ColorSlot('Rouge', 7, 2), ColorSlot('Noir', 7, 2), ColorSlot('Vert', 1, 14)];
 
 /// Tirs successifs : 1 chance sur 2 par tir, k tirs de suite (k ≤ 5).
 List<OddsBet> successiveShotsHypothesis(double rtp, {double perShot = 0.5, int shots = 5}) => [
-      for (var k = 1; k <= shots; k++)
-        OddsBet(
-          k == 1 ? '1 but' : '$k buts de suite',
-          math.pow(perShot, k).toDouble(),
-          constantRtpMultiplier(rtp, math.pow(perShot, k).toDouble()),
-        ),
-    ];
+  for (var k = 1; k <= shots; k++)
+    OddsBet(
+      k == 1 ? '1 but' : '$k buts de suite',
+      math.pow(perShot, k).toDouble(),
+      constantRtpMultiplier(rtp, math.pow(perShot, k).toDouble()),
+    ),
+];
 
 /// Apple of Fortune (1xGames) : échelle des multiplicateurs publiée par des
 /// sites tiers (slotcatalog.com, vérifié le 24/12/2026), de la rangée 1 à 10.
@@ -95,6 +91,31 @@ const appleOfFortuneJustification =
     'Avec un RTP de 99 %, la formule M = RTP / P(atteindre la rangée) redonne exactement les dix multiplicateurs. '
     'À vérifier dans le jeu.';
 
+const penaltyJustification =
+    'ESTIMÉE : échelle ×1,92, ×3,84, ×7,68, ×15,36, ×30,72 (5 tirs) donnée de façon concordante par plusieurs '
+    'sites tiers, pas par 1win Games. Chaque palier double : 1 chance sur 2 par tir, soit un RTP CALCULÉ de 96 % '
+    '(0,5 × 1,92). À vérifier dans l\'écran « Règles » du jeu.';
+
+/// Punch It (100HP Gaming) : 9 étapes et gain maximal ×388 (slotcatalog.com).
+/// Chance par étape SUPPOSÉE constante, choisie pour que la 9e étape paie ×388 :
+/// p = (RTP / 388)^(1/9) ≈ 0,513 ; M(k) = RTP / p^k.
+List<OddsBet> punchItHypothesis(double rtp, {int steps = 9, double max = 388}) {
+  final p = math.pow(rtp / max, 1 / steps).toDouble();
+  return [
+    for (var k = 1; k <= steps; k++)
+      OddsBet(
+        k == 1 ? '1 coup réussi' : '$k coups réussis',
+        math.pow(p, k).toDouble(),
+        constantRtpMultiplier(rtp, math.pow(p, k).toDouble()),
+      ),
+  ];
+}
+
+const punchItJustification =
+    'HYPOTHÈSE : 9 étapes et gain maximal ×388 relevés sur slotcatalog.com (pas chez 100HP Gaming). La chance de '
+    'chaque étape n\'est publiée nulle part : elle est SUPPOSÉE constante (≈ 51 %), pour que la 9e étape paie ×388 '
+    'avec un RTP de 96 %. Recopiez les multiplicateurs affichés par le jeu.';
+
 /// Règles par défaut d'un jeu, avec leur statut.
 RulesHypothesis defaultRulesFor(GameSheet sheet, double rtp) {
   switch (sheet.mechanic) {
@@ -110,31 +131,31 @@ RulesHypothesis defaultRulesFor(GameSheet sheet, double rtp) {
         );
       }
       final towers = sheet.slug == 'towers';
-      final base = [
-        for (var i = 0; i < (towers ? 8 : 10); i++) AppleRow(cells: towers ? 4 : 5, losing: 1),
-      ];
+      final base = [for (var i = 0; i < (towers ? 8 : 10); i++) AppleRow(cells: towers ? 4 : 5, losing: 1)];
       return RulesHypothesis(
         rows: rowsWithCalculatedMultipliers(base, rtp),
         status: ValueStatus.hypothesis,
         justification: towers
             ? 'HYPOTHÈSE : 8 lignes de 4 cases dont 1 dangereuse (niveau le plus simple). L\'éditeur indique '
-                'seulement 5 niveaux de difficulté. Multiplicateurs CALCULÉS : M = RTP / P(atteindre la ligne).'
+                  'seulement 5 niveaux de difficulté. Multiplicateurs CALCULÉS : M = RTP / P(atteindre la ligne).'
             : 'HYPOTHÈSE : 10 rangées de 5 pommes dont 1 pourrie par rangée. Multiplicateurs CALCULÉS : '
-                'M = RTP / P(atteindre la rangée). Recopiez les rangées et multiplicateurs affichés par le jeu.',
+                  'M = RTP / P(atteindre la rangée). Recopiez les rangées et multiplicateurs affichés par le jeu.',
       );
     case GameMechanic.colors:
       if (sheet.slug == 'double') {
         return const RulesHypothesis(
           colors: [ColorSlot('Noir', 7, 2), ColorSlot('Rouge', 7, 2), ColorSlot('Blanc', 1, 14)],
           status: ValueStatus.hypothesis,
-          justification: 'Couleurs et multiplicateurs ESTIMÉS (Noir ×2, Rouge ×2, Blanc ×14, slotcatalog.com). '
+          justification:
+              'Couleurs et multiplicateurs ESTIMÉS (Noir ×2, Rouge ×2, Blanc ×14, slotcatalog.com). '
               'Nombre de cases en HYPOTHÈSE : 7 / 7 / 1 sur 15. Recopiez la roue affichée par le jeu.',
         );
       }
       return const RulesHypothesis(
         colors: doubleWheelHypothesis,
         status: ValueStatus.hypothesis,
-        justification: 'HYPOTHÈSE : roue classique de 15 cases (7 rouges ×2, 7 noires ×2, 1 verte ×14). Le RTP '
+        justification:
+            'HYPOTHÈSE : roue classique de 15 cases (7 rouges ×2, 7 noires ×2, 1 verte ×14). Le RTP '
             'de chaque couleur est CALCULÉ (p·m). Recopiez la roue affichée par le jeu.',
       );
     case GameMechanic.thimbles:
@@ -143,33 +164,51 @@ RulesHypothesis defaultRulesFor(GameSheet sheet, double rtp) {
         status: sheet.slug == 'kingthimbles' ? ValueStatus.estimated : ValueStatus.hypothesis,
         justification: sheet.slug == 'kingthimbles'
             ? 'ESTIMÉE : 3 gobelets. Des sources secondaires donnent RTP 95 % et gain maximal ×2,85 ; or '
-                '×2,85 = 0,95 × 3, ce qui correspond à 1 gobelet gagnant sur 3. Non confirmé par l\'éditeur.'
+                  '×2,85 = 0,95 × 3, ce qui correspond à 1 gobelet gagnant sur 3. Non confirmé par l\'éditeur.'
             : 'HYPOTHÈSE : 3 gobelets, 1 balle. Vérifiez le nombre de gobelets dans le jeu.',
       );
     case GameMechanic.custom:
       if (sheet.slug == 'thimbles') {
         return const RulesHypothesis(
+          bets: [OddsBet('2 balles sous 3 gobelets', 2 / 3, 1.44), OddsBet('1 balle sous 3 gobelets', 1 / 3, 2.88)],
+          status: ValueStatus.estimated,
+          justification:
+              'ESTIMÉE : modes « 1 balle ×2,88 » et « 2 balles ×1,44 » relevés sur des sites d\'avis '
+              '1xBet. Probabilités CALCULÉES : 1/3 et 2/3 (3 gobelets), soit un RTP de 96 % pour les deux modes.',
+        );
+      }
+      if (sheet.slug == 'penalty') {
+        // Échelle concordante des sites tiers : chaque but double le gain, à partir de ×1,92.
+        return RulesHypothesis(
           bets: [
-            OddsBet('2 balles sous 3 gobelets', 2 / 3, 1.44),
-            OddsBet('1 balle sous 3 gobelets', 1 / 3, 2.88),
+            for (var k = 1; k <= 5; k++)
+              OddsBet(k == 1 ? '1 but' : '$k buts de suite', math.pow(0.5, k).toDouble(), 1.92 * math.pow(2, k - 1)),
           ],
           status: ValueStatus.estimated,
-          justification: 'ESTIMÉE : modes « 1 balle ×2,88 » et « 2 balles ×1,44 » relevés sur des sites d\'avis '
-              '1xBet. Probabilités CALCULÉES : 1/3 et 2/3 (3 gobelets), soit un RTP de 96 % pour les deux modes.',
+          justification: penaltyJustification,
+        );
+      }
+      if (sheet.slug == 'punchit') {
+        return RulesHypothesis(
+          bets: punchItHypothesis(rtp),
+          status: ValueStatus.hypothesis,
+          justification: punchItJustification,
         );
       }
       if (sheet.officialMultipliers.isNotEmpty) {
         return RulesHypothesis(
           bets: betsAssumingConstantRtp(rtp, sheet.officialMultipliers),
           status: ValueStatus.hypothesis,
-          justification: 'Multiplicateurs OFFICIELS de l\'éditeur ; probabilités en HYPOTHÈSE : même RTP pour '
+          justification:
+              'Multiplicateurs OFFICIELS de l\'éditeur ; probabilités en HYPOTHÈSE : même RTP pour '
               'chaque pari, donc p = RTP / m. L\'éditeur ne publie pas la probabilité de chaque pari.',
         );
       }
       return RulesHypothesis(
         bets: successiveShotsHypothesis(rtp),
         status: ValueStatus.hypothesis,
-        justification: 'HYPOTHÈSE : tirs successifs, 1 chance sur 2 par tir ; encaisser après k buts. '
+        justification:
+            'HYPOTHÈSE : tirs successifs, 1 chance sur 2 par tir ; encaisser après k buts. '
             'Multiplicateurs CALCULÉS : M = RTP / 0,5^k. Recopiez les probabilités et paiements du jeu.',
       );
     case GameMechanic.mines:
@@ -181,7 +220,7 @@ RulesHypothesis defaultRulesFor(GameSheet sheet, double rtp) {
         justification: official
             ? 'Grille 5 × 5 OFFICIELLE (l\'éditeur propose 3×3, 5×5, 7×7, 9×9). Le nombre de mines est choisi par le joueur.'
             : 'HYPOTHÈSE : grille de 25 cases (5 × 5). Le nombre de mines est choisi par le joueur. '
-                'Multiplicateurs CALCULÉS : M = RTP / P(k).',
+                  'Multiplicateurs CALCULÉS : M = RTP / P(k).',
       );
     case GameMechanic.dice || GameMechanic.coinflip || GameMechanic.crash:
       return RulesHypothesis(

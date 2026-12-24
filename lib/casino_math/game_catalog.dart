@@ -11,17 +11,7 @@
 /// (fiche « Règles » du jeu chez ce bookmaker).
 library;
 
-enum GameMechanic {
-  crash,
-  rowGrid,
-  mines,
-  dice,
-  coinflip,
-  colors,
-  thimbles,
-  custom,
-  none,
-}
+enum GameMechanic { crash, rowGrid, mines, dice, coinflip, colors, thimbles, custom, none }
 
 class GameSheet {
   final String slug, name;
@@ -86,8 +76,7 @@ class GameSheet {
     if (publisher == null) 'Éditeur',
     if (!mechanicConfirmed) 'Mécanique (déduite du nom)',
     if (!rtpVerified) 'RTP',
-    if (mechanic == GameMechanic.crash && !maxVerified)
-      'Multiplicateur maximal',
+    if (mechanic == GameMechanic.crash && !maxVerified) 'Multiplicateur maximal',
     if (mechanic == GameMechanic.rowGrid) 'Règles de la grille',
     if (mechanic == GameMechanic.colors) 'Composition de la roue',
     if (mechanic == GameMechanic.custom) 'Probabilité de chaque pari',
@@ -96,15 +85,11 @@ class GameSheet {
   /// Formule applicable à la mécanique.
   String get formula => switch (mechanic) {
     GameMechanic.crash => 'P(M ≥ x) = RTP / x ; E = RTP − 1 pour toute cible ; σ = √(RTP·(x − RTP))',
-    GameMechanic.rowGrid =>
-      'P(rangée k) = Π (1 − perdantes/cases) ; E = P(k)·M(k) − 1',
-    GameMechanic.mines =>
-      'P(k) = C(N − m, k) / C(N, k) ; M(k) = RTP / P(k) ; E = RTP − 1',
+    GameMechanic.rowGrid => 'P(rangée k) = Π (1 − perdantes/cases) ; E = P(k)·M(k) − 1',
+    GameMechanic.mines => 'P(k) = C(N − m, k) / C(N, k) ; M(k) = RTP / P(k) ; E = RTP − 1',
     GameMechanic.dice => 'P(sous T) = T / 100 ; M = RTP / P ; E = RTP − 1',
-    GameMechanic.coinflip =>
-      'P = (1/2)^k pour k lancers ; M = RTP / P ; E = RTP − 1',
-    GameMechanic.colors =>
-      'P(couleur) = cases / total ; E = P·M − 1 (RTP calculé par couleur)',
+    GameMechanic.coinflip => 'P = (1/2)^k pour k lancers ; M = RTP / P ; E = RTP − 1',
+    GameMechanic.colors => 'P(couleur) = cases / total ; E = P·M − 1 (RTP calculé par couleur)',
     GameMechanic.thimbles => 'P = 1 / n gobelets ; M = RTP·n ; E = RTP − 1',
     GameMechanic.custom => 'Pour chaque pari : E = P·M − 1 ; RTP du pari = P·M (P et M relevés dans le jeu)',
     GameMechanic.none => 'Aucune formule : règles non documentées',
@@ -291,8 +276,7 @@ final Map<String, GameSheet> gameCatalog = {
       maxMultiplier: 805001,
       source: 'https://turbogames.io/games/turbomines/',
       checkedOn: _checked,
-      rules:
-          '$_minesRules Grilles 3×3, 5×5, 7×7 ou 9×9 ; mode Turbo ; Provably Fair (selon l\'éditeur).',
+      rules: '$_minesRules Grilles 3×3, 5×5, 7×7 ou 9×9 ; mode Turbo ; Provably Fair (selon l\'éditeur).',
       officialGridSides: [3, 5, 7, 9],
     ),
     _mines(
@@ -313,25 +297,10 @@ final Map<String, GameSheet> gameCatalog = {
       estimatedMax: 4000,
       estimateSource: _mines1winSource,
     ),
-    _mines(
-      'minesblast',
-      'Mines Blast',
-      publisher: 'Mascot Gaming',
-      publisherSource: _onArtwork,
-    ),
-    _mines(
-      'footballmines',
-      'Football Mines',
-      publisher: 'Funky Games',
-      publisherSource: _onArtwork,
-    ),
+    _mines('minesblast', 'Mines Blast', publisher: 'Mascot Gaming', publisherSource: _onArtwork),
+    _mines('footballmines', 'Football Mines', publisher: 'Funky Games', publisherSource: _onArtwork),
     _mines('gemsmines', 'Gems Mines'),
-    _mines(
-      'minesbb',
-      'Mines BB',
-      publisher: 'Barbara Bang',
-      publisherSource: _onArtwork,
-    ),
+    _mines('minesbb', 'Mines BB', publisher: 'Barbara Bang', publisherSource: _onArtwork),
     _mines('minesplus', 'Mines Plus'),
     _mines('mimines', 'Mines'),
     // ----- Tirage unique
@@ -392,8 +361,7 @@ final Map<String, GameSheet> gameCatalog = {
       publisherSource: 'Sites d\'avis 1xBet',
       estimatedRtp: 0.96,
       estimatedMax: 2.88,
-      estimateSource:
-          'Sites d\'avis 1xBet (deposit1xbetindia.com, qttar.com), 24/12/2026',
+      estimateSource: 'Sites d\'avis 1xBet (deposit1xbetindia.com, qttar.com), 24/12/2026',
       rules:
           '3 gobelets. Mode 1 balle : ×2,88 si la balle est sous le gobelet choisi. Mode 2 balles : ×1,44 si '
           'l\'une des deux balles est sous le gobelet choisi.',
@@ -406,6 +374,9 @@ final Map<String, GameSheet> gameCatalog = {
       mechanicConfirmed: true,
       publisher: 'Pixmove',
       publisherSource: _onArtwork,
+      estimatedRtp: 0.95,
+      estimatedMax: 2.85,
+      estimateSource: 'Sources secondaires (sites d\'avis), 24/12/2026 : RTP 95 %, gain ×2,85 = 0,95 × 3 gobelets',
       rules: 'Une balle est cachée sous un gobelet parmi n ; le joueur désigne un gobelet.',
     ),
     // ----- Paris personnalisés (probabilités relevées par l'admin)
@@ -415,12 +386,14 @@ final Map<String, GameSheet> gameCatalog = {
       mechanic: GameMechanic.custom,
       publisher: '1win Games',
       publisherSource: _onArtwork,
-      estimatedRtp: 0.97,
-      estimateSource: 'Page du jeu sur un site 1win (97 %) ; d\'autres sites donnent 94 % ou 96 %, 24/12/2026',
+      estimatedRtp: 0.96,
+      estimatedMax: 30.72,
+      estimateSource:
+          'Échelle ×1,92 → ×30,72 donnée de façon concordante par plusieurs sites tiers (penaltyshootoutonline.com, '
+          'penaltycasinogame.com, wolfbet.com), 24/12/2026 ; non publiée par 1win Games',
       rules:
-          'Tirs successifs. Probabilités par tir non publiées : recopiez chaque pari du jeu (probabilité et '
-          'multiplicateur). Si le jeu enchaîne les tirs avec un multiplicateur croissant, le moteur « Grille » '
-          '(une ligne par tir : zones, zones arrêtées, multiplicateur) convient aussi.',
+          'Série de 5 tirs au but. Chaque but augmente le multiplicateur (×1,92, ×3,84, ×7,68, ×15,36, ×30,72 '
+          'selon des sites tiers) ; le joueur peut encaisser après chaque but ; un arrêt du gardien fait perdre la mise.',
     ),
     const GameSheet(
       slug: 'penaltyduel',
@@ -455,8 +428,10 @@ final Map<String, GameSheet> gameCatalog = {
       publisherSource: 'slotcatalog.com',
       estimatedRtp: 0.96,
       estimatedMax: 388,
-      estimateSource: 'slotcatalog.com, 24/12/2026',
-      rules: 'Règles non documentées : recopiez chaque pari du jeu (probabilité et multiplicateur).',
+      estimateSource: 'slotcatalog.com (RTP 96 %, gain max ×388, parcours de 9 étapes), 24/12/2026',
+      rules:
+          'Parcours de 9 combats : chaque coup réussi augmente le multiplicateur, jusqu\'à ×388 au bout ; le joueur '
+          'peut encaisser à tout moment ; un échec fait perdre la mise (selon slotcatalog.com).',
     ),
   ])
     s.slug: s,
