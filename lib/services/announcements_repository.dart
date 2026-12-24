@@ -14,18 +14,10 @@ abstract class AnnouncementsRepository extends ChangeNotifier {
   void publish({required String authorName, required String message});
 
   /// A reply from a regular user: stays on that user's phone only.
-  void reply({
-    required String announcementId,
-    required String authorName,
-    required String message,
-  });
+  void reply({required String announcementId, required String authorName, required String message});
 
   /// An official reply from the team (admin only), visible to everyone.
-  void teamReply({
-    required String announcementId,
-    required String profileName,
-    required String message,
-  });
+  void teamReply({required String announcementId, required String profileName, required String message});
 
   void toggleLike(String announcementId);
 
@@ -45,8 +37,7 @@ class FirestoreAnnouncementsRepository extends AnnouncementsRepository {
 
   final _collection = FirebaseFirestore.instance.collection('announcements');
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _subscription;
-  final Map<String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>
-      _replySubscriptions = {};
+  final Map<String, StreamSubscription<QuerySnapshot<Map<String, dynamic>>>> _replySubscriptions = {};
 
   List<Announcement> _announcements = [];
 
@@ -62,9 +53,12 @@ class FirestoreAnnouncementsRepository extends AnnouncementsRepository {
     _subscription = _collection
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .listen(_onSnapshot, onError: (_) {
-      // Offline / permission problem: keep showing what we have.
-    });
+        .listen(
+          _onSnapshot,
+          onError: (_) {
+            // Offline / permission problem: keep showing what we have.
+          },
+        );
   }
 
   @override
@@ -90,12 +84,7 @@ class FirestoreAnnouncementsRepository extends AnnouncementsRepository {
   }
 
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>> _listenToReplies(String id) {
-    return _collection
-        .doc(id)
-        .collection('replies')
-        .orderBy('createdAt')
-        .snapshots()
-        .listen((snapshot) {
+    return _collection.doc(id).collection('replies').orderBy('createdAt').snapshots().listen((snapshot) {
       _teamReplies[id] = snapshot.docs.map((d) {
         final data = d.data();
         final timestamp = data['createdAt'];
@@ -113,9 +102,9 @@ class FirestoreAnnouncementsRepository extends AnnouncementsRepository {
   }
 
   List<AnnouncementReply> _mergedReplies(String id) => [
-        ...(_teamReplies[id] ?? const <AnnouncementReply>[]),
-        ...(_localReplies[id] ?? const <AnnouncementReply>[]),
-      ];
+    ...(_teamReplies[id] ?? const <AnnouncementReply>[]),
+    ...(_localReplies[id] ?? const <AnnouncementReply>[]),
+  ];
 
   Announcement _fromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data();
@@ -139,20 +128,12 @@ class FirestoreAnnouncementsRepository extends AnnouncementsRepository {
     if (authController.role != UserRole.admin) return;
     final trimmed = message.trim();
     if (trimmed.isEmpty) return;
-    _collection.add({
-      'authorName': authorName,
-      'message': trimmed,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    _collection.add({'authorName': authorName, 'message': trimmed, 'createdAt': FieldValue.serverTimestamp()});
     // The snapshot listener adds it to the feed (also instantly, offline).
   }
 
   @override
-  void teamReply({
-    required String announcementId,
-    required String profileName,
-    required String message,
-  }) {
+  void teamReply({required String announcementId, required String profileName, required String message}) {
     if (authController.role != UserRole.admin) return;
     final trimmed = message.trim();
     if (trimmed.isEmpty) return;
@@ -164,11 +145,7 @@ class FirestoreAnnouncementsRepository extends AnnouncementsRepository {
   }
 
   @override
-  void reply({
-    required String announcementId,
-    required String authorName,
-    required String message,
-  }) {
+  void reply({required String announcementId, required String authorName, required String message}) {
     final trimmed = message.trim();
     if (trimmed.isEmpty) return;
     final replies = _localReplies.putIfAbsent(announcementId, () => []);

@@ -11,11 +11,7 @@ class ProLockedCard extends StatelessWidget {
   final String categoryTitle;
   final VoidCallback? onUnlockTap;
 
-  const ProLockedCard({
-    super.key,
-    required this.categoryTitle,
-    this.onUnlockTap,
-  });
+  const ProLockedCard({super.key, required this.categoryTitle, this.onUnlockTap});
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +56,7 @@ class ProLockedCard extends StatelessWidget {
             children: [
               const Icon(Icons.lock_rounded, color: AppColors.textGrey, size: 22),
               const SizedBox(height: 8),
-              Text(
-                tr('locked_title'),
-                style: AppTextStyles.leagueName.copyWith(fontSize: 15),
-              ),
+              Text(tr('locked_title'), style: AppTextStyles.leagueName.copyWith(fontSize: 15)),
               const SizedBox(height: 4),
               Text(
                 tr('locked_subtitle', {'category': categoryTitle}),
@@ -75,17 +68,11 @@ class ProLockedCard extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   elevation: 0,
                 ),
-                child: Text(
-                  tr('locked_cta'),
-                  style: AppTextStyles.bottomNav.copyWith(color: Colors.white),
-                ),
+                child: Text(tr('locked_cta'), style: AppTextStyles.bottomNav.copyWith(color: Colors.white)),
               ),
             ],
           ),
@@ -94,18 +81,11 @@ class ProLockedCard extends StatelessWidget {
     );
   }
 
-  Widget _placeholderBar({
-    required double width,
-    required double height,
-    Color color = const Color(0xFFE0E0E0),
-  }) {
+  Widget _placeholderBar({required double width, required double height, Color color = const Color(0xFFE0E0E0)}) {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(8),
-      ),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
     );
   }
 }

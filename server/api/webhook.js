@@ -4,6 +4,17 @@ import { json } from '../lib/http.js';
 import { reconcilePendingOrders } from '../lib/orders.js';
 import { webhookIsValid } from '../lib/saspay.js';
 
+const PAYMENT_EVENTS = ['transaction.success', 'transaction.failed'];
+
+// GET /api/webhook : SasPay vérifie que l'adresse répond.
+export function GET() {
+  return json({ ok: true });
+}
+
+export function HEAD() {
+  return new Response(null, { status: 200 });
+}
+
 // POST /api/webhook  (appelé par SasPay)
 // La notification ne contient pas l'identifiant de la session de checkout :
 // on rapproche donc les commandes en attente, chacune vérifiée auprès de SasPay.
@@ -16,10 +27,15 @@ export async function POST(request) {
     request.headers.get('x-webhook-timestamp'),
     process.env.SASPAY_WEBHOOK_SECRET,
   );
-  if (!valid) return json({ error: 'signature invalide' }, 401);
-
   const event = request.headers.get('x-webhook-event') ?? safeEvent(raw);
-  if (event === 'transaction.success' || event === 'transaction.failed') {
+  if (!valid) {
+    // Les événements de paiement doivent être signés. Un test de SasPay
+    // (vérification de l'adresse, webhook.test) reçoit 200 sans rien déclencher.
+    if (PAYMENT_EVENTS.includes(event)) return json({ error: 'signature invalide' }, 401);
+    return json({ received: true, verified: false });
+  }
+
+  if (PAYMENT_EVENTS.includes(event)) {
     // Réponse immédiate à SasPay, traitement en tâche de fond.
     waitUntil(reconcilePendingOrders().catch((e) => console.error('webhook', e.message)));
   }

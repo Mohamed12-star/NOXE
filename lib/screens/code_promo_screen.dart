@@ -21,10 +21,7 @@ class CodePromoScreen extends StatelessWidget {
             Text(
               tr('codePromo_title'),
               textAlign: TextAlign.center,
-              style: AppTextStyles.screenTitle.copyWith(
-                color: AppColors.primaryDark,
-                fontSize: 22,
-              ),
+              style: AppTextStyles.screenTitle.copyWith(color: AppColors.primaryDark, fontSize: 22),
             ),
             const SizedBox(height: 20),
             const PromoCodeCard(code: kPromoCode),
@@ -61,19 +58,11 @@ class _HowToUseCard extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(14),
-                ),
+                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(14)),
                 child: const Icon(Icons.help_outline_rounded, color: Colors.white, size: 22),
               ),
               const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  tr('codePromo_howTo'),
-                  style: AppTextStyles.leagueName.copyWith(fontSize: 15),
-                ),
-              ),
+              Expanded(child: Text(tr('codePromo_howTo'), style: AppTextStyles.leagueName.copyWith(fontSize: 15))),
             ],
           ),
           const SizedBox(height: 16),

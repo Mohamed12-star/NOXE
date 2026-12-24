@@ -4,11 +4,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../auth/auth_controller.dart';
 import '../auth/user_role.dart';
 import '../l10n/locale_controller.dart';
-import '../screens/affiliate_screen.dart';
+import '../screens/affiliate_screen.dart' deferred as affiliate;
+import '../screens/community_screen.dart' deferred as community;
 import '../screens/privacy_policy_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/terms_of_use_screen.dart';
 import '../theme/app_theme.dart';
+import 'android_app_banner.dart';
+import 'deferred_screen.dart';
 import 'language_picker_sheet.dart';
 import 'notifications_sheet.dart';
 import 'rtl_icons.dart';
@@ -43,7 +46,10 @@ class AppDrawer extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Supprimer', style: TextStyle(color: AppColors.fail)),
+            child: const Text(
+              'Supprimer',
+              style: TextStyle(color: AppColors.fail),
+            ),
           ),
         ],
       ),
@@ -67,7 +73,6 @@ class AppDrawer extends StatelessWidget {
         return tr('drawer_freeUser');
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -104,13 +109,18 @@ class AppDrawer extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('N23 Pronos', style: AppTextStyles.leagueName.copyWith(fontSize: 16)),
+                      Text(
+                        'N23 Pronos',
+                        style: AppTextStyles.leagueName.copyWith(fontSize: 16),
+                      ),
                       const SizedBox(height: 3),
                       ListenableBuilder(
                         listenable: authController,
                         builder: (context, _) => Text(
                           _planLabel(authController.role),
-                          style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
+                          style: AppTextStyles.chip.copyWith(
+                            color: AppColors.textGrey,
+                          ),
                         ),
                       ),
                     ],
@@ -141,10 +151,45 @@ class AppDrawer extends StatelessWidget {
               onTap: () {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AffiliateScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => DeferredScreen(
+                      load: affiliate.loadLibrary,
+                      builder: () => affiliate.AffiliateScreen(),
+                    ),
+                  ),
                 );
               },
             ),
+            _DrawerTile(
+              icon: Icons.lightbulb_outline_rounded,
+              iconBg: const Color(0xFFF1E8FF),
+              iconColor: const Color(0xFF7C4DFF),
+              title: tr('drawer_community'),
+              subtitle: tr('drawer_communitySubtitle'),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => DeferredScreen(
+                      load: community.loadLibrary,
+                      builder: () => community.CommunityScreen(),
+                    ),
+                  ),
+                );
+              },
+            ),
+            if (isAndroidWeb)
+              _DrawerTile(
+                icon: Icons.android_rounded,
+                iconBg: const Color(0xFFE3F8EC),
+                iconColor: const Color(0xFF1E9E5A),
+                title: "Télécharger l'app Android",
+                subtitle: 'Installer N23 Pronos sur ce téléphone',
+                onTap: () {
+                  Navigator.of(context).pop();
+                  openAndroidDownload();
+                },
+              ),
             const SizedBox(height: 20),
             _SectionTitle(tr('drawer_preferences')),
             _DrawerTile(
@@ -152,7 +197,8 @@ class AppDrawer extends StatelessWidget {
               iconBg: const Color(0xFFE3EEFD),
               iconColor: const Color(0xFF3B82F6),
               title: tr('drawer_language'),
-              subtitle: '${appLocale.current.flag} ${appLocale.current.nativeName}',
+              subtitle:
+                  '${appLocale.current.flag} ${appLocale.current.nativeName}',
               onTap: () => showLanguagePicker(context),
             ),
             const SizedBox(height: 20),
@@ -182,7 +228,9 @@ class AppDrawer extends StatelessWidget {
               onTap: () {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
                 );
               },
             ),
@@ -207,7 +255,10 @@ class AppDrawer extends StatelessWidget {
               title: tr('drawer_telegram'),
               onTap: () {
                 Navigator.of(context).pop();
-                launchUrl(Uri.parse('https://t.me/n23pronos'), mode: LaunchMode.externalApplication);
+                launchUrl(
+                  Uri.parse('https://t.me/n23pronos'),
+                  mode: LaunchMode.externalApplication,
+                );
               },
             ),
             _DrawerTile(
@@ -292,7 +343,10 @@ class _DrawerTile extends StatelessWidget {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Icon(icon, color: iconColor, size: 20),
             ),
             const SizedBox(width: 14),
@@ -300,10 +354,20 @@ class _DrawerTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTextStyles.categoryTitle.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    title,
+                    style: AppTextStyles.categoryTitle.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle!, style: AppTextStyles.chip.copyWith(color: AppColors.textGrey)),
+                    Text(
+                      subtitle!,
+                      style: AppTextStyles.chip.copyWith(
+                        color: AppColors.textGrey,
+                      ),
+                    ),
                   ],
                 ],
               ),

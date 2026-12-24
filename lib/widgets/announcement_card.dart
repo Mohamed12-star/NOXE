@@ -32,11 +32,7 @@ class _Avatar extends StatelessWidget {
       ),
       child: Text(
         name.isEmpty ? '?' : name[0].toUpperCase(),
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.w800,
-          fontSize: size * 0.42,
-        ),
+        style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: size * 0.42),
       ),
     );
   }
@@ -124,9 +120,7 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
     if (_replyController.text.trim().isEmpty) return;
     final profile = widget.teamProfiles.isEmpty
         ? null
-        : (widget.teamProfiles.contains(_selectedProfile)
-            ? _selectedProfile
-            : widget.teamProfiles.first);
+        : (widget.teamProfiles.contains(_selectedProfile) ? _selectedProfile : widget.teamProfiles.first);
     widget.onReply(_replyController.text, profile);
     _replyController.clear();
     FocusScope.of(context).unfocus();
@@ -140,10 +134,7 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: SocialFeedColors.card,
-            borderRadius: BorderRadius.circular(22),
-          ),
+          decoration: BoxDecoration(color: SocialFeedColors.card, borderRadius: BorderRadius.circular(22)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -171,18 +162,14 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
                             ),
                             if (announcement.verified) ...[
                               const SizedBox(width: 6),
-                              const Icon(Icons.verified_rounded,
-                                  color: SocialFeedColors.header, size: 16),
+                              const Icon(Icons.verified_rounded, color: SocialFeedColors.header, size: 16),
                             ],
                           ],
                         ),
                         const SizedBox(height: 2),
                         Text(
                           _relativeTime(announcement.createdAt),
-                          style: const TextStyle(
-                            color: SocialFeedColors.textSecondary,
-                            fontSize: 12,
-                          ),
+                          style: const TextStyle(color: SocialFeedColors.textSecondary, fontSize: 12),
                         ),
                       ],
                     ),
@@ -192,11 +179,7 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
               const SizedBox(height: 14),
               Text(
                 announcement.message,
-                style: const TextStyle(
-                  color: SocialFeedColors.textPrimary,
-                  fontSize: 14,
-                  height: 1.45,
-                ),
+                style: const TextStyle(color: SocialFeedColors.textPrimary, fontSize: 14, height: 1.45),
               ),
               const SizedBox(height: 14),
               const Divider(height: 1, color: SocialFeedColors.divider),
@@ -219,8 +202,11 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.chat_bubble_outline_rounded,
-                              size: 19, color: SocialFeedColors.textSecondary),
+                          const Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            size: 19,
+                            color: SocialFeedColors.textSecondary,
+                          ),
                           const SizedBox(width: 7),
                           Text(
                             '${announcement.replies.length}',
@@ -242,10 +228,7 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
         if (_repliesExpanded) ...[
           const SizedBox(height: 10),
           for (final reply in announcement.replies) ...[
-            _ReplyTile(
-              reply: reply,
-              onToggleLike: () => widget.onToggleReplyLike(reply.id),
-            ),
+            _ReplyTile(reply: reply, onToggleLike: () => widget.onToggleReplyLike(reply.id)),
             const SizedBox(height: 10),
           ],
           if (widget.teamProfiles.isNotEmpty)
@@ -264,15 +247,8 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
                         : widget.teamProfiles.first,
                     isDense: true,
                     dropdownColor: SocialFeedColors.card,
-                    style: const TextStyle(
-                      color: SocialFeedColors.header,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                    items: [
-                      for (final p in widget.teamProfiles)
-                        DropdownMenuItem(value: p, child: Text(p)),
-                    ],
+                    style: const TextStyle(color: SocialFeedColors.header, fontWeight: FontWeight.w700, fontSize: 13),
+                    items: [for (final p in widget.teamProfiles) DropdownMenuItem(value: p, child: Text(p))],
                     onChanged: (p) => setState(() => _selectedProfile = p),
                   ),
                 ],
@@ -293,10 +269,7 @@ class _AnnouncementCardState extends State<AnnouncementCard> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       filled: true,
                       fillColor: SocialFeedColors.commentBubble,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide.none,
-                      ),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
                     ),
                     onSubmitted: (_) => _submitReply(),
                   ),
@@ -326,10 +299,7 @@ class _ReplyTile extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: SocialFeedColors.commentBubble,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: SocialFeedColors.commentBubble, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -337,27 +307,16 @@ class _ReplyTile extends StatelessWidget {
             children: [
               Text(
                 reply.authorName,
-                style: const TextStyle(
-                  color: SocialFeedColors.header,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: SocialFeedColors.header, fontWeight: FontWeight.w700, fontSize: 13),
               ),
               if (reply.isTeam) ...[
                 const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: SocialFeedColors.header,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                  decoration: BoxDecoration(color: SocialFeedColors.header, borderRadius: BorderRadius.circular(8)),
                   child: const Text(
                     'Équipe',
-                    style: TextStyle(
-                      color: SocialFeedColors.onHeader,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: TextStyle(color: SocialFeedColors.onHeader, fontSize: 10, fontWeight: FontWeight.w800),
                   ),
                 ),
               ],
@@ -369,10 +328,7 @@ class _ReplyTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            reply.message,
-            style: const TextStyle(color: SocialFeedColors.textPrimary, fontSize: 13, height: 1.4),
-          ),
+          Text(reply.message, style: const TextStyle(color: SocialFeedColors.textPrimary, fontSize: 13, height: 1.4)),
           if (!reply.isTeam) ...[
             const SizedBox(height: 6),
             _ReactionButton(

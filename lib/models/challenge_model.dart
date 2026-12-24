@@ -10,11 +10,7 @@ class ChallengeDayModel {
 
   final ChallengeDayStatus status;
 
-  const ChallengeDayModel({
-    required this.dayNumber,
-    this.odds,
-    required this.status,
-  });
+  const ChallengeDayModel({required this.dayNumber, this.odds, required this.status});
 }
 
 /// A "grow your stake" challenge: a minimum stake compounds at a fixed
@@ -34,8 +30,7 @@ class ChallengeModel {
     required this.days,
   });
 
-  int get completedDays =>
-      days.where((day) => day.status == ChallengeDayStatus.validated).length;
+  int get completedDays => days.where((day) => day.status == ChallengeDayStatus.validated).length;
 
   double get progress => durationDays == 0 ? 0 : completedDays / durationDays;
 }
@@ -47,13 +42,8 @@ final ChallengeModel mockActiveChallenge = ChallengeModel(
   finalGoalFcfa: 400000,
   durationDays: 7,
   days: [
-    const ChallengeDayModel(
-      dayNumber: 1,
-      odds: 1.96,
-      status: ChallengeDayStatus.inProgress,
-    ),
-    for (var day = 2; day <= 7; day++)
-      ChallengeDayModel(dayNumber: day, status: ChallengeDayStatus.pending),
+    const ChallengeDayModel(dayNumber: 1, odds: 1.96, status: ChallengeDayStatus.inProgress),
+    for (var day = 2; day <= 7; day++) ChallengeDayModel(dayNumber: day, status: ChallengeDayStatus.pending),
   ],
 );
 

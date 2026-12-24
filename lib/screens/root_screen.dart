@@ -7,6 +7,7 @@ import '../services/update_checker.dart';
 import '../services/vip_controller.dart';
 import '../models/match_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/android_app_banner.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/main_bottom_nav.dart';
 import '../widgets/notifications_sheet.dart';
@@ -67,11 +68,11 @@ class _RootScreenState extends State<RootScreen> {
   // happens to touch them. Their State (scroll position, repository data,
   // etc.) is still preserved across these rebuilds since type+key match.
   List<Widget> _tabBodies() => [
-        MainMenuScreen(key: const ValueKey('gratuit'), categories: mockGratuitCategories),
-        CodePromoScreen(),
-        const _VipTab(),
-        AnnouncementsScreen(),
-      ];
+    MainMenuScreen(key: const ValueKey('gratuit'), categories: mockGratuitCategories),
+    CodePromoScreen(),
+    const _VipTab(),
+    AnnouncementsScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +89,9 @@ class _RootScreenState extends State<RootScreen> {
           body: Column(
             children: [
               const _TopBar(),
+              const AndroidAppBanner(),
               Expanded(
-                child: IndexedStack(
-                  index: _tabOrder.indexOf(_selectedTab),
-                  children: _tabBodies(),
-                ),
+                child: IndexedStack(index: _tabOrder.indexOf(_selectedTab), children: _tabBodies()),
               ),
             ],
           ),

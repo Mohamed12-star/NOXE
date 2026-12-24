@@ -81,11 +81,7 @@ class _AdminChallengeScreenState extends State<AdminChallengeScreen> {
       durationDays: _n,
       days: [
         for (var i = 0; i < _n; i++)
-          ChallengeDayModel(
-            dayNumber: i + 1,
-            odds: _num(_dayOdds[i].text),
-            status: _dayStatus[i],
-          ),
+          ChallengeDayModel(dayNumber: i + 1, odds: _num(_dayOdds[i].text), status: _dayStatus[i]),
       ],
     );
     try {
@@ -152,8 +148,7 @@ class _AdminChallengeScreenState extends State<AdminChallengeScreen> {
                   color: AppColors.textDark,
                 ),
                 Expanded(
-                  child: Text('DÉFI MONTANT',
-                      textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
+                  child: Text('DÉFI MONTANT', textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                 ),
                 const SizedBox(width: 48),
               ],
@@ -181,12 +176,10 @@ class _AdminChallengeScreenState extends State<AdminChallengeScreen> {
               controller: _duration,
               keyboardType: TextInputType.number,
               onChanged: (_) => setState(_syncDays),
-              decoration: const InputDecoration(
-                  labelText: 'Durée (jours, max 31)', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Durée (jours, max 31)', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 18),
-            Text('Résultats par jour',
-                style: AppTextStyles.leagueName.copyWith(fontSize: 15)),
+            Text('Résultats par jour', style: AppTextStyles.leagueName.copyWith(fontSize: 15)),
             const SizedBox(height: 8),
             for (var i = 0; i < _dayOdds.length; i++)
               Padding(
@@ -199,7 +192,10 @@ class _AdminChallengeScreenState extends State<AdminChallengeScreen> {
                         controller: _dayOdds[i],
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         decoration: const InputDecoration(
-                            labelText: 'Cote', isDense: true, border: OutlineInputBorder()),
+                          labelText: 'Cote',
+                          isDense: true,
+                          border: OutlineInputBorder(),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -240,8 +236,7 @@ class _AdminChallengeScreenState extends State<AdminChallengeScreen> {
             if (_feedback != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(_feedback!,
-                    style: TextStyle(color: _error ? AppColors.fail : AppColors.success)),
+                child: Text(_feedback!, style: TextStyle(color: _error ? AppColors.fail : AppColors.success)),
               ),
           ],
         ),

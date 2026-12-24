@@ -54,9 +54,8 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
       Clipboard.setData(ClipboardData(text: _shareText(code)));
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Message copié : collez-le où vous voulez.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Message copié : collez-le où vous voulez.')));
     }
   }
 
@@ -103,9 +102,13 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(child: _Stat(label: 'Filleuls inscrits', value: '${wallet.referredCount}')),
+                  Expanded(
+                    child: _Stat(label: 'Filleuls inscrits', value: '${wallet.referredCount}'),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: _Stat(label: 'Filleuls VIP', value: '${wallet.paidReferrals}')),
+                  Expanded(
+                    child: _Stat(label: 'Filleuls VIP', value: '${wallet.paidReferrals}'),
+                  ),
                 ],
               ),
               const SizedBox(height: 18),
@@ -129,10 +132,10 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
 }
 
 BoxDecoration _card() => BoxDecoration(
-      color: AppColors.cardBackground,
-      borderRadius: BorderRadius.circular(18),
-      boxShadow: const [BoxShadow(color: Color(0x11000000), blurRadius: 12, offset: Offset(0, 4))],
-    );
+  color: AppColors.cardBackground,
+  borderRadius: BorderRadius.circular(18),
+  boxShadow: const [BoxShadow(color: Color(0x11000000), blurRadius: 12, offset: Offset(0, 4))],
+);
 
 class _CodeCard extends StatelessWidget {
   final String code;
@@ -156,8 +159,10 @@ class _CodeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('MON CODE DE PARRAINAGE',
-              style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1)),
+          const Text(
+            'MON CODE DE PARRAINAGE',
+            style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1),
+          ),
           const SizedBox(height: 6),
           SelectableText(
             code,
@@ -218,8 +223,8 @@ class _WalletCard extends StatefulWidget {
 
 class _WalletCardState extends State<_WalletCard> with SingleTickerProviderStateMixin {
   // Halo qui « respire » autour du bouton quand le retrait est disponible.
-  late final AnimationController _glow =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat(reverse: true);
+  late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))
+    ..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -266,8 +271,10 @@ class _WalletCardState extends State<_WalletCard> with SingleTickerProviderState
                         child: const Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 18),
                       ),
                       const SizedBox(width: 10),
-                      const Text('Mon portefeuille',
-                          style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+                      const Text(
+                        'Mon portefeuille',
+                        style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                      ),
                       const Spacer(),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -276,9 +283,15 @@ class _WalletCardState extends State<_WalletCard> with SingleTickerProviderState
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                         ),
-                        child: const Text('N23 • FCFA',
-                            style: TextStyle(
-                                color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                        child: const Text(
+                          'N23 • FCFA',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -297,11 +310,17 @@ class _WalletCardState extends State<_WalletCard> with SingleTickerProviderState
                         Text(
                           formatFcfa(value.round()).replaceAll(' FCFA', ''),
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 40, fontWeight: FontWeight.w800, height: 1.05),
+                            color: Colors.white,
+                            fontSize: 40,
+                            fontWeight: FontWeight.w800,
+                            height: 1.05,
+                          ),
                         ),
                         const SizedBox(width: 6),
-                        const Text('FCFA',
-                            style: TextStyle(color: Color(0xFFFFB066), fontSize: 15, fontWeight: FontWeight.w800)),
+                        const Text(
+                          'FCFA',
+                          style: TextStyle(color: Color(0xFFFFB066), fontSize: 15, fontWeight: FontWeight.w800),
+                        ),
                       ],
                     ),
                   ),
@@ -329,13 +348,13 @@ class _WalletCardState extends State<_WalletCard> with SingleTickerProviderState
   }
 
   Widget _blob(double size, Color color) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
-        ),
-      );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
+    ),
+  );
 
   Widget _progressBar(double progress, bool canWithdraw, bool inProgress, int missing) {
     final String text;
@@ -389,7 +408,10 @@ class _WalletCardState extends State<_WalletCard> with SingleTickerProviderState
             Icon(icon, size: 15, color: color),
             const SizedBox(width: 6),
             Expanded(
-              child: Text(text, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+              child: Text(
+                text,
+                style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),
@@ -398,28 +420,30 @@ class _WalletCardState extends State<_WalletCard> with SingleTickerProviderState
   }
 
   Widget _miniTile(IconData icon, String label, int amount) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 15, color: const Color(0xFFFFB066)),
+        const SizedBox(height: 6),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            formatFcfa(amount),
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 15, color: const Color(0xFFFFB066)),
-            const SizedBox(height: 6),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(formatFcfa(amount),
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
-            ),
-            const SizedBox(height: 2),
-            Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
-          ],
-        ),
-      );
+        const SizedBox(height: 2),
+        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
+      ],
+    ),
+  );
 
   Widget _button(BuildContext context, bool canWithdraw, bool inProgress) {
     if (!canWithdraw) {
@@ -476,8 +500,10 @@ class _WalletCardState extends State<_WalletCard> with SingleTickerProviderState
                 children: [
                   const Icon(Icons.bolt_rounded, color: Colors.white, size: 20),
                   const SizedBox(width: 6),
-                  Text('Retirer ${formatFcfa(widget.wallet.balance)}',
-                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                  Text(
+                    'Retirer ${formatFcfa(widget.wallet.balance)}',
+                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
                 ],
               ),
             ),
@@ -503,7 +529,11 @@ class _Stat extends StatelessWidget {
         children: [
           FittedBox(child: Text(value, style: AppTextStyles.leagueName.copyWith(fontSize: 16))),
           const SizedBox(height: 4),
-          Text(label, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey, fontSize: 11)),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textGrey, fontSize: 11),
+          ),
         ],
       ),
     );
@@ -516,20 +546,23 @@ class _HowItWorks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget step(String n, String text) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 11,
-                backgroundColor: AppColors.primary,
-                child: Text(n, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35))),
-            ],
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 11,
+            backgroundColor: AppColors.primary,
+            child: Text(
+              n,
+              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+            ),
           ),
-        );
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35))),
+        ],
+      ),
+    );
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _card(),
@@ -631,11 +664,7 @@ class _SponsorBoxState extends State<_SponsorBox> {
                       enabled: !_busy,
                       textCapitalization: TextCapitalization.characters,
                       autocorrect: false,
-                      decoration: const InputDecoration(
-                        hintText: 'CODE',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
+                      decoration: const InputDecoration(hintText: 'CODE', border: OutlineInputBorder(), isDense: true),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -649,7 +678,10 @@ class _SponsorBoxState extends State<_SponsorBox> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
-                Text(_error!, style: const TextStyle(color: AppColors.fail, fontWeight: FontWeight.w600)),
+                Text(
+                  _error!,
+                  style: const TextStyle(color: AppColors.fail, fontWeight: FontWeight.w600),
+                ),
               ],
             ],
           ),
@@ -685,8 +717,10 @@ class _MyWithdrawals extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(formatFcfa(w.amount), style: AppTextStyles.categoryTitle),
-                          Text('${w.methodLabel} • ${w.msisdn}',
-                              style: const TextStyle(color: AppColors.textGrey, fontSize: 12)),
+                          Text(
+                            '${w.methodLabel} • ${w.msisdn}',
+                            style: const TextStyle(color: AppColors.textGrey, fontSize: 12),
+                          ),
                           if (w.status == 'rejected' && (w.adminNote ?? '').isNotEmpty)
                             Text(w.adminNote!, style: const TextStyle(color: AppColors.fail, fontSize: 12)),
                         ],
@@ -719,7 +753,10 @@ class _StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-      child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+      child: Text(
+        label,
+        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }
@@ -752,10 +789,7 @@ class _History extends StatelessWidget {
                   ),
                   title: Text(e.label, style: const TextStyle(fontSize: 13)),
                   subtitle: Text(
-                    [
-                      if (e.fromName != null) e.fromName!,
-                      if (e.createdAt != null) _date(e.createdAt!),
-                    ].join(' • '),
+                    [if (e.fromName != null) e.fromName!, if (e.createdAt != null) _date(e.createdAt!)].join(' • '),
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: Text(
@@ -774,8 +808,7 @@ class _History extends StatelessWidget {
   }
 }
 
-String _date(DateTime d) =>
-    '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+String _date(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
 // ------------------------------------------------------------ retrait
 
@@ -903,9 +936,8 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Demande envoyée ! Vous serez payé après validation.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Demande envoyée ! Vous serez payé après validation.')));
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -917,23 +949,25 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
   }
 
   InputDecoration _field(String label, {String? prefix, IconData? icon}) => InputDecoration(
-        labelText: label,
-        prefixText: prefix,
-        prefixIcon: icon == null ? null : Icon(icon, size: 20),
-        filled: true,
-        fillColor: const Color(0xFFF4F5F7),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFFF8A00), width: 1.6),
-        ),
-      );
+    labelText: label,
+    prefixText: prefix,
+    prefixIcon: icon == null ? null : Icon(icon, size: 20),
+    filled: true,
+    fillColor: const Color(0xFFF4F5F7),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: Color(0xFFFF8A00), width: 1.6),
+    ),
+  );
 
   Widget _sectionTitle(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textGrey, letterSpacing: .6)),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textGrey, letterSpacing: .6),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -941,8 +975,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
       widget.balance,
       for (final v in const [2000, 5000, 10000, 25000])
         if (v <= widget.balance) v,
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
@@ -980,11 +1013,15 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(formatFcfa(_amount),
-                              style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+                          child: Text(
+                            formatFcfa(_amount),
+                            style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800),
+                          ),
                         ),
-                        Text('Solde : ${formatFcfa(widget.balance)}',
-                            style: const TextStyle(color: Color(0xFFFFB066), fontSize: 12, fontWeight: FontWeight.w600)),
+                        Text(
+                          'Solde : ${formatFcfa(widget.balance)}',
+                          style: const TextStyle(color: Color(0xFFFFB066), fontSize: 12, fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                   ),
@@ -1037,9 +1074,9 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
                         onSelected: _busy
                             ? null
                             : (_) => setState(() {
-                                  _country = c;
-                                  _method = c.methods.keys.first;
-                                }),
+                                _country = c;
+                                _method = c.methods.keys.first;
+                              }),
                         selectedColor: AppColors.textDark,
                         labelStyle: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1058,9 +1095,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: [
-                for (final m in _country.methods.entries) _operatorTile(m.key, m.value),
-              ],
+              children: [for (final m in _country.methods.entries) _operatorTile(m.key, m.value)],
             ),
             const SizedBox(height: 18),
             Row(
@@ -1073,8 +1108,10 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
                       children: [
                         Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.success),
                         SizedBox(width: 4),
-                        Text('Rempli automatiquement',
-                            style: TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w700)),
+                        Text(
+                          'Rempli automatiquement',
+                          style: TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w700),
+                        ),
                       ],
                     ),
                   ),
@@ -1106,8 +1143,10 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
                     const Icon(Icons.error_outline_rounded, color: AppColors.fail, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(_error!,
-                          style: const TextStyle(color: AppColors.fail, fontWeight: FontWeight.w600, fontSize: 13)),
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: AppColors.fail, fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
@@ -1133,9 +1172,14 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
                     child: Center(
                       child: _busy
                           ? const SizedBox(
-                              width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                          : Text('Retirer ${formatFcfa(_amount)}',
-                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+                            )
+                          : Text(
+                              'Retirer ${formatFcfa(_amount)}',
+                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                            ),
                     ),
                   ),
                 ),
@@ -1148,8 +1192,10 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
                 Icon(Icons.shield_rounded, size: 14, color: AppColors.textGrey),
                 SizedBox(width: 6),
                 Flexible(
-                  child: Text('Chaque retrait est vérifié par l\'équipe N23 avant envoi.',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+                  child: Text(
+                    'Chaque retrait est vérifié par l\'équipe N23 avant envoi.',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textGrey),
+                  ),
                 ),
               ],
             ),
@@ -1180,15 +1226,14 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
               height: 22,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Text(label.substring(0, 1),
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+              child: Text(
+                label.substring(0, 1),
+                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900),
+              ),
             ),
             const SizedBox(width: 8),
             Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-            if (selected) ...[
-              const SizedBox(width: 6),
-              Icon(Icons.check_circle_rounded, size: 16, color: color),
-            ],
+            if (selected) ...[const SizedBox(width: 6), Icon(Icons.check_circle_rounded, size: 16, color: color)],
           ],
         ),
       ),

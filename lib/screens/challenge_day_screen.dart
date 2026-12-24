@@ -30,11 +30,7 @@ class ChallengeDayScreen extends StatelessWidget {
                     color: AppColors.textDark,
                   ),
                   Expanded(
-                    child: Text(
-                      'JOUR $dayNumber',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.screenTitle,
-                    ),
+                    child: Text('JOUR $dayNumber', textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                   ),
                   const SizedBox(width: 48),
                 ],

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FootballTeam {
   final String name;
   final String crest;
+
   /// Set for teams found on TheSportsDB (used to fetch the league logo).
   final String leagueId;
   final String leagueName;
@@ -78,18 +79,13 @@ class FootballDataApi {
 
     final key = await getKey();
     if (key.isEmpty) {
-      throw const FootballApiException(
-        "Ajoutez d'abord votre clé API football-data.org (icône clé).",
-      );
+      throw const FootballApiException("Ajoutez d'abord votre clé API football-data.org (icône clé).");
     }
 
     final http.Response response;
     try {
       response = await http
-          .get(
-            Uri.parse('$_base/competitions/$code/teams'),
-            headers: {'X-Auth-Token': key},
-          )
+          .get(Uri.parse('$_base/competitions/$code/teams'), headers: {'X-Auth-Token': key})
           .timeout(const Duration(seconds: 20));
     } catch (_) {
       throw const FootballApiException('Pas de connexion internet.');
@@ -102,30 +98,29 @@ class FootballDataApi {
       case 401:
         throw const FootballApiException('Clé API invalide.');
       case 403:
-        throw const FootballApiException(
-          "Cette compétition n'est pas incluse dans votre abonnement.",
-        );
+        throw const FootballApiException("Cette compétition n'est pas incluse dans votre abonnement.");
       case 429:
-        throw const FootballApiException(
-          'Trop de requêtes (10 par minute). Attendez une minute.',
-        );
+        throw const FootballApiException('Trop de requêtes (10 par minute). Attendez une minute.');
       default:
         throw FootballApiException('Erreur du service (${response.statusCode}).');
     }
 
     final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final competition = (json['competition'] as Map<String, dynamic>?) ?? {};
-    final teams = ((json['teams'] as List?) ?? const [])
-        .whereType<Map<String, dynamic>>()
-        .map((t) => FootballTeam(
-              (t['shortName'] as String?)?.isNotEmpty == true
-                  ? t['shortName'] as String
-                  : (t['name'] as String? ?? ''),
-              (t['crest'] as String?) ?? '',
-            ))
-        .where((t) => t.name.isNotEmpty)
-        .toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final teams =
+        ((json['teams'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(
+              (t) => FootballTeam(
+                (t['shortName'] as String?)?.isNotEmpty == true
+                    ? t['shortName'] as String
+                    : (t['name'] as String? ?? ''),
+                (t['crest'] as String?) ?? '',
+              ),
+            )
+            .where((t) => t.name.isNotEmpty)
+            .toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
 
     final result = FootballCompetition(
       code,

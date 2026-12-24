@@ -8,14 +8,14 @@ const String kPromoCode = 'N23';
 /// Ordered steps shown under "Comment utiliser le code ?", translated into
 /// the app's current language.
 List<String> promoHowToSteps() => [
-      tr('howto_step1'),
-      tr('howto_step2'),
-      tr('howto_step3'),
-      tr('howto_step4', {'code': kPromoCode}),
-      tr('howto_step5'),
-      tr('howto_step6'),
-      tr('howto_step7'),
-    ];
+  tr('howto_step1'),
+  tr('howto_step2'),
+  tr('howto_step3'),
+  tr('howto_step4', {'code': kPromoCode}),
+  tr('howto_step5'),
+  tr('howto_step6'),
+  tr('howto_step7'),
+];
 
 /// One benefit row listed under "Vos Avantages".
 class PromoAdvantageModel {

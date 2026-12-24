@@ -37,19 +37,19 @@ class CouponsRepository extends ChangeNotifier {
     _subscription = _collection
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .listen(_onSnapshot, onError: (_) {
-      // Offline / permission problem: keep what we have.
-    });
+        .listen(
+          _onSnapshot,
+          onError: (_) {
+            // Offline / permission problem: keep what we have.
+          },
+        );
     _codesSubscription = _codes.snapshots().listen((snapshot) {
       _bookingCodes.clear();
       for (final doc in snapshot.docs) {
         final data = doc.data();
         final code = ((data['code'] as String?) ?? '').trim();
         if (code.isEmpty) continue;
-        _bookingCodes[doc.id] = (
-          bookmaker: ((data['bookmaker'] as String?) ?? '').trim(),
-          code: code,
-        );
+        _bookingCodes[doc.id] = (bookmaker: ((data['bookmaker'] as String?) ?? '').trim(), code: code);
       }
       notifyListeners();
     }, onError: (_) {});
@@ -57,8 +57,7 @@ class CouponsRepository extends ChangeNotifier {
 
   /// The booking code set for [category], or null when there is none (then
   /// nothing is shown to users).
-  ({String bookmaker, String code})? bookingCodeFor(String category) =>
-      _bookingCodes[category];
+  ({String bookmaker, String code})? bookingCodeFor(String category) => _bookingCodes[category];
 
   Future<void> setBookingCode(String category, String bookmaker, String code) {
     return _codes.doc(category).set({
@@ -88,17 +87,14 @@ class CouponsRepository extends ChangeNotifier {
   }
 
   /// Everything in a category (used by the admin screen).
-  List<MatchModel> allFor(String category) =>
-      List.unmodifiable(_byCategory[category] ?? const <MatchModel>[]);
+  List<MatchModel> allFor(String category) => List.unmodifiable(_byCategory[category] ?? const <MatchModel>[]);
 
   CategoryCoupons categoryCoupons(String category) {
     final all = _byCategory[category] ?? const <MatchModel>[];
     final recent = all.where((m) => m.status == MatchResultStatus.pending).toList();
     final limit = DateTime.now().subtract(const Duration(days: historyDays));
     final history = all
-        .where((m) =>
-            m.status != MatchResultStatus.pending &&
-            (_refDate[m.id] ?? DateTime.now()).isAfter(limit))
+        .where((m) => m.status != MatchResultStatus.pending && (_refDate[m.id] ?? DateTime.now()).isAfter(limit))
         .toList();
     final booking = _bookingCodes[category];
     return CategoryCoupons(
@@ -149,6 +145,9 @@ class CouponsRepository extends ChangeNotifier {
       awayScore: (data['awayScore'] as num?)?.toInt() ?? -1,
       isFavorite: false,
       resultText: (data['resultText'] as String?) ?? '',
+      analysis: (data['analysis'] as String?) ?? '',
+      confidence: (data['confidence'] as num?)?.toInt() ?? 0,
+      alternative: (data['alternative'] as String?) ?? '',
       // A label that isn't a translation key is displayed as written.
       prediction: PredictionModel(
         labelKey: (data['predictionText'] as String?) ?? '',
@@ -194,8 +193,16 @@ class CouponsRepository extends ChangeNotifier {
     String leagueLogo = '',
     String homeLogo = '',
     String awayLogo = '',
+    String analysis = '',
+    int confidence = 0,
+    String alternative = '',
+    String source = '',
   }) {
     return _collection.add({
+      if (analysis.isNotEmpty) 'analysis': analysis,
+      if (confidence > 0) 'confidence': confidence,
+      if (alternative.isNotEmpty) 'alternative': alternative,
+      if (source.isNotEmpty) 'source': source,
       'category': category,
       'leagueName': leagueName,
       'flagEmoji': flagEmoji,
@@ -224,9 +231,7 @@ class CouponsRepository extends ChangeNotifier {
         MatchResultStatus.pending => 'pending',
       },
       // Result date + deletion date (usable with a Firestore TTL policy on `expireAt`).
-      'settledAt': status == MatchResultStatus.pending
-          ? FieldValue.delete()
-          : FieldValue.serverTimestamp(),
+      'settledAt': status == MatchResultStatus.pending ? FieldValue.delete() : FieldValue.serverTimestamp(),
       'expireAt': status == MatchResultStatus.pending
           ? FieldValue.delete()
           : Timestamp.fromDate(DateTime.now().add(const Duration(days: historyDays))),

@@ -40,6 +40,9 @@ class VipController extends ChangeNotifier {
   StreamSubscription<User?>? _authSubscription;
   String? _uid;
   DateTime? _vipUntil;
+  // Key whose end is [_vipUntil]: new days are stacked on it (checked by the
+  // Firestore rules).
+  String? _vipKeyId;
 
   DateTime? get vipUntil => _vipUntil;
 
@@ -56,6 +59,7 @@ class VipController extends ChangeNotifier {
     _uid = user?.uid;
     if (user == null) {
       _vipUntil = null;
+      _vipKeyId = null;
       notifyListeners();
       return;
     }
@@ -72,15 +76,20 @@ class VipController extends ChangeNotifier {
           .where('uid', isEqualTo: uid)
           .get();
       DateTime? latest;
+      String? latestId;
       for (final doc in snapshot.docs) {
         final stamp = doc.data()['expiresAt'];
         if (stamp is Timestamp) {
           final end = stamp.toDate();
-          if (latest == null || end.isAfter(latest)) latest = end;
+          if (latest == null || end.isAfter(latest)) {
+            latest = end;
+            latestId = doc.id;
+          }
         }
       }
       if (_uid != uid) return; // account changed while loading
       _vipUntil = latest;
+      _vipKeyId = latestId;
       notifyListeners();
     } catch (_) {
       // Offline: keep what we have.
@@ -105,7 +114,8 @@ class VipController extends ChangeNotifier {
     try {
       final firestore = FirebaseFirestore.instance;
       final ref = firestore.collection('activation_keys').doc(key);
-      final base = isVip ? _vipUntil! : DateTime.now();
+      final stackOn = isVip ? _vipKeyId : null;
+      final base = stackOn != null ? _vipUntil! : DateTime.now();
 
       final result = await firestore.runTransaction<_Redeemed>((tx) async {
         final snapshot = await tx.get(ref);
@@ -123,6 +133,7 @@ class VipController extends ChangeNotifier {
             'expiresAt': Timestamp.fromDate(expiresAt),
             'uid': user.uid,
             'email': user.email ?? '',
+            'stackedOn': ?stackOn,
           });
           return _Redeemed(false, days, expiresAt);
         }
@@ -138,12 +149,10 @@ class VipController extends ChangeNotifier {
 
       if (!isVip || result.expiresAt.isAfter(_vipUntil!)) {
         _vipUntil = result.expiresAt;
+        _vipKeyId = key;
       }
       notifyListeners();
-      return RedeemResult(
-        result.restored ? RedeemStatus.restored : RedeemStatus.success,
-        result.days,
-      );
+      return RedeemResult(result.restored ? RedeemStatus.restored : RedeemStatus.success, result.days);
     } on _InvalidKey {
       return const RedeemResult(RedeemStatus.invalid);
     } on _UsedKey {

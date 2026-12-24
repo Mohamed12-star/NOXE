@@ -20,7 +20,11 @@ class ApiException implements Exception {
 
 /// Appelle une route du serveur N23 avec le jeton de l'utilisateur connecté.
 /// Le serveur détient la clé SasPay : elle n'est jamais dans l'application.
-Future<Map<String, dynamic>> callServer(String path, [Map<String, dynamic> body = const {}]) async {
+Future<Map<String, dynamic>> callServer(
+  String path, [
+  Map<String, dynamic> body = const {},
+  Duration timeout = const Duration(seconds: 30),
+]) async {
   final user = FirebaseAuth.instance.currentUser;
   if (user == null) throw const ApiException('Connectez-vous pour continuer.', 401);
 
@@ -36,13 +40,10 @@ Future<Map<String, dynamic>> callServer(String path, [Map<String, dynamic> body 
     response = await http
         .post(
           Uri.parse('$kServerUrl$path'),
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
-          },
+          headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
           body: jsonEncode(body),
         )
-        .timeout(const Duration(seconds: 30));
+        .timeout(timeout);
   } on TimeoutException {
     throw const ApiException('Le serveur ne répond pas. Réessayez.');
   } catch (_) {
@@ -56,10 +57,7 @@ Future<Map<String, dynamic>> callServer(String path, [Map<String, dynamic> body 
   } catch (_) {}
 
   if (response.statusCode >= 400) {
-    throw ApiException(
-      (data['error'] as String?) ?? 'Erreur du serveur. Réessayez plus tard.',
-      response.statusCode,
-    );
+    throw ApiException((data['error'] as String?) ?? 'Erreur du serveur. Réessayez plus tard.', response.statusCode);
   }
   return data;
 }

@@ -13,8 +13,7 @@ import 'user_role.dart';
 /// android/app/google-services.json under the `client_type: 3` entry (also
 /// visible in Firebase Console > Authentication > Sign-in method > Google >
 /// Web SDK configuration).
-const String _googleWebClientId =
-    '84206729969-0iaf9fte8jgb71bg85iv1nalob8h81tc.apps.googleusercontent.com';
+const String _googleWebClientId = '84206729969-0iaf9fte8jgb71bg85iv1nalob8h81tc.apps.googleusercontent.com';
 
 /// App-wide auth state, on the same singleton + [ChangeNotifier] pattern as
 /// `appLocale` (see lib/l10n/locale_controller.dart) — screens listen via
@@ -136,10 +135,7 @@ class AuthController extends ChangeNotifier {
     _lastError = null;
     notifyListeners();
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
+      await FirebaseAuth.instance.signInWithEmailAndPassword(email: email.trim(), password: password);
       return true;
     } on FirebaseAuthException catch (e) {
       _lastError = _messageFor(e.code);

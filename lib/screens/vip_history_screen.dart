@@ -27,11 +27,7 @@ class VipHistoryScreen extends StatelessWidget {
                     color: AppColors.textDark,
                   ),
                   Expanded(
-                    child: Text(
-                      'HISTORIQUE VIP',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.screenTitle,
-                    ),
+                    child: Text('HISTORIQUE VIP', textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                   ),
                   const SizedBox(width: 48),
                 ],

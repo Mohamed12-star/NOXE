@@ -10,9 +10,7 @@ Future<void> showLanguagePicker(BuildContext context) {
   return showModalBottomSheet(
     context: context,
     backgroundColor: AppColors.cardBackground,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (context) {
       return SafeArea(
         top: false,

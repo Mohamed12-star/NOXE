@@ -46,12 +46,7 @@ class TeamModel {
   /// circle is shown instead.
   final String logoUrl;
 
-  const TeamModel({
-    required this.name,
-    required this.initials,
-    required this.logoColor,
-    this.logoUrl = '',
-  });
+  const TeamModel({required this.name, required this.initials, required this.logoColor, this.logoUrl = ''});
 }
 
 /// The recommended bet for a match, shown in the bottom banner of the card.
@@ -106,7 +101,19 @@ class MatchModel {
     required this.prediction,
     this.isLocked = false,
     this.resultText = '',
+    this.analysis = '',
+    this.confidence = 0,
+    this.alternative = '',
   });
+
+  /// Analyse détaillée (pronostics VIP créés par l'agent IA). Vide = aucune.
+  final String analysis;
+
+  /// Confiance de 1 à 5 (0 = non renseignée).
+  final int confidence;
+
+  /// Pari de secours plus sûr (VIP). Vide = aucun.
+  final String alternative;
 
   /// Result typed freely by the admin once the prediction is settled
   /// (letters or numbers, e.g. "2-0" or "Victoire de PSG"). Empty = none.
@@ -122,9 +129,8 @@ class MatchModel {
   }
 
   /// What to show as the result: the typed text, else the old numeric score.
-  String get resultLabel => resultText.trim().isNotEmpty
-      ? resultText.trim()
-      : (hasScore ? '$homeScore-$awayScore' : '');
+  String get resultLabel =>
+      resultText.trim().isNotEmpty ? resultText.trim() : (hasScore ? '$homeScore-$awayScore' : '');
 
   /// A score is only shown once the admin typed one (negative = none).
   /// Many predictions are options (e.g. "Plus de 1.5 buts"), not scores.
@@ -137,58 +143,23 @@ class MenuCategoryItem {
   final IconData icon;
   final Color iconColor;
 
-  const MenuCategoryItem({
-    required this.title,
-    required this.icon,
-    required this.iconColor,
-  });
+  const MenuCategoryItem({required this.title, required this.icon, required this.iconColor});
 }
 
 /// Categories shown on the GRATUIT tab.
 const List<MenuCategoryItem> mockGratuitCategories = [
-  MenuCategoryItem(
-    title: 'COTE 1,5+',
-    icon: Icons.stadium_rounded,
-    iconColor: Color(0xFF5C6BC0),
-  ),
-  MenuCategoryItem(
-    title: 'COTE 2+',
-    icon: Icons.shield_rounded,
-    iconColor: Color(0xFF2ECE89),
-  ),
-  MenuCategoryItem(
-    title: 'COTE 5+',
-    icon: Icons.star_rounded,
-    iconColor: Color(0xFFFFD54F),
-  ),
+  MenuCategoryItem(title: 'COTE 1,5+', icon: Icons.stadium_rounded, iconColor: Color(0xFF5C6BC0)),
+  MenuCategoryItem(title: 'COTE 2+', icon: Icons.shield_rounded, iconColor: Color(0xFF2ECE89)),
+  MenuCategoryItem(title: 'COTE 5+', icon: Icons.star_rounded, iconColor: Color(0xFFFFD54F)),
 ];
 
 /// Categories shown on the VIP tab — everything in GRATUIT (renamed with the
 /// "VIP" suffix), plus categories exclusive to VIP members.
 const List<MenuCategoryItem> mockVipCategories = [
-  MenuCategoryItem(
-    title: 'COTE 1,5+ VIP',
-    icon: Icons.stadium_rounded,
-    iconColor: Color(0xFF5C6BC0),
-  ),
-  MenuCategoryItem(
-    title: 'COTE 2+ VIP',
-    icon: Icons.shield_rounded,
-    iconColor: Color(0xFF2ECE89),
-  ),
-  MenuCategoryItem(
-    title: 'COTE 5+ VIP',
-    icon: Icons.star_rounded,
-    iconColor: Color(0xFFFFD54F),
-  ),
-  MenuCategoryItem(
-    title: 'COTE 50+ VIP',
-    icon: Icons.local_fire_department_rounded,
-    iconColor: Color(0xFFE53935),
-  ),
-  MenuCategoryItem(
-    title: 'DÉFI MONTANT VIP',
-    icon: Icons.savings_rounded,
-    iconColor: Color(0xFFFFB74D),
-  ),
+  MenuCategoryItem(title: 'COTE 1,5+ VIP', icon: Icons.stadium_rounded, iconColor: Color(0xFF5C6BC0)),
+  MenuCategoryItem(title: 'COTE 2+ VIP', icon: Icons.shield_rounded, iconColor: Color(0xFF2ECE89)),
+  MenuCategoryItem(title: 'COTE 5+ VIP', icon: Icons.star_rounded, iconColor: Color(0xFFFFD54F)),
+  MenuCategoryItem(title: 'COTE 50+ VIP', icon: Icons.local_fire_department_rounded, iconColor: Color(0xFFE53935)),
+  MenuCategoryItem(title: 'DÉFI MONTANT VIP', icon: Icons.savings_rounded, iconColor: Color(0xFFFFB74D)),
+  MenuCategoryItem(title: 'CASINO VIP', icon: Icons.casino_outlined, iconColor: Color(0xFF4A90E2)),
 ];

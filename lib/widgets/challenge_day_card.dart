@@ -22,61 +22,45 @@ class ChallengeDayCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: isActive ? Border.all(color: AppColors.primary, width: 1.5) : null,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       // The content shrinks to fit the card on narrow screens and with big
       // fonts, instead of overflowing.
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
-            child: Icon(_iconFor(day.status), size: 18, color: Colors.white),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            tr('day_label', {'n': '${day.dayNumber}'}),
-            style: AppTextStyles.teamName.copyWith(fontSize: 13),
-          ),
-          const SizedBox(height: 2),
-          // Fixed-height slot so every card lines up whether or not it has odds.
-          SizedBox(
-            height: 16,
-            child: day.odds != null
-                ? Text(
-                    tr('day_odds', {'odds': '${day.odds}'}),
-                    style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 11),
-                  )
-                : null,
-          ),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: statusColor,
-              borderRadius: BorderRadius.circular(20),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+              child: Icon(_iconFor(day.status), size: 18, color: Colors.white),
             ),
-            child: Text(
-              _labelFor(day.status),
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
+            const SizedBox(height: 10),
+            Text(tr('day_label', {'n': '${day.dayNumber}'}), style: AppTextStyles.teamName.copyWith(fontSize: 13)),
+            const SizedBox(height: 2),
+            // Fixed-height slot so every card lines up whether or not it has odds.
+            SizedBox(
+              height: 16,
+              child: day.odds != null
+                  ? Text(
+                      tr('day_odds', {'odds': '${day.odds}'}),
+                      style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 11),
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: statusColor, borderRadius: BorderRadius.circular(20)),
+              child: Text(
+                _labelFor(day.status),
+                style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }

@@ -16,8 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 Future<void> checkForUpdate(BuildContext context) async {
   try {
     final info = await PackageInfo.fromPlatform();
-    final snapshot =
-        await FirebaseFirestore.instance.collection('config').doc('app').get();
+    final snapshot = await FirebaseFirestore.instance.collection('config').doc('app').get();
     final data = snapshot.data();
     if (data == null) return;
 
@@ -32,9 +31,9 @@ Future<void> checkForUpdate(BuildContext context) async {
     if (!mustUpdate && !canUpdate) return;
     if (!context.mounted) return;
 
-    final body = StringBuffer(message.isNotEmpty
-        ? message
-        : 'Une nouvelle version de N23 est disponible avec de nouvelles fonctionnalités.');
+    final body = StringBuffer(
+      message.isNotEmpty ? message : 'Une nouvelle version de N23 est disponible avec de nouvelles fonctionnalités.',
+    );
     if (mustUpdate) {
       body.write('\n\nPour continuer à utiliser N23, installez la dernière version.');
     }
@@ -51,11 +50,7 @@ Future<void> checkForUpdate(BuildContext context) async {
           title: Text(mustUpdate ? 'Mise à jour obligatoire' : 'Mise à jour disponible'),
           content: Text(body.toString()),
           actions: [
-            if (!mustUpdate)
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Plus tard'),
-              ),
+            if (!mustUpdate) TextButton(onPressed: () => Navigator.pop(context), child: const Text('Plus tard')),
             // No link published: the Telegram channel tells where to download.
             if (url.isNotEmpty || mustUpdate)
               ElevatedButton(
@@ -76,8 +71,7 @@ Future<void> checkForUpdate(BuildContext context) async {
 
 /// True when version [a] is strictly older than [b] ("1.0.9" < "1.1.0").
 bool isOlderVersion(String a, String b) {
-  List<int> parts(String v) =>
-      v.split('+').first.split('.').map((p) => int.tryParse(p) ?? 0).toList();
+  List<int> parts(String v) => v.split('+').first.split('.').map((p) => int.tryParse(p) ?? 0).toList();
   final pa = parts(a);
   final pb = parts(b);
   for (var i = 0; i < 3; i++) {

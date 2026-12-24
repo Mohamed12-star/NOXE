@@ -47,7 +47,6 @@ class LocaleController extends ChangeNotifier {
       // Best effort — the choice still applies for this session.
     }
   }
-
 }
 
 /// App-wide singleton — every screen listens to the same controller so a
@@ -56,5 +55,4 @@ final LocaleController appLocale = LocaleController();
 
 /// Translates [key] into the app's current language. `{placeholders}` in
 /// the result are substituted from [args].
-String tr(String key, [Map<String, String>? args]) =>
-    translate(key, appLocale.current.code, args);
+String tr(String key, [Map<String, String>? args]) => translate(key, appLocale.current.code, args);

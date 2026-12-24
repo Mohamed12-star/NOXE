@@ -102,15 +102,12 @@ class NoxeApp extends StatelessWidget {
           home: ListenableBuilder(
             listenable: authController,
             builder: (context, _) {
-              return authController.currentUser == null
-                  ? const SignInScreen()
-                  : const RootScreen();
+              return authController.currentUser == null ? const SignInScreen() : const RootScreen();
             },
           ),
           builder: (context, child) {
             return Directionality(
-              textDirection:
-                  appLocale.current.code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: appLocale.current.code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
               child: child!,
             );
           },

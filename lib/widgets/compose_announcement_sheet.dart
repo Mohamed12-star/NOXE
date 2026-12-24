@@ -73,10 +73,7 @@ class _ComposeAnnouncementSheetState extends State<ComposeAnnouncementSheet> {
                 hintStyle: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
                 filled: true,
                 fillColor: AppColors.screenBackground,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
             ),
             const SizedBox(height: 8),

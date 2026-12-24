@@ -13,8 +13,7 @@ class PushService {
   static const topic = 'all';
 
   /// Lets the app show a banner for a message received while it is open.
-  final GlobalKey<ScaffoldMessengerState> messengerKey =
-      GlobalKey<ScaffoldMessengerState>();
+  final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey<ScaffoldMessengerState>();
 
   bool _started = false;
 
@@ -40,14 +39,8 @@ class PushService {
               "et les annonces de N23 Pronos, même quand l'application est fermée.",
             ),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Plus tard'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('Activer'),
-              ),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Plus tard')),
+              ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Activer')),
             ],
           ),
         );
@@ -69,10 +62,7 @@ class PushService {
     final n = message.notification;
     final text = [n?.title, n?.body].whereType<String>().where((s) => s.isNotEmpty).join(' — ');
     if (text.isEmpty) return;
-    messengerKey.currentState?.showSnackBar(SnackBar(
-      content: Text(text),
-      duration: const Duration(seconds: 6),
-    ));
+    messengerKey.currentState?.showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 6)));
   }
 }
 

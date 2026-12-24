@@ -37,77 +37,75 @@ class SignInScreen extends StatelessWidget {
               // is always visible on small phones and tablets alike.
               final logoHeight = (box.maxHeight * 0.2).clamp(80.0, 220.0);
               return ListenableBuilder(
-            listenable: authController,
-            builder: (context, _) {
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                child: Column(
-                  children: [
-                    // Logo N23
-                    Image.asset('assets/welcome/logo.png', height: logoHeight),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, area) => Center(
-                          child: _Illustration(height: area.maxHeight.clamp(0.0, 320.0)),
+                listenable: authController,
+                builder: (context, _) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                    child: Column(
+                      children: [
+                        // Logo N23
+                        Image.asset('assets/welcome/logo.png', height: logoHeight),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, area) =>
+                                Center(child: _Illustration(height: area.maxHeight.clamp(0.0, 320.0))),
+                          ),
                         ),
-                      ),
+                        // Accès admin caché : appui long sur ce texte.
+                        GestureDetector(
+                          onLongPress: () =>
+                              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminLoginScreen())),
+                          child: Text(
+                            tr('signIn_tagline'),
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.screenTitle.copyWith(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        if (authController.lastError != null) ...[
+                          Text(
+                            authController.lastError!,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.chip.copyWith(color: const Color(0xFFFFB4A8)),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: authController.busy ? null : authController.signInWithGoogle,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.textDark,
+                              // Reste blanc pendant la connexion (pas de bouton grisé).
+                              disabledBackgroundColor: Colors.white,
+                              disabledForegroundColor: AppColors.textDark,
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                              elevation: 0,
+                            ),
+                            icon: authController.busy
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : const GoogleLogo(size: 20),
+                            label: Text(
+                              authController.busy ? 'Connexion en cours…' : tr('signIn_google'),
+                              style: AppTextStyles.leagueName,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                     ),
-                    // Accès admin caché : appui long sur ce texte.
-                    GestureDetector(
-                      onLongPress: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const AdminLoginScreen()),
-                      ),
-                      child: Text(
-                        tr('signIn_tagline'),
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.screenTitle.copyWith(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    if (authController.lastError != null) ...[
-                      Text(
-                        authController.lastError!,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.chip.copyWith(color: const Color(0xFFFFB4A8)),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: authController.busy ? null : authController.signInWithGoogle,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.textDark,
-                          // Reste blanc pendant la connexion (pas de bouton grisé).
-                          disabledBackgroundColor: Colors.white,
-                          disabledForegroundColor: AppColors.textDark,
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                          elevation: 0,
-                        ),
-                        icon: authController.busy
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const GoogleLogo(size: 20),
-                        label: Text(
-                          authController.busy ? 'Connexion en cours…' : tr('signIn_google'),
-                          style: AppTextStyles.leagueName,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                ),
-              );
-            },
+                  );
+                },
               );
             },
           ),
@@ -144,7 +142,8 @@ class _IllustrationState extends State<_Illustration> {
   Future<void> _load() async {
     try {
       final svg = await rootBundle.loadString('assets/welcome/team.svg');
-      final html = '<!doctype html><html><head>'
+      final html =
+          '<!doctype html><html><head>'
           '<meta name="viewport" content="width=device-width, initial-scale=1">'
           '<style>html,body{margin:0;padding:0;width:100%;height:100%;'
           'background:transparent;overflow:hidden}'

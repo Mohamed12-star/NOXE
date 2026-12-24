@@ -53,13 +53,10 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
 
   // ---------- helpers ----------
 
-  String _randomKey(Random random) => List.generate(
-        VipController.keyLength,
-        (_) => _alphabet[random.nextInt(_alphabet.length)],
-      ).join();
+  String _randomKey(Random random) =>
+      List.generate(VipController.keyLength, (_) => _alphabet[random.nextInt(_alphabet.length)]).join();
 
-  static String display(String key) =>
-      'N23-${key.substring(0, 4)}-${key.substring(4, 8)}-${key.substring(8, 12)}';
+  static String display(String key) => 'N23-${key.substring(0, 4)}-${key.substring(4, 8)}-${key.substring(8, 12)}';
 
   static String _date(DateTime d) {
     String two(int n) => n.toString().padLeft(2, '0');
@@ -107,19 +104,16 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
         _generated = keys.map(display).toList();
         _generatedRows = [
           for (final k in keys)
-            {
-              'key': k,
-              'plan': _custom ? 'custom' : _plan.id,
-              'days': days,
-              'status': 'non_activee',
-            },
+            {'key': k, 'plan': _custom ? 'custom' : _plan.id, 'days': days, 'status': 'non_activee'},
         ];
       });
     } on FirebaseException catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.code == 'permission-denied'
-          ? "Refusé : vérifiez que vous êtes connecté en admin et que les règles Firestore sont publiées."
-          : 'Erreur : ${e.code}');
+      setState(
+        () => _error = e.code == 'permission-denied'
+            ? "Refusé : vérifiez que vous êtes connecté en admin et que les règles Firestore sont publiées."
+            : 'Erreur : ${e.code}',
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = 'Erreur : $e');
@@ -165,10 +159,10 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
         final status = !used
             ? 'non_activee'
             : d['replacedBy'] != null
-                ? 'remplacee'
-                : (end is Timestamp && end.toDate().isBefore(now))
-                    ? 'terminee'
-                    : 'active';
+            ? 'remplacee'
+            : (end is Timestamp && end.toDate().isBefore(now))
+            ? 'terminee'
+            : 'active';
         rows.add({
           'key': doc.id,
           'plan': d['plan'],
@@ -244,14 +238,8 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
           'le client a changé de compte ou si la clé a été partagée.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Créer'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Créer')),
         ],
       ),
     );
@@ -343,7 +331,10 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
                   style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
-                Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+                Text(
+                  status,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+                ),
                 if (usedAt is Timestamp)
                   Text(
                     'Activée le ${_date(usedAt.toDate())}\n'
@@ -354,10 +345,7 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
             ),
           ),
           if (used && expiresAt is Timestamp && data['replacedBy'] == null)
-            TextButton(
-              onPressed: () => _replace(doc),
-              child: const Text('Remplacer'),
-            ),
+            TextButton(onPressed: () => _replace(doc), child: const Text('Remplacer')),
         ],
       ),
     );
@@ -381,11 +369,7 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
                   color: AppColors.textDark,
                 ),
                 Expanded(
-                  child: Text(
-                    'CLÉS VIP',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.screenTitle,
-                  ),
+                  child: Text('CLÉS VIP', textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                 ),
                 const SizedBox(width: 48),
               ],
@@ -403,9 +387,9 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
                     onSelected: _busy
                         ? null
                         : (_) => setState(() {
-                              _custom = false;
-                              _plan = plan;
-                            }),
+                            _custom = false;
+                            _plan = plan;
+                          }),
                   ),
                 ChoiceChip(
                   label: const Text('Personnalisée'),
@@ -582,13 +566,9 @@ class _AdminKeysScreenState extends State<AdminKeysScreen> {
               const SizedBox(height: 8),
               Text(_lookupMessage!, style: const TextStyle(color: AppColors.fail)),
             ],
-            if (_found != null) ...[
-              const SizedBox(height: 10),
-              _keyTile(_found!),
-            ],
+            if (_found != null) ...[const SizedBox(height: 10), _keyTile(_found!)],
             const SizedBox(height: 28),
-            Text('Clés activées (50 dernières)',
-                style: AppTextStyles.leagueName.copyWith(fontSize: 15)),
+            Text('Clés activées (50 dernières)', style: AppTextStyles.leagueName.copyWith(fontSize: 15)),
             const SizedBox(height: 10),
             StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: _keys.orderBy('usedAt', descending: true).limit(50).snapshots(),

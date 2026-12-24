@@ -23,7 +23,12 @@ class AdminWithdrawalsScreen extends StatelessWidget {
           title: Text('Retraits des parrains', style: AppTextStyles.leagueName.copyWith(fontSize: 17)),
           backgroundColor: AppColors.screenBackground,
           elevation: 0,
-          bottom: const TabBar(tabs: [Tab(text: 'À traiter'), Tab(text: 'Terminés')]),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'À traiter'),
+              Tab(text: 'Terminés'),
+            ],
+          ),
         ),
         body: StreamBuilder<List<Withdrawal>>(
           stream: affiliateService.allWithdrawals(),
@@ -57,7 +62,9 @@ class _List extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return Center(child: Text(empty, style: const TextStyle(color: AppColors.textGrey)));
+      return Center(
+        child: Text(empty, style: const TextStyle(color: AppColors.textGrey)),
+      );
     }
     return ListView.separated(
       padding: const EdgeInsets.all(16),
@@ -85,13 +92,17 @@ class _WithdrawalCardState extends State<_WithdrawalCard> {
     setState(() => _busy = true);
     try {
       final status = await affiliateService.adminAction(widget.w.id, action, note);
-      messenger.showSnackBar(SnackBar(content: Text(switch (status) {
-        'paid' => 'Retrait payé.',
-        'processing' => 'Envoi en cours chez SasPay. Touchez « Vérifier » dans un instant.',
-        'rejected' => 'Retrait refusé : le parrain a été remboursé.',
-        'failed' => 'Échec SasPay : le parrain a été remboursé.',
-        _ => 'Statut : $status',
-      })));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (status) {
+            'paid' => 'Retrait payé.',
+            'processing' => 'Envoi en cours chez SasPay. Touchez « Vérifier » dans un instant.',
+            'rejected' => 'Retrait refusé : le parrain a été remboursé.',
+            'failed' => 'Échec SasPay : le parrain a été remboursé.',
+            _ => 'Statut : $status',
+          }),
+        ),
+      );
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.toString()), duration: const Duration(seconds: 8)));
     }
@@ -104,7 +115,10 @@ class _WithdrawalCardState extends State<_WithdrawalCard> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
-        content: TextField(controller: controller, decoration: InputDecoration(hintText: hint)),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(hintText: hint),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
           ElevatedButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(confirm)),
@@ -152,7 +166,10 @@ class _WithdrawalCardState extends State<_WithdrawalCard> {
           Row(
             children: [
               Expanded(child: Text(formatFcfa(w.amount), style: AppTextStyles.screenTitle.copyWith(fontSize: 20))),
-              Text(w.statusLabel, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primaryDark)),
+              Text(
+                w.statusLabel,
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primaryDark),
+              ),
             ],
           ),
           const SizedBox(height: 6),

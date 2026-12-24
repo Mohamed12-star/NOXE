@@ -35,9 +35,7 @@ class TheSportsDbApi {
     final key = await getKey();
     final http.Response response;
     try {
-      response = await http
-          .get(Uri.parse('$_base/$key/$path'))
-          .timeout(const Duration(seconds: 15));
+      response = await http.get(Uri.parse('$_base/$key/$path')).timeout(const Duration(seconds: 15));
     } catch (_) {
       throw const FootballApiException('Pas de connexion internet.');
     }
@@ -59,12 +57,14 @@ class TheSportsDbApi {
     final json = await _get('searchteams.php?t=${Uri.encodeQueryComponent(name.trim())}');
     return ((json['teams'] as List?) ?? const [])
         .whereType<Map<String, dynamic>>()
-        .map((t) => FootballTeam(
-              (t['strTeam'] as String?) ?? '',
-              ((t['strBadge'] ?? t['strTeamBadge']) as String?) ?? '',
-              leagueId: (t['idLeague'] as String?) ?? '',
-              leagueName: (t['strLeague'] as String?) ?? '',
-            ))
+        .map(
+          (t) => FootballTeam(
+            (t['strTeam'] as String?) ?? '',
+            ((t['strBadge'] ?? t['strTeamBadge']) as String?) ?? '',
+            leagueId: (t['idLeague'] as String?) ?? '',
+            leagueName: (t['strLeague'] as String?) ?? '',
+          ),
+        )
         .where((t) => t.name.isNotEmpty)
         .toList();
   }

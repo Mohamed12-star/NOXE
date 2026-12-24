@@ -46,11 +46,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   color: AppColors.textDark,
                 ),
                 Expanded(
-                  child: Text(
-                    'CONNEXION ADMIN',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.screenTitle,
-                  ),
+                  child: Text('CONNEXION ADMIN', textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                 ),
                 const SizedBox(width: 48),
               ],
@@ -84,19 +80,14 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
-                          icon: Icon(_hidePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined),
+                          icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                           onPressed: () => setState(() => _hidePassword = !_hidePassword),
                         ),
                       ),
                     ),
                     if (authController.lastError != null) ...[
                       const SizedBox(height: 12),
-                      Text(
-                        authController.lastError!,
-                        style: const TextStyle(color: AppColors.fail),
-                      ),
+                      Text(authController.lastError!, style: const TextStyle(color: AppColors.fail)),
                     ],
                     const SizedBox(height: 20),
                     ElevatedButton(
@@ -105,9 +96,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                       child: authController.busy
                           ? const SizedBox(

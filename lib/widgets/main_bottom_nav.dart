@@ -19,26 +19,10 @@ class _TabSpec {
 }
 
 const Map<MainTab, _TabSpec> _tabSpecs = {
-  MainTab.gratuit: _TabSpec(
-    emoji: '🎁',
-    labelKey: 'nav_gratuit',
-    color: AppColors.gratuitTab,
-  ),
-  MainTab.codePromo: _TabSpec(
-    emoji: '🎟️',
-    labelKey: 'nav_codePromo',
-    color: AppColors.codePromoTab,
-  ),
-  MainTab.vip: _TabSpec(
-    emoji: '👑',
-    labelKey: 'nav_vip',
-    color: AppColors.vipTab,
-  ),
-  MainTab.annonces: _TabSpec(
-    emoji: '📣',
-    labelKey: 'nav_annonces',
-    color: AppColors.annoncesTab,
-  ),
+  MainTab.gratuit: _TabSpec(emoji: '🎁', labelKey: 'nav_gratuit', color: AppColors.gratuitTab),
+  MainTab.codePromo: _TabSpec(emoji: '🎟️', labelKey: 'nav_codePromo', color: AppColors.codePromoTab),
+  MainTab.vip: _TabSpec(emoji: '👑', labelKey: 'nav_vip', color: AppColors.vipTab),
+  MainTab.annonces: _TabSpec(emoji: '📣', labelKey: 'nav_annonces', color: AppColors.annoncesTab),
 };
 
 /// Root navigation bar of the app: GRATUIT / CODE PROMO / VIP.
@@ -46,11 +30,7 @@ class MainBottomNav extends StatelessWidget {
   final MainTab selectedTab;
   final ValueChanged<MainTab> onTabSelected;
 
-  const MainBottomNav({
-    super.key,
-    required this.selectedTab,
-    required this.onTabSelected,
-  });
+  const MainBottomNav({super.key, required this.selectedTab, required this.onTabSelected});
 
   @override
   Widget build(BuildContext context) {
@@ -71,9 +51,7 @@ class MainBottomNav extends StatelessWidget {
                   duration: const Duration(milliseconds: 150),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: isActive
-                        ? spec.color.withValues(alpha: 0.14)
-                        : Colors.transparent,
+                    color: isActive ? spec.color.withValues(alpha: 0.14) : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Column(

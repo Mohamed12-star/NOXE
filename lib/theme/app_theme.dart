@@ -78,11 +78,7 @@ class AppTextStyles {
     color: AppColors.textDark,
   );
 
-  static final TextStyle odds = GoogleFonts.poppins(
-    fontSize: 14,
-    fontWeight: FontWeight.w800,
-    color: Colors.white,
-  );
+  static final TextStyle odds = GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white);
 
   static final TextStyle chip = GoogleFonts.poppins(
     fontSize: 11,
@@ -102,10 +98,7 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get light {
-    final base = ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-    );
+    final base = ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary));
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.screenBackground,
@@ -124,12 +117,6 @@ BoxDecoration cardDecoration({double radius = 24}) {
   return BoxDecoration(
     color: AppColors.cardBackground,
     borderRadius: BorderRadius.circular(radius),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.06),
-        blurRadius: 16,
-        offset: const Offset(0, 6),
-      ),
-    ],
+    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 6))],
   );
 }

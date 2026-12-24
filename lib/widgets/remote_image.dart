@@ -48,9 +48,12 @@ class ImageLoader {
     final future = _fetch(url);
     _cache[url] = future;
     // A failed download isn't kept: it can be retried later.
-    future.then<void>((_) {}, onError: (Object _) {
-      _cache.remove(url);
-    });
+    future.then<void>(
+      (_) {},
+      onError: (Object _) {
+        _cache.remove(url);
+      },
+    );
     return future;
   }
 
@@ -62,17 +65,17 @@ class ImageLoader {
     }
     final http.Response response;
     try {
-      response = await http.get(uri, headers: {
-        'User-Agent': _userAgent,
-        'Accept': 'image/*,*/*;q=0.8',
-      }).timeout(const Duration(seconds: 15));
+      response = await http
+          .get(uri, headers: {'User-Agent': _userAgent, 'Accept': 'image/*,*/*;q=0.8'})
+          .timeout(const Duration(seconds: 15));
     } catch (_) {
       throw const ImageLoadException('Site injoignable (vérifiez la connexion et le lien).');
     }
     final code = response.statusCode;
     if (code == 401 || code == 403) {
       throw const ImageLoadException(
-          "Le site refuse l'accès à cette image (elle est protégée). Essayez une autre source.");
+        "Le site refuse l'accès à cette image (elle est protégée). Essayez une autre source.",
+      );
     }
     if (code == 404 || code == 410) {
       throw const ImageLoadException('Image introuvable : le lien est cassé.');
@@ -91,8 +94,9 @@ class ImageLoader {
     if (head.startsWith('<')) {
       if (head.contains('<svg')) return LoadedImage(bytes, true);
       throw const ImageLoadException(
-          "Ce lien est une page web, pas une image. Faites un clic droit sur l'image, "
-          "puis « Copier l'adresse de l'image ».");
+        "Ce lien est une page web, pas une image. Faites un clic droit sur l'image, "
+        "puis « Copier l'adresse de l'image ».",
+      );
     }
     bool starts(List<int> magic) {
       if (bytes.length < magic.length) return false;
@@ -106,16 +110,13 @@ class ImageLoader {
     final isJpeg = starts([0xFF, 0xD8]);
     final isGif = starts([0x47, 0x49, 0x46]);
     final isBmp = starts([0x42, 0x4D]);
-    final isWebp = starts([0x52, 0x49, 0x46, 0x46]) &&
-        bytes.length > 12 &&
-        String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP';
+    final isWebp =
+        starts([0x52, 0x49, 0x46, 0x46]) && bytes.length > 12 && String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP';
     if (isPng || isJpeg || isGif || isBmp || isWebp) return LoadedImage(bytes, false);
     if (bytes.length > 12 && String.fromCharCodes(bytes.sublist(4, 12)).startsWith('ftypavi')) {
-      throw const ImageLoadException(
-          'Format AVIF non pris en charge. Choisissez une image PNG, JPG, WebP ou SVG.');
+      throw const ImageLoadException('Format AVIF non pris en charge. Choisissez une image PNG, JPG, WebP ou SVG.');
     }
-    throw const ImageLoadException(
-        'Format non reconnu. Utilisez une image PNG, JPG, WebP, GIF ou SVG.');
+    throw const ImageLoadException('Format non reconnu. Utilisez une image PNG, JPG, WebP, GIF ou SVG.');
   }
 }
 
@@ -128,13 +129,7 @@ class RemoteImage extends StatelessWidget {
   final Widget fallback;
   final VoidCallback? onError;
 
-  const RemoteImage({
-    super.key,
-    required this.url,
-    required this.size,
-    required this.fallback,
-    this.onError,
-  });
+  const RemoteImage({super.key, required this.url, required this.size, required this.fallback, this.onError});
 
   Widget _failed() {
     final callback = onError;

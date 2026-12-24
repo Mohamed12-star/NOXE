@@ -55,6 +55,15 @@ service cloud.firestore {
     // - Il peut lister uniquement SES clés (celles liées à son uid) : c'est ce
     //   qui retrouve son abonnement sur un autre téléphone.
     // - Seul l'admin peut lister toutes les clés, en créer ou en supprimer.
+    // Clé déjà active de l'utilisateur, à la suite de laquelle s'ajoutent les jours.
+    function stackBaseOk(baseId, newEnd, days) {
+      let base = get(/databases/$(database)/documents/activation_keys/$(baseId)).data;
+      return base.get('uid', '') == request.auth.uid
+        && base.get('used', false) == true
+        && base.expiresAt is timestamp
+        && newEnd <= base.expiresAt + duration.value(days + 1, 'd');
+    }
+
     match /activation_keys/{keyId} {
       allow get: if request.auth != null
         && (resource == null
@@ -70,8 +79,17 @@ service cloud.firestore {
           && resource.data.used == false
           && request.resource.data.used == true
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.expiresAt <= request.time + duration.value(resource.data.days + 400, 'd')
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt', 'expiresAt', 'uid', 'email'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt', 'expiresAt', 'uid', 'email', 'stackedOn'])
+          && request.resource.data.expiresAt is timestamp
+          && (
+            // Nouvel abonnement : la durée de la clé (+1 jour de marge d'horloge).
+            request.resource.data.expiresAt <= request.time + duration.value(resource.data.days + 1, 'd')
+            // Ou à la suite d'un abonnement en cours, qui doit être une clé de ce compte.
+            || (request.resource.data.get('stackedOn', '') is string
+              && request.resource.data.get('stackedOn', '') != ''
+              && request.resource.data.stackedOn != keyId
+              && stackBaseOk(request.resource.data.stackedOn, request.resource.data.expiresAt, resource.data.days))
+          )
         );
     }
 
@@ -124,6 +142,101 @@ service cloud.firestore {
     // Codes de parrainage : uniquement côté serveur.
     match /referral_codes/{code} {
       allow read, write: if false;
+    }
+
+    // Casino : réglages du moteur mathématique de chaque jeu et parties
+    // réellement observées. Les membres connectés lisent (l'analyse est
+    // calculée sur leur appareil), seul l'admin écrit.
+    match /casino_games/{gameKey} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+
+      match /rounds/{roundId} {
+        allow read: if request.auth != null;
+        allow write: if isAdmin();
+      }
+
+      // Historique des modifications des réglages : l'admin l'écrit et le
+      // lit ; une entrée n'est jamais modifiée ni supprimée.
+      match /history/{changeId} {
+        allow read, create: if isAdmin();
+        allow update, delete: if false;
+      }
+    }
+
+    // Analyses lancées : chaque membre crée et relit les siennes,
+    // l'admin les lit toutes. Personne ne les modifie.
+    match /casino_analyses/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
+    // Idées des abonnés : chacun crée et relit les siennes ; l'admin lit tout
+    // et les marque comme lues.
+    match /ideas/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'read', 'createdAt'])
+        && request.resource.data.read == false
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5
+        && request.resource.data.text.size() <= 2000;
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isAdmin();
+    }
+
+    // Preuves d'inscription avec le code N23 : l'abonné crée la sienne
+    // (toujours « pending ») ; seul l'admin la valide ou la refuse.
+    match /promo_proofs/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'referredByCode', 'name', 'bookmaker', 'accountId', 'contact', 'note', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending'
+        // Le parrain est celui enregistré par le serveur sur le profil : impossible de s'en attribuer un autre.
+        && (request.resource.data.referredByCode == ''
+          || request.resource.data.referredByCode
+               == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('referredByCode', ''))
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.bookmaker is string && request.resource.data.bookmaker.size() > 0
+        && request.resource.data.bookmaker.size() <= 40
+        && request.resource.data.accountId is string && request.resource.data.accountId.size() > 0
+        && request.resource.data.accountId.size() <= 40
+        && request.resource.data.contact is string && request.resource.data.contact.size() <= 60
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300;
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNote', 'reviewedAt'])
+        && request.resource.data.status in ['pending', 'approved', 'rejected'];
+      allow delete: if isAdmin();
+    }
+
+    // Progression du parrain (filleuls validés) : écrite par l'admin.
+    match /referral_progress/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // Mois VIP offerts aux parrains : créés par l'admin ; le parrain lit les
+    // siens et les marque comme activés.
+    match /rewards/{id} {
+      allow read: if isAdmin()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (request.auth != null
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.claimed == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed']));
     }
 
     // Tout le reste est interdit.

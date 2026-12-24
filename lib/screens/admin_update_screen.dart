@@ -57,7 +57,8 @@ class _AdminUpdateScreenState extends State<AdminUpdateScreen> {
         _url.text = (data['updateUrl'] as String?) ?? '';
         final msg = data['message'] as String?;
         if (msg != null && msg.isNotEmpty) _message.text = msg;
-        published = 'Dernière publiée : ${data['latestVersion'] ?? '—'}'
+        published =
+            'Dernière publiée : ${data['latestVersion'] ?? '—'}'
             '${data['minVersion'] != null ? ' (minimum ${data['minVersion']})' : ''}';
       }
     } catch (_) {}
@@ -83,7 +84,8 @@ class _AdminUpdateScreenState extends State<AdminUpdateScreen> {
       if (current != null && isOlderVersion(_version, current)) {
         setState(() {
           _feedbackIsError = true;
-          _feedback = 'Cette app est en version $_version, plus ancienne que la version $current déjà annoncée. Installez la dernière version avant de publier.';
+          _feedback =
+              'Cette app est en version $_version, plus ancienne que la version $current déjà annoncée. Installez la dernière version avant de publier.';
         });
         return;
       }
@@ -121,7 +123,8 @@ class _AdminUpdateScreenState extends State<AdminUpdateScreen> {
       if (!mounted) return;
       setState(() {
         _feedbackIsError = false;
-        _feedback = 'Version $_version publiée'
+        _feedback =
+            'Version $_version publiée'
             '${_mandatory ? ' : les anciennes versions devront se mettre à jour.' : '.'}';
         _published = 'Dernière publiée : $_version${_mandatory ? ' (minimum $_version)' : ''}';
       });
@@ -179,11 +182,7 @@ class _AdminUpdateScreenState extends State<AdminUpdateScreen> {
                   color: AppColors.textDark,
                 ),
                 Expanded(
-                  child: Text(
-                    'MISE À JOUR',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.screenTitle,
-                  ),
+                  child: Text('MISE À JOUR', textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                 ),
                 const SizedBox(width: 48),
               ],
@@ -195,12 +194,10 @@ class _AdminUpdateScreenState extends State<AdminUpdateScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Version de cette app : $_version',
-                      style: AppTextStyles.leagueName.copyWith(fontSize: 16)),
+                  Text('Version de cette app : $_version', style: AppTextStyles.leagueName.copyWith(fontSize: 16)),
                   if (_published.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(_published,
-                        style: AppTextStyles.chip.copyWith(color: AppColors.textGrey)),
+                    Text(_published, style: AppTextStyles.chip.copyWith(color: AppColors.textGrey)),
                   ],
                 ],
               ),
@@ -265,10 +262,7 @@ class _AdminUpdateScreenState extends State<AdminUpdateScreen> {
             ),
             TextButton(
               onPressed: _busy ? null : _removeMandatory,
-              child: const Text(
-                "Retirer l'obligation (débloquer les anciennes versions)",
-                textAlign: TextAlign.center,
-              ),
+              child: const Text("Retirer l'obligation (débloquer les anciennes versions)", textAlign: TextAlign.center),
             ),
             const SizedBox(height: 8),
             Text(

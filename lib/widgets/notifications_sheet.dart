@@ -14,36 +14,18 @@ class _NotificationItem {
   final String titleKey;
   final String subtitleKey;
 
-  const _NotificationItem({
-    required this.icon,
-    required this.titleKey,
-    required this.subtitleKey,
-  });
+  const _NotificationItem({required this.icon, required this.titleKey, required this.subtitleKey});
 }
 
 const List<_NotificationItem> _mockNotifications = [
-  _NotificationItem(
-    icon: Icons.celebration_rounded,
-    titleKey: 'notif1_title',
-    subtitleKey: 'notif1_subtitle',
-  ),
-  _NotificationItem(
-    icon: Icons.campaign_rounded,
-    titleKey: 'notif2_title',
-    subtitleKey: 'notif2_subtitle',
-  ),
-  _NotificationItem(
-    icon: Icons.workspace_premium_rounded,
-    titleKey: 'notif3_title',
-    subtitleKey: 'notif3_subtitle',
-  ),
+  _NotificationItem(icon: Icons.celebration_rounded, titleKey: 'notif1_title', subtitleKey: 'notif1_subtitle'),
+  _NotificationItem(icon: Icons.campaign_rounded, titleKey: 'notif2_title', subtitleKey: 'notif2_subtitle'),
+  _NotificationItem(icon: Icons.workspace_premium_rounded, titleKey: 'notif3_title', subtitleKey: 'notif3_subtitle'),
 ];
 
 /// Opens the notifications as a full-screen page.
 Future<void> showNotificationsSheet(BuildContext context) {
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const _NotificationsScreen()),
-  );
+  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _NotificationsScreen()));
 }
 
 class _NotificationsScreen extends StatelessWidget {
@@ -104,10 +86,7 @@ class _NotificationsScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                tr(item.titleKey),
-                                style: AppTextStyles.leagueName.copyWith(fontSize: 17),
-                              ),
+                              Text(tr(item.titleKey), style: AppTextStyles.leagueName.copyWith(fontSize: 17)),
                               const SizedBox(height: 6),
                               Text(
                                 tr(item.subtitleKey),

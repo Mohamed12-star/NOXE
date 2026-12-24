@@ -114,13 +114,13 @@ class Withdrawal {
   }
 
   String get statusLabel => switch (status) {
-        'pending' => 'En attente de validation',
-        'processing' => 'Envoi en cours',
-        'paid' => 'Payé',
-        'rejected' => 'Refusé',
-        'failed' => 'Échoué (remboursé)',
-        _ => status,
-      };
+    'pending' => 'En attente de validation',
+    'processing' => 'Envoi en cours',
+    'paid' => 'Payé',
+    'rejected' => 'Refusé',
+    'failed' => 'Échoué (remboursé)',
+    _ => status,
+  };
 }
 
 /// Pays et réseaux acceptés pour les retraits (identiques à server/lib/rules.js).
@@ -152,11 +152,7 @@ const List<PayoutCountry> kPayoutCountries = [
     'mobi_cash_ml': 'Mobi Cash',
   }),
   PayoutCountry('TG', 'Togo', '228', {'moov_tg': 'Moov Money', 'togocel': 'Togocel Money'}),
-  PayoutCountry('BJ', 'Bénin', '229', {
-    'mtn_bj': 'MTN MoMo',
-    'moov_bj': 'Moov Money',
-    'celtiis_bj': 'Celtiis Cash',
-  }),
+  PayoutCountry('BJ', 'Bénin', '229', {'mtn_bj': 'MTN MoMo', 'moov_bj': 'Moov Money', 'celtiis_bj': 'Celtiis Cash'}),
 ];
 
 /// "12500" -> "12 500 FCFA".
@@ -184,9 +180,11 @@ class AffiliateService {
   Stream<AffiliateWallet?> wallet() {
     final uid = _uid;
     if (uid == null) return Stream.value(null);
-    return _db.collection('affiliates').doc(uid).snapshots().map(
-          (s) => s.exists ? AffiliateWallet.fromMap(s.data()!) : null,
-        );
+    return _db
+        .collection('affiliates')
+        .doc(uid)
+        .snapshots()
+        .map((s) => s.exists ? AffiliateWallet.fromMap(s.data()!) : null);
   }
 
   /// Code du parrain déjà saisi (null si aucun), et si le compte a déjà payé.
@@ -202,11 +200,7 @@ class AffiliateService {
   Stream<List<WalletEntry>> history() {
     final uid = _uid;
     if (uid == null) return Stream.value(const []);
-    return _db
-        .collection('wallet_transactions')
-        .where('uid', isEqualTo: uid)
-        .snapshots()
-        .map((q) {
+    return _db.collection('wallet_transactions').where('uid', isEqualTo: uid).snapshots().map((q) {
       final list = q.docs.map(WalletEntry.fromDoc).toList();
       list.sort((a, b) => (b.createdAt ?? DateTime(2100)).compareTo(a.createdAt ?? DateTime(2100)));
       return list;
@@ -231,14 +225,13 @@ class AffiliateService {
     required String method,
     required String msisdn,
     required String fullName,
-  }) =>
-      callServer('/api/affiliate/withdraw', {
-        'amount': amount,
-        'country': country,
-        'method': method,
-        'msisdn': msisdn,
-        'fullName': fullName,
-      });
+  }) => callServer('/api/affiliate/withdraw', {
+    'amount': amount,
+    'country': country,
+    'method': method,
+    'msisdn': msisdn,
+    'fullName': fullName,
+  });
 
   // ------------------------------------------------------------ admin
 

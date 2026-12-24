@@ -27,7 +27,5 @@ const List<AppLanguage> kSupportedLanguages = [
 
 const AppLanguage kDefaultLanguage = AppLanguage('fr', 'Français', '🇫🇷');
 
-AppLanguage languageByCode(String code) => kSupportedLanguages.firstWhere(
-      (l) => l.code == code,
-      orElse: () => kDefaultLanguage,
-    );
+AppLanguage languageByCode(String code) =>
+    kSupportedLanguages.firstWhere((l) => l.code == code, orElse: () => kDefaultLanguage);

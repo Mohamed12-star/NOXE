@@ -6,6 +6,7 @@ import 'admin_challenge_screen.dart';
 import '../services/coupons_repository.dart';
 import '../services/football_data_api.dart';
 import '../services/thesportsdb_api.dart';
+import '../services/wikipedia_logos.dart';
 import '../theme/app_theme.dart';
 import '../widgets/logo_frame.dart';
 import '../widgets/remote_image.dart';
@@ -48,9 +49,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
   void _prefillCode() {
     final existing = couponsRepository.bookingCodeFor(_category);
     _bookingCode.text = existing?.code ?? '';
-    _bookmaker = (existing != null && kBookmakers.contains(existing.bookmaker))
-        ? existing.bookmaker
-        : null;
+    _bookmaker = (existing != null && kBookmakers.contains(existing.bookmaker)) ? existing.bookmaker : null;
     _codeFeedback = null;
   }
 
@@ -97,6 +96,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
       });
     }
   }
+
   final _league = TextEditingController();
   final _flag = TextEditingController();
   final _time = TextEditingController();
@@ -144,9 +144,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
   Future<void> _editApiKey() async {
     final controller = TextEditingController(text: await footballDataApi.getKey());
     final sportsDbKey = await theSportsDbApi.getKey();
-    final sportsDbController = TextEditingController(
-      text: sportsDbKey == TheSportsDbApi.defaultKey ? '' : sportsDbKey,
-    );
+    final sportsDbController = TextEditingController(text: sportsDbKey == TheSportsDbApi.defaultKey ? '' : sportsDbKey);
     if (!mounted) return;
     final saved = await showDialog<String>(
       context: context,
@@ -158,9 +156,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
             TextField(
               controller: controller,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'football-data.org (X-Auth-Token)',
-              ),
+              decoration: const InputDecoration(labelText: 'football-data.org (X-Auth-Token)'),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -174,10 +170,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
           ElevatedButton(
             onPressed: () {
               theSportsDbApi.saveKey(sportsDbController.text);
@@ -225,7 +218,19 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
 
   @override
   void dispose() {
-    for (final c in [_league, _flag, _time, _home, _away, _prediction, _odds, _bookingCode, _leagueLogoCtrl, _homeLogoCtrl, _awayLogoCtrl]) {
+    for (final c in [
+      _league,
+      _flag,
+      _time,
+      _home,
+      _away,
+      _prediction,
+      _odds,
+      _bookingCode,
+      _leagueLogoCtrl,
+      _homeLogoCtrl,
+      _awayLogoCtrl,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -262,8 +267,10 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
   Future<void> _add() async {
     final odds = double.tryParse(_odds.text.trim().replaceAll(',', '.'));
     if (_league.text.trim().isEmpty) {
-      setState(() => _error =
-          "Écrivez le nom du championnat (il s'affiche sur chaque pronostic). Vous pouvez aussi ajouter son logo.");
+      setState(
+        () => _error =
+            "Écrivez le nom du championnat (il s'affiche sur chaque pronostic). Vous pouvez aussi ajouter son logo.",
+      );
       return;
     }
     if (_home.text.trim().isEmpty ||
@@ -271,8 +278,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
         _prediction.text.trim().isEmpty ||
         odds == null ||
         odds <= 1) {
-      setState(() => _error =
-          'Remplissez les deux équipes, le pronostic et une cote valide (ex: 1.85).');
+      setState(() => _error = 'Remplissez les deux équipes, le pronostic et une cote valide (ex: 1.85).');
       return;
     }
     setState(() {
@@ -282,8 +288,32 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
     try {
       final isEdit = _editingId != null;
       final save = isEdit
-          ? (({required String category, required String leagueName, required String flagEmoji, required String time, required String homeTeam, required String awayTeam, required String predictionText, required double odds, String leagueLogo = '', String homeLogo = '', String awayLogo = ''}) =>
-              couponsRepository.update(_editingId!, category: category, leagueName: leagueName, flagEmoji: flagEmoji, time: time, homeTeam: homeTeam, awayTeam: awayTeam, predictionText: predictionText, odds: odds, leagueLogo: leagueLogo, homeLogo: homeLogo, awayLogo: awayLogo))
+          ? (({
+              required String category,
+              required String leagueName,
+              required String flagEmoji,
+              required String time,
+              required String homeTeam,
+              required String awayTeam,
+              required String predictionText,
+              required double odds,
+              String leagueLogo = '',
+              String homeLogo = '',
+              String awayLogo = '',
+            }) => couponsRepository.update(
+              _editingId!,
+              category: category,
+              leagueName: leagueName,
+              flagEmoji: flagEmoji,
+              time: time,
+              homeTeam: homeTeam,
+              awayTeam: awayTeam,
+              predictionText: predictionText,
+              odds: odds,
+              leagueLogo: leagueLogo,
+              homeLogo: homeLogo,
+              awayLogo: awayLogo,
+            ))
           : couponsRepository.add;
       await save(
         category: _category,
@@ -305,8 +335,9 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
       _awayLogoCtrl.clear();
       _editingId = null;
     } catch (_) {
-      setState(() => _error =
-          "Refusé : vérifiez que vous êtes connecté en admin et que les règles Firestore sont publiées.");
+      setState(
+        () => _error = "Refusé : vérifiez que vous êtes connecté en admin et que les règles Firestore sont publiées.",
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -356,14 +387,8 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, ctrl.text.trim()),
-            child: const Text('Valider'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          ElevatedButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: const Text('Valider')),
         ],
       ),
     );
@@ -372,9 +397,11 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
   Future<void> _purgeOld() async {
     try {
       final n = await couponsRepository.purgeOldHistory();
-      _snack(n == 0
-          ? 'Aucun coupon terminé de plus de ${CouponsRepository.historyDays} jours.'
-          : '$n coupon(s) supprimé(s).');
+      _snack(
+        n == 0
+            ? 'Aucun coupon terminé de plus de ${CouponsRepository.historyDays} jours.'
+            : '$n coupon(s) supprimé(s).',
+      );
     } catch (_) {
       _snack('Action refusée.');
     }
@@ -387,10 +414,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
         title: const Text('Supprimer ce coupon ?'),
         content: Text('${match.homeTeam.name} - ${match.awayTeam.name}'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annuler'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Supprimer', style: TextStyle(color: AppColors.fail)),
@@ -412,47 +436,78 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
   }
 
   /// A logo link field with a live preview, framed like in the app.
-  Widget _logoLinkField(TextEditingController c, String label) {
+  final Set<TextEditingController> _wikiBusy = {};
+
+  /// Cherche le logo sur Wikipédia à partir du nom saisi.
+  Future<void> _wikiSearch(TextEditingController target, String name, bool league) async {
+    if (name.trim().isEmpty) {
+      _snack(league ? "Écrivez d'abord le nom du championnat." : "Écrivez d'abord le nom de l'équipe.");
+      return;
+    }
+    setState(() => _wikiBusy.add(target));
+    final url = await WikipediaLogos.find(name, league: league);
+    if (!mounted) return;
+    setState(() {
+      _wikiBusy.remove(target);
+      if (url.isNotEmpty) target.text = url;
+    });
+    if (url.isEmpty) _snack('Aucun logo trouvé sur Wikipédia pour « ${name.trim()} ».');
+  }
+
+  Widget _logoLinkField(
+    TextEditingController c,
+    String label, {
+    TextEditingController? nameField,
+    bool league = false,
+  }) {
     final valid = _logoUrl(c.text).isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-    Row(
-      children: [
-        SizedBox(
-          width: 48,
-          height: 48,
-          child: valid
-              ? LogoFrame(
-                  url: _logoUrl(c.text),
-                  size: 48,
-                  fallback: const Icon(Icons.broken_image_outlined, color: AppColors.textGrey),
-                )
-              : const Icon(Icons.image_outlined, color: AppColors.textGrey),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: TextField(
-            controller: c,
-            keyboardType: TextInputType.url,
-            autocorrect: false,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: label,
-              helperText: c.text.trim().isEmpty || valid ? null : "Ce texte n'est pas un lien d'image.",
-              border: const OutlineInputBorder(),
-              isDense: true,
-              suffixIcon: c.text.isEmpty
-                  ? null
-                  : IconButton(
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                      onPressed: () => setState(c.clear),
-                    ),
+        Row(
+          children: [
+            SizedBox(
+              width: 48,
+              height: 48,
+              child: valid
+                  ? LogoFrame(
+                      url: _logoUrl(c.text),
+                      size: 48,
+                      fallback: const Icon(Icons.broken_image_outlined, color: AppColors.textGrey),
+                    )
+                  : const Icon(Icons.image_outlined, color: AppColors.textGrey),
             ),
-          ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: c,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: label,
+                  helperText: c.text.trim().isEmpty || valid ? null : "Ce texte n'est pas un lien d'image.",
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                  suffixIcon: c.text.isEmpty
+                      ? null
+                      : IconButton(icon: const Icon(Icons.close_rounded, size: 18), onPressed: () => setState(c.clear)),
+                ),
+              ),
+            ),
+            if (nameField != null)
+              IconButton(
+                tooltip: 'Chercher le logo sur Wikipédia',
+                onPressed: _wikiBusy.contains(c) ? null : () => _wikiSearch(c, nameField.text, league),
+                icon: _wikiBusy.contains(c)
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text(
+                        'W',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, fontFamily: 'serif'),
+                      ),
+              ),
+          ],
         ),
-      ],
-    ),
         if (valid) _logoStatus(_logoUrl(c.text)),
       ],
     );
@@ -467,10 +522,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
         future: ImageLoader.load(url),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Text(
-              '${snapshot.error}',
-              style: const TextStyle(color: AppColors.fail, fontSize: 12),
-            );
+            return Text('${snapshot.error}', style: const TextStyle(color: AppColors.fail, fontSize: 12));
           }
           if (!snapshot.hasData) {
             return Text(
@@ -487,8 +539,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
     );
   }
 
-  Widget _field(TextEditingController c, String label,
-      {TextInputType? type, int? maxLength, Widget? suffix}) {
+  Widget _field(TextEditingController c, String label, {TextInputType? type, int? maxLength, Widget? suffix}) {
     return TextField(
       controller: c,
       keyboardType: type,
@@ -535,33 +586,30 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                 ),
                 const SizedBox(height: 12),
                 if (widget.fixedCategory == null) ...[
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.trending_up_rounded),
-                    title: const Text('Gérer le DÉFI MONTANT'),
-                    subtitle: const Text('Mise, cote, objectif et résultats par jour'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AdminChallengeScreen()),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.trending_up_rounded),
+                      title: const Text('Gérer le DÉFI MONTANT'),
+                      subtitle: const Text('Mise, cote, objectif et résultats par jour'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () =>
+                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminChallengeScreen())),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: _category,
-                  decoration: const InputDecoration(
-                    labelText: 'Catégorie',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _category,
+                    decoration: const InputDecoration(
+                      labelText: 'Catégorie',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: [for (final c in _categories) DropdownMenuItem(value: c, child: Text(c))],
+                    onChanged: (c) => setState(() {
+                      _category = c ?? _category;
+                      _prefillCode();
+                    }),
                   ),
-                  items: [
-                    for (final c in _categories) DropdownMenuItem(value: c, child: Text(c)),
-                  ],
-                  onChanged: (c) => setState(() {
-                    _category = c ?? _category;
-                    _prefillCode();
-                  }),
-                ),
                 ],
                 const SizedBox(height: 16),
                 Container(
@@ -570,15 +618,14 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Code du coupon (facultatif)',
-                          style: AppTextStyles.leagueName.copyWith(fontSize: 14)),
+                      Text('Code du coupon (facultatif)', style: AppTextStyles.leagueName.copyWith(fontSize: 14)),
                       const SizedBox(height: 4),
                       Text(
                         couponsRepository.bookingCodeFor(_category) == null
                             ? "Aucun code : rien ne s'affiche aux utilisateurs."
                             : 'Affiché actuellement : '
-                                '${couponsRepository.bookingCodeFor(_category)!.bookmaker} • '
-                                '${couponsRepository.bookingCodeFor(_category)!.code}',
+                                  '${couponsRepository.bookingCodeFor(_category)!.bookmaker} • '
+                                  '${couponsRepository.bookingCodeFor(_category)!.code}',
                         style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
                       ),
                       const SizedBox(height: 10),
@@ -587,13 +634,8 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                         initialValue: _bookmaker,
                         isExpanded: true,
                         hint: const Text('Choisir le bookmaker'),
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                        items: [
-                          for (final b in kBookmakers) DropdownMenuItem(value: b, child: Text(b)),
-                        ],
+                        decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                        items: [for (final b in kBookmakers) DropdownMenuItem(value: b, child: Text(b))],
                         onChanged: (b) => setState(() => _bookmaker = b),
                       ),
                       const SizedBox(height: 8),
@@ -622,16 +664,10 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: ElevatedButton(
-                              onPressed: _saveCode,
-                              child: const Text('Enregistrer le code'),
-                            ),
+                            child: ElevatedButton(onPressed: _saveCode, child: const Text('Enregistrer le code')),
                           ),
                           const SizedBox(width: 8),
-                          OutlinedButton(
-                            onPressed: _removeCode,
-                            child: const Text('Retirer'),
-                          ),
+                          OutlinedButton(onPressed: _removeCode, child: const Text('Retirer')),
                         ],
                       ),
                     ],
@@ -665,16 +701,12 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                             child: DropdownButtonFormField<String>(
                               initialValue: _competitionCode,
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                                isDense: true,
-                              ),
+                              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
                               items: [
                                 for (final (code, name) in FootballDataApi.freeCompetitions)
                                   DropdownMenuItem(value: code, child: Text(name)),
                               ],
-                              onChanged: (c) =>
-                                  setState(() => _competitionCode = c ?? _competitionCode),
+                              onChanged: (c) => setState(() => _competitionCode = c ?? _competitionCode),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -714,13 +746,11 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                   children: [
                     Expanded(child: _field(_flag, 'Drapeau (emoji)', maxLength: 4)),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: _field(_time, 'Heure (ex: 20:45)', type: TextInputType.datetime, maxLength: 5),
-                    ),
+                    Expanded(child: _field(_time, 'Heure (ex: 20:45)', type: TextInputType.datetime, maxLength: 5)),
                   ],
                 ),
                 const SizedBox(height: 8),
-                _logoLinkField(_leagueLogoCtrl, 'Logo du championnat (lien https)'),
+                _logoLinkField(_leagueLogoCtrl, 'Logo du championnat (lien https)', nameField: _league, league: true),
                 const SizedBox(height: 12),
                 _field(
                   _home,
@@ -731,7 +761,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _logoLinkField(_homeLogoCtrl, 'Logo domicile (lien https)'),
+                _logoLinkField(_homeLogoCtrl, 'Logo domicile (lien https)', nameField: _home),
                 const SizedBox(height: 12),
                 _field(
                   _away,
@@ -742,15 +772,11 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                _logoLinkField(_awayLogoCtrl, 'Logo extérieur (lien https)'),
+                _logoLinkField(_awayLogoCtrl, 'Logo extérieur (lien https)', nameField: _away),
                 const SizedBox(height: 12),
                 _field(_prediction, 'Pronostic (ex: Plus de 1.5 buts)'),
                 const SizedBox(height: 8),
-                _field(
-                  _odds,
-                  'Cote (ex: 1.85)',
-                  type: const TextInputType.numberWithOptions(decimal: true),
-                ),
+                _field(_odds, 'Cote (ex: 1.85)', type: const TextInputType.numberWithOptions(decimal: true)),
                 if (_error != null) ...[
                   const SizedBox(height: 8),
                   Text(_error!, style: const TextStyle(color: AppColors.fail)),
@@ -768,10 +794,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                   ),
                 ),
                 if (_editingId != null)
-                  TextButton(
-                    onPressed: _cancelEdit,
-                    child: const Text('Annuler la modification'),
-                  ),
+                  TextButton(onPressed: _cancelEdit, child: const Text('Annuler la modification')),
                 const SizedBox(height: 24),
                 Text(
                   'Coupons de « ${widget.title ?? _category} » (${matches.length})',
@@ -795,12 +818,13 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                     'Aucun coupon dans cette catégorie.',
                     style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
                   ),
-                for (final match in matches) _CouponTile(
-                  match: match,
-                  onEdit: () => _startEdit(match),
-                  onResult: (status) => _setResult(match, status),
-                  onDelete: () => _delete(match),
-                ),
+                for (final match in matches)
+                  _CouponTile(
+                    match: match,
+                    onEdit: () => _startEdit(match),
+                    onResult: (status) => _setResult(match, status),
+                    onDelete: () => _delete(match),
+                  ),
               ],
             );
           },
@@ -850,10 +874,7 @@ class _TeamPickerState extends State<_TeamPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final teams = _online ??
-        widget.teams
-            .where((t) => t.name.toLowerCase().contains(_query.toLowerCase()))
-            .toList();
+    final teams = _online ?? widget.teams.where((t) => t.name.toLowerCase().contains(_query.toLowerCase())).toList();
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SizedBox(
@@ -882,15 +903,13 @@ class _TeamPickerState extends State<_TeamPicker> {
               ListTile(
                 dense: true,
                 leading: _searching
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.public_rounded),
-                title: Text(_query.trim().length < 3
-                    ? 'Tapez 3 lettres pour chercher sur TheSportsDB'
-                    : 'Chercher « ${_query.trim()} » sur TheSportsDB'),
+                title: Text(
+                  _query.trim().length < 3
+                      ? 'Tapez 3 lettres pour chercher sur TheSportsDB'
+                      : 'Chercher « ${_query.trim()} » sur TheSportsDB',
+                ),
                 onTap: _query.trim().length < 3 || _searching ? null : _searchOnline,
               ),
             if (_onlineError != null)
@@ -906,11 +925,7 @@ class _TeamPickerState extends State<_TeamPicker> {
                   return ListTile(
                     leading: team.crest.isEmpty
                         ? const SizedBox(width: 32, height: 32)
-                        : RemoteImage(
-                            url: team.crest,
-                            size: 32,
-                            fallback: const SizedBox(width: 32, height: 32),
-                          ),
+                        : RemoteImage(url: team.crest, size: 32, fallback: const SizedBox(width: 32, height: 32)),
                     title: Text(team.name),
                     subtitle: team.leagueName.isEmpty ? null : Text(team.leagueName),
                     onTap: () => Navigator.pop(context, team),
@@ -931,12 +946,7 @@ class _CouponTile extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onEdit;
 
-  const _CouponTile({
-    required this.match,
-    required this.onResult,
-    required this.onDelete,
-    required this.onEdit,
-  });
+  const _CouponTile({required this.match, required this.onResult, required this.onDelete, required this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -966,7 +976,10 @@ class _CouponTile extends StatelessWidget {
                   style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
                 ),
                 const SizedBox(height: 4),
-                Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
+                Text(
+                  label,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+                ),
               ],
             ),
           ),

@@ -3,7 +3,5 @@
 /// flag it replaces).
 enum UserRole { free, vip, admin }
 
-UserRole userRoleFromName(String? name) => UserRole.values.firstWhere(
-      (r) => r.name == name,
-      orElse: () => UserRole.free,
-    );
+UserRole userRoleFromName(String? name) =>
+    UserRole.values.firstWhere((r) => r.name == name, orElse: () => UserRole.free);

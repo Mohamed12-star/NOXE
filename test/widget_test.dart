@@ -1,3 +1,4 @@
+import 'package:noxe/services/wikipedia_logos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noxe/models/match_model.dart';
@@ -41,16 +42,16 @@ void main() {
 // Le résultat "2-0" s'affiche comme un score de chaque côté ; un texte reste un texte.
 void _scoreTests() {
   MatchModel match(String result) => MatchModel(
-        id: 'x',
-        leagueName: 'L',
-        flagEmoji: '',
-        time: '',
-        status: MatchResultStatus.win,
-        homeTeam: const TeamModel(name: 'A', initials: 'A', logoColor: Colors.blue),
-        awayTeam: const TeamModel(name: 'B', initials: 'B', logoColor: Colors.red),
-        prediction: const PredictionModel(labelKey: 'p', odds: 1.5),
-        resultText: result,
-      );
+    id: 'x',
+    leagueName: 'L',
+    flagEmoji: '',
+    time: '',
+    status: MatchResultStatus.win,
+    homeTeam: const TeamModel(name: 'A', initials: 'A', logoColor: Colors.blue),
+    awayTeam: const TeamModel(name: 'B', initials: 'B', logoColor: Colors.red),
+    prediction: const PredictionModel(labelKey: 'p', odds: 1.5),
+    resultText: result,
+  );
   test('Lecture du résultat saisi', () {
     expect(match('2-0').parsedScore, (2, 0));
     expect(match(' 3 : 1 ').parsedScore, (3, 1));
@@ -68,5 +69,15 @@ void _versionTests() {
     expect(isOlderVersion('1.1.0', '1.0.9'), isFalse);
     expect(isOlderVersion('1.0.2+3', '1.0.2'), isFalse);
     expect(isOlderVersion('0.9.0', '1.0.0'), isTrue);
+  });
+
+  test('Wikipédia : seuls les vrais logos sont gardés', () {
+    expect(WikipediaLogos.looksLikeLogo('Arsenal', 'Arsenal F.C.', 'https://x/250px-Arsenal_FC.svg.png'), isTrue);
+    expect(WikipediaLogos.looksLikeLogo('ASEC Mimosas', 'ASEC Mimosas', 'https://x/250px-ASEC_Mimosas.png'), isTrue);
+    expect(
+      WikipediaLogos.looksLikeLogo('Africa Sports', 'Africa Sports National', 'https://x/250px-Clube.JPG'),
+      isFalse,
+    );
+    expect(WikipediaLogos.looksLikeLogo("Ligue 1 Côte d'Ivoire", 'Ligue 1', 'https://x/Logo_Ligue_1.svg.png'), isFalse);
   });
 }

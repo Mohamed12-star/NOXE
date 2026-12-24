@@ -64,10 +64,7 @@ class ChallengeOverviewCard extends StatelessWidget {
 }
 
 /// 400000 -> "400 000" (thin readability for large amounts).
-String _spaced(Object amount) => amount.toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => ' ',
-    );
+String _spaced(Object amount) => amount.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ' ');
 
 class _StatTile extends StatelessWidget {
   final IconData icon;
@@ -80,19 +77,13 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
-      decoration: BoxDecoration(
-        color: AppColors.screenBackground,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: BoxDecoration(color: AppColors.screenBackground, borderRadius: BorderRadius.circular(16)),
       child: Column(
         children: [
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), shape: BoxShape.circle),
             child: Icon(icon, color: AppColors.primaryDark, size: 18),
           ),
           const SizedBox(height: 10),
@@ -102,11 +93,7 @@ class _StatTile extends StatelessWidget {
             style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.leagueName.copyWith(fontSize: 16),
-          ),
+          Text(value, textAlign: TextAlign.center, style: AppTextStyles.leagueName.copyWith(fontSize: 16)),
         ],
       ),
     );
@@ -149,10 +136,7 @@ class ChallengeProgressCard extends StatelessWidget {
                       'done': '${challenge.completedDays}',
                       'total': '${challenge.durationDays}',
                     }),
-                    style: AppTextStyles.chip.copyWith(
-                      color: AppColors.primaryDark,
-                      fontSize: 14,
-                    ),
+                    style: AppTextStyles.chip.copyWith(color: AppColors.primaryDark, fontSize: 14),
                   ),
                 ),
               ),

@@ -20,10 +20,7 @@ class PromoAdvantageCard extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(14),
-            ),
+            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(14)),
             child: Icon(advantage.icon, color: Colors.white, size: 22),
           ),
           const SizedBox(width: 14),
@@ -31,10 +28,7 @@ class PromoAdvantageCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${advantage.emoji} ${advantage.title}',
-                  style: AppTextStyles.leagueName.copyWith(fontSize: 14),
-                ),
+                Text('${advantage.emoji} ${advantage.title}', style: AppTextStyles.leagueName.copyWith(fontSize: 14)),
                 const SizedBox(height: 4),
                 Text(
                   advantage.description,

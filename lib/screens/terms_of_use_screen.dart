@@ -84,7 +84,7 @@ class TermsOfUseScreen extends StatelessWidget {
     _Section(
       '9. Jeu responsable',
       "Les paris comportent des risques : endettement, dépendance, isolement. Ne "
-          "pariez que ce que vous pouvez vous permettre de perdre."
+          "pariez que ce que vous pouvez vous permettre de perdre.",
     ),
     _Section(
       '10. Modifications et contact',
@@ -120,21 +120,12 @@ class TermsOfUseScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              'Dernière mise à jour : $_lastUpdate',
-              style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
-            ),
+            Text('Dernière mise à jour : $_lastUpdate', style: AppTextStyles.chip.copyWith(color: AppColors.textGrey)),
             const SizedBox(height: 16),
             for (final section in _sections) ...[
-              Text(
-                section.title,
-                style: AppTextStyles.categoryTitle.copyWith(fontWeight: FontWeight.w700),
-              ),
+              Text(section.title, style: AppTextStyles.categoryTitle.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              Text(
-                section.body,
-                style: const TextStyle(fontSize: 13.5, height: 1.5, color: AppColors.textDark),
-              ),
+              Text(section.body, style: const TextStyle(fontSize: 13.5, height: 1.5, color: AppColors.textDark)),
               const SizedBox(height: 18),
             ],
           ],

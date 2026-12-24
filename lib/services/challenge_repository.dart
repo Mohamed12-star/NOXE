@@ -45,14 +45,16 @@ class ChallengeRepository extends ChangeNotifier {
       final raw = i < rawDays.length && rawDays[i] is Map
           ? Map<String, dynamic>.from(rawDays[i] as Map)
           : const <String, dynamic>{};
-      days.add(ChallengeDayModel(
-        dayNumber: i + 1,
-        odds: (raw['odds'] as num?)?.toDouble(),
-        status: ChallengeDayStatus.values.firstWhere(
-          (s) => s.name == raw['status'],
-          orElse: () => ChallengeDayStatus.pending,
+      days.add(
+        ChallengeDayModel(
+          dayNumber: i + 1,
+          odds: (raw['odds'] as num?)?.toDouble(),
+          status: ChallengeDayStatus.values.firstWhere(
+            (s) => s.name == raw['status'],
+            orElse: () => ChallengeDayStatus.pending,
+          ),
         ),
-      ));
+      );
     }
     return ChallengeModel(
       minStakeFcfa: (data['minStakeFcfa'] as num?)?.toInt() ?? 0,

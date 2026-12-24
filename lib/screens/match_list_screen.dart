@@ -42,24 +42,19 @@ class MatchListScreen extends StatefulWidget {
 }
 
 class _MatchListScreenState extends State<MatchListScreen> {
-  late MatchListTab _tab =
-      widget.historyOnly ? MatchListTab.historique : MatchListTab.recent;
+  late MatchListTab _tab = widget.historyOnly ? MatchListTab.historique : MatchListTab.recent;
 
   bool get _isRecent => _tab == MatchListTab.recent;
 
-  List<MatchModel> get _matches =>
-      _isRecent ? widget.recentMatches : widget.historiqueMatches;
+  List<MatchModel> get _matches => _isRecent ? widget.recentMatches : widget.historiqueMatches;
 
-  String get _dateLabel =>
-      _prettyDate(_isRecent ? widget.recentDateLabel : widget.historiqueDateLabel);
+  String get _dateLabel => _prettyDate(_isRecent ? widget.recentDateLabel : widget.historiqueDateLabel);
 
   /// "09.11.2026" -> "09 Nov 2026" (any other text is left as it is).
   static String _prettyDate(String raw) {
     final m = RegExp(r'^(\d{2})\.(\d{2})\.(\d{4})').firstMatch(raw);
     if (m == null) return raw;
-    const months = [
-      'Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'
-    ];
+    const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
     final month = int.parse(m.group(2)!);
     if (month < 1 || month > 12) return raw;
     return '${m.group(1)} ${months[month - 1]} ${m.group(3)}';
@@ -106,10 +101,7 @@ class _MatchListScreenState extends State<MatchListScreen> {
                       itemBuilder: (context, index) {
                         if (_showBookingCode) {
                           if (index == 0) {
-                            return _BookingCodeCard(
-                              bookmaker: widget.bookmaker,
-                              code: widget.bookingCode,
-                            );
+                            return _BookingCodeCard(bookmaker: widget.bookmaker, code: widget.bookingCode);
                           }
                           index -= 1;
                         }
@@ -124,10 +116,7 @@ class _MatchListScreenState extends State<MatchListScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: CustomBottomNav(
-        selectedTab: _tab,
-        onTabSelected: (tab) => setState(() => _tab = tab),
-      ),
+      bottomNavigationBar: CustomBottomNav(selectedTab: _tab, onTabSelected: (tab) => setState(() => _tab = tab)),
     );
   }
 }
@@ -142,9 +131,7 @@ class _BookingCodeCard extends StatelessWidget {
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: code));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Code copié')),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Code copié')));
   }
 
   @override
@@ -152,10 +139,7 @@ class _BookingCodeCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.datePillBackground,
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: BoxDecoration(color: AppColors.datePillBackground, borderRadius: BorderRadius.circular(20)),
       child: Row(
         children: [
           Container(
@@ -174,11 +158,7 @@ class _BookingCodeCard extends StatelessWidget {
               children: [
                 Text(
                   bookmaker.isEmpty ? 'Code du coupon' : 'Code du coupon • $bookmaker',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 SelectableText(
@@ -230,11 +210,7 @@ class _ListHeader extends StatelessWidget {
                 color: AppColors.textDark,
               ),
               Expanded(
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.screenTitle,
-                ),
+                child: Text(title, textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
               ),
               const SizedBox(width: 48),
             ],
@@ -243,16 +219,10 @@ class _ListHeader extends StatelessWidget {
           Center(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.datePillBackground,
-                borderRadius: BorderRadius.circular(8),
-              ),
+              decoration: BoxDecoration(color: AppColors.datePillBackground, borderRadius: BorderRadius.circular(8)),
               child: Text(
                 dateLabel,
-                style: AppTextStyles.chip.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTextStyles.chip.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
               ),
             ),
           ),

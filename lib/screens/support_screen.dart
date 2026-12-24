@@ -42,9 +42,7 @@ class SupportScreen extends StatelessWidget {
   }
 
   void _comingSoon(BuildContext context, String label) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(tr('comingSoon', {'label': label}))),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('comingSoon', {'label': label}))));
   }
 
   @override
@@ -63,11 +61,7 @@ class SupportScreen extends StatelessWidget {
                   color: AppColors.textDark,
                 ),
                 Expanded(
-                  child: Text(
-                    tr('support_title'),
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.screenTitle,
-                  ),
+                  child: Text(tr('support_title'), textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
                 ),
                 const SizedBox(width: 48),
               ],

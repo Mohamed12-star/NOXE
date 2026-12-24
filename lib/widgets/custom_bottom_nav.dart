@@ -12,11 +12,7 @@ class CustomBottomNav extends StatelessWidget {
   final MatchListTab selectedTab;
   final ValueChanged<MatchListTab> onTabSelected;
 
-  const CustomBottomNav({
-    super.key,
-    required this.selectedTab,
-    required this.onTabSelected,
-  });
+  const CustomBottomNav({super.key, required this.selectedTab, required this.onTabSelected});
 
   @override
   Widget build(BuildContext context) {
@@ -78,13 +74,7 @@ class _NavPill extends StatelessWidget {
           color: isActive ? color : color.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(14),
           boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.4),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
+              ? [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 4))]
               : null,
         ),
         child: Row(

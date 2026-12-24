@@ -35,8 +35,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Vos Avantages',
     'codePromo_howTo': 'Comment utiliser le code ?',
     'promoCode_badge': 'CODE PROMO EXCLUSIF',
-    'promoCode_instructions':
-        'Copiez ce code et utilisez-le lors de votre inscription pour débloquer vos avantages',
+    'promoCode_instructions': 'Copiez ce code et utilisez-le lors de votre inscription pour débloquer vos avantages',
     'promoCode_copy': 'COPIER LE CODE',
     'promoCode_copied': 'Code copié !',
     'montant_title': 'DÉFI MONTANT',
@@ -53,6 +52,8 @@ const Map<String, Map<String, String>> kTranslations = {
     'drawer_myProfile': 'Mon profil',
     'drawer_affiliate': 'Parrainage & gains',
     'drawer_affiliateSubtitle': 'Invitez vos amis, gagnez de l\'argent',
+    'drawer_community': 'Idées et récompenses',
+    'drawer_communitySubtitle': 'Proposer une idée • Récompense code N23',
     'drawer_officialSite': 'Site officiel',
     'drawer_preferences': 'Préférences',
     'drawer_language': 'Langue',
@@ -111,8 +112,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'signIn_subtitle': 'Connecte-toi pour accéder à tes pronostics gratuits et VIP',
     'signIn_google': 'Continuer avec Google',
     'signIn_tagline': "L'avantage décisif pour toutes vos prédictions.",
-    'signIn_terms':
-        "En continuant, tu acceptes nos Conditions d'utilisation et notre Politique de confidentialité.",
+    'signIn_terms': "En continuant, tu acceptes nos Conditions d'utilisation et notre Politique de confidentialité.",
     'cat_pronosRecommandes': 'PRONOS RECOMMANDÉS',
     'cat_plusMoinsDeButs': 'PLUS/MOINS DE BUTS',
     'cat_matchSimple': 'MATCH SIMPLE',
@@ -140,22 +140,17 @@ const Map<String, Map<String, String>> kTranslations = {
     'howto_step6': 'Effectuez votre premier dépôt',
     'howto_step7': 'Recevez vos 250\$ de bonus !',
     'promoAdv1_title': '250\$ DE BONUS',
-    'promoAdv1_desc':
-        'À votre premier dépôt avec notre code promo, recevez 250\$ de bonus retirable immédiatement !',
+    'promoAdv1_desc': 'À votre premier dépôt avec notre code promo, recevez 250\$ de bonus retirable immédiatement !',
     'promoAdv2_title': "CADEAU D'ANNIVERSAIRE",
-    'promoAdv2_desc':
-        'Chaque année à votre anniversaire, recevez 5000F de dépôt retirable offert par N23 !',
+    'promoAdv2_desc': 'Chaque année à votre anniversaire, recevez 5000F de dépôt retirable offert par N23 !',
     'promoAdv3_title': 'DÉPÔTS MULTIPLES',
-    'promoAdv3_desc':
-        'Profitez de bonus supplémentaires sur vos dépôts suivants avec des conditions avantageuses.',
+    'promoAdv3_desc': 'Profitez de bonus supplémentaires sur vos dépôts suivants avec des conditions avantageuses.',
     'promoAdv4_title': 'PARRAINAGE RÉMUNÉRÉ',
     'promoAdv4_desc': 'Parrainez vos amis et gagnez des commissions sur leurs activités de jeu.',
     'promoAdv5_title': 'PROMOTIONS EXCLUSIVES',
-    'promoAdv5_desc':
-        'Accès à des promotions spéciales réservées aux utilisateurs de notre code promo.',
+    'promoAdv5_desc': 'Accès à des promotions spéciales réservées aux utilisateurs de notre code promo.',
     'promoAdv6_title': 'SUPPORT PRIORITAIRE',
-    'promoAdv6_desc':
-        "Bénéficiez d'un support client prioritaire pour résoudre rapidement vos questions.",
+    'promoAdv6_desc': "Bénéficiez d'un support client prioritaire pour résoudre rapidement vos questions.",
   },
   'en': {
     'nav_gratuit': 'FREE',
@@ -182,8 +177,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Your Benefits',
     'codePromo_howTo': 'How to use the code?',
     'promoCode_badge': 'EXCLUSIVE PROMO CODE',
-    'promoCode_instructions':
-        'Copy this code and use it when signing up to unlock your benefits',
+    'promoCode_instructions': 'Copy this code and use it when signing up to unlock your benefits',
     'promoCode_copy': 'COPY CODE',
     'promoCode_copied': 'Code copied!',
     'montant_title': 'STAKE CHALLENGE',
@@ -200,6 +194,8 @@ const Map<String, Map<String, String>> kTranslations = {
     'drawer_myProfile': 'My profile',
     'drawer_affiliate': 'Referrals & earnings',
     'drawer_affiliateSubtitle': 'Invite friends, earn money',
+    'drawer_community': 'Ideas and rewards',
+    'drawer_communitySubtitle': 'Share an idea • N23 code reward',
     'drawer_officialSite': 'Official website',
     'drawer_preferences': 'Preferences',
     'drawer_language': 'Language',
@@ -286,11 +282,9 @@ const Map<String, Map<String, String>> kTranslations = {
     'howto_step6': 'Make your first deposit',
     'howto_step7': 'Receive your \$250 bonus!',
     'promoAdv1_title': '\$250 BONUS',
-    'promoAdv1_desc':
-        'On your first deposit with our promo code, get a \$250 bonus, withdrawable immediately!',
+    'promoAdv1_desc': 'On your first deposit with our promo code, get a \$250 bonus, withdrawable immediately!',
     'promoAdv2_title': 'BIRTHDAY GIFT',
-    'promoAdv2_desc':
-        'Every year on your birthday, get a withdrawable 5000F deposit, on us!',
+    'promoAdv2_desc': 'Every year on your birthday, get a withdrawable 5000F deposit, on us!',
     'promoAdv3_title': 'MULTIPLE DEPOSITS',
     'promoAdv3_desc': 'Enjoy extra bonuses on your following deposits with great terms.',
     'promoAdv4_title': 'PAID REFERRALS',
@@ -325,8 +319,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Tus ventajas',
     'codePromo_howTo': '¿Cómo usar el código?',
     'promoCode_badge': 'CÓDIGO PROMO EXCLUSIVO',
-    'promoCode_instructions':
-        'Copia este código y úsalo al registrarte para desbloquear tus ventajas',
+    'promoCode_instructions': 'Copia este código y úsalo al registrarte para desbloquear tus ventajas',
     'promoCode_copy': 'COPIAR CÓDIGO',
     'promoCode_copied': '¡Código copiado!',
     'montant_title': 'RETO DE APUESTA',
@@ -424,19 +417,15 @@ const Map<String, Map<String, String>> kTranslations = {
     'promoAdv1_desc':
         '¡En tu primer depósito con nuestro código promo, recibe un bono de \$250 retirable de inmediato!',
     'promoAdv2_title': 'REGALO DE CUMPLEAÑOS',
-    'promoAdv2_desc':
-        '¡Cada año en tu cumpleaños, recibe un depósito retirable de 5000F cortesía de N23!',
+    'promoAdv2_desc': '¡Cada año en tu cumpleaños, recibe un depósito retirable de 5000F cortesía de N23!',
     'promoAdv3_title': 'DEPÓSITOS MÚLTIPLES',
-    'promoAdv3_desc':
-        'Disfruta de bonos adicionales en tus próximos depósitos con condiciones ventajosas.',
+    'promoAdv3_desc': 'Disfruta de bonos adicionales en tus próximos depósitos con condiciones ventajosas.',
     'promoAdv4_title': 'REFERIDOS PAGADOS',
     'promoAdv4_desc': 'Recomienda a tus amigos y gana comisiones sobre su actividad de juego.',
     'promoAdv5_title': 'PROMOCIONES EXCLUSIVAS',
-    'promoAdv5_desc':
-        'Acceso a promociones especiales reservadas para usuarios de nuestro código promo.',
+    'promoAdv5_desc': 'Acceso a promociones especiales reservadas para usuarios de nuestro código promo.',
     'promoAdv6_title': 'SOPORTE PRIORITARIO',
-    'promoAdv6_desc':
-        'Disfruta de soporte al cliente prioritario para resolver tus dudas rápidamente.',
+    'promoAdv6_desc': 'Disfruta de soporte al cliente prioritario para resolver tus dudas rápidamente.',
   },
   'pt': {
     'nav_gratuit': 'GRÁTIS',
@@ -463,8 +452,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Suas Vantagens',
     'codePromo_howTo': 'Como usar o código?',
     'promoCode_badge': 'CÓDIGO PROMO EXCLUSIVO',
-    'promoCode_instructions':
-        'Copie este código e use-o ao se cadastrar para desbloquear suas vantagens',
+    'promoCode_instructions': 'Copie este código e use-o ao se cadastrar para desbloquear suas vantagens',
     'promoCode_copy': 'COPIAR CÓDIGO',
     'promoCode_copied': 'Código copiado!',
     'montant_title': 'DESAFIO DE APOSTA',
@@ -531,8 +519,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'signIn_subtitle': 'Faça login para acessar seus prognósticos gratuitos e VIP',
     'signIn_google': 'Continuar com o Google',
     'signIn_tagline': 'A vantagem decisiva para todas as suas previsões.',
-    'signIn_terms':
-        'Ao continuar, você concorda com nossos Termos de Uso e nossa Política de Privacidade.',
+    'signIn_terms': 'Ao continuar, você concorda com nossos Termos de Uso e nossa Política de Privacidade.',
     'cat_pronosRecommandes': 'PROGNÓSTICOS RECOMENDADOS',
     'cat_plusMoinsDeButs': 'MAIS/MENOS GOLS',
     'cat_matchSimple': 'JOGO SIMPLES',
@@ -563,19 +550,15 @@ const Map<String, Map<String, String>> kTranslations = {
     'promoAdv1_desc':
         'No seu primeiro depósito com nosso código promo, receba um bônus de \$250 sacável imediatamente!',
     'promoAdv2_title': 'PRESENTE DE ANIVERSÁRIO',
-    'promoAdv2_desc':
-        'Todo ano no seu aniversário, receba um depósito sacável de 5000F por conta da N23!',
+    'promoAdv2_desc': 'Todo ano no seu aniversário, receba um depósito sacável de 5000F por conta da N23!',
     'promoAdv3_title': 'DEPÓSITOS MÚLTIPLOS',
-    'promoAdv3_desc':
-        'Aproveite bônus extras em seus próximos depósitos com condições vantajosas.',
+    'promoAdv3_desc': 'Aproveite bônus extras em seus próximos depósitos com condições vantajosas.',
     'promoAdv4_title': 'INDICAÇÃO REMUNERADA',
     'promoAdv4_desc': 'Indique seus amigos e ganhe comissões sobre as atividades de jogo deles.',
     'promoAdv5_title': 'PROMOÇÕES EXCLUSIVAS',
-    'promoAdv5_desc':
-        'Acesso a promoções especiais reservadas aos usuários do nosso código promo.',
+    'promoAdv5_desc': 'Acesso a promoções especiais reservadas aos usuários do nosso código promo.',
     'promoAdv6_title': 'SUPORTE PRIORITÁRIO',
-    'promoAdv6_desc':
-        'Conte com suporte ao cliente prioritário para resolver suas dúvidas rapidamente.',
+    'promoAdv6_desc': 'Conte com suporte ao cliente prioritário para resolver suas dúvidas rapidamente.',
   },
   'de': {
     'nav_gratuit': 'GRATIS',
@@ -602,8 +585,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Deine Vorteile',
     'codePromo_howTo': 'Wie benutzt man den Code?',
     'promoCode_badge': 'EXKLUSIVER PROMO-CODE',
-    'promoCode_instructions':
-        'Kopiere diesen Code und nutze ihn bei der Anmeldung, um deine Vorteile freizuschalten',
+    'promoCode_instructions': 'Kopiere diesen Code und nutze ihn bei der Anmeldung, um deine Vorteile freizuschalten',
     'promoCode_copy': 'CODE KOPIEREN',
     'promoCode_copied': 'Code kopiert!',
     'montant_title': 'EINSATZ-CHALLENGE',
@@ -670,8 +652,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'signIn_subtitle': 'Melde dich an, um auf deine kostenlosen und VIP-Prognosen zuzugreifen',
     'signIn_google': 'Weiter mit Google',
     'signIn_tagline': 'Der entscheidende Vorteil für all deine Vorhersagen.',
-    'signIn_terms':
-        'Wenn du fortfährst, stimmst du unseren Nutzungsbedingungen und unserer Datenschutzrichtlinie zu.',
+    'signIn_terms': 'Wenn du fortfährst, stimmst du unseren Nutzungsbedingungen und unserer Datenschutzrichtlinie zu.',
     'cat_pronosRecommandes': 'EMPFOHLENE TIPPS',
     'cat_plusMoinsDeButs': 'ÜBER/UNTER TORE',
     'cat_matchSimple': 'EINFACHES SPIEL',
@@ -705,16 +686,13 @@ const Map<String, Map<String, String>> kTranslations = {
     'promoAdv2_desc':
         'Erhalte jedes Jahr an deinem Geburtstag eine auszahlbare Einzahlung von 5000F, geschenkt von N23!',
     'promoAdv3_title': 'MEHRFACHE EINZAHLUNGEN',
-    'promoAdv3_desc':
-        'Genieße zusätzliche Boni auf deine nächsten Einzahlungen zu vorteilhaften Bedingungen.',
+    'promoAdv3_desc': 'Genieße zusätzliche Boni auf deine nächsten Einzahlungen zu vorteilhaften Bedingungen.',
     'promoAdv4_title': 'BEZAHLTE EMPFEHLUNGEN',
     'promoAdv4_desc': 'Empfiehl deine Freunde und verdiene Provisionen auf ihre Spielaktivitäten.',
     'promoAdv5_title': 'EXKLUSIVE AKTIONEN',
-    'promoAdv5_desc':
-        'Zugang zu speziellen Aktionen, die Nutzern unseres Promo-Codes vorbehalten sind.',
+    'promoAdv5_desc': 'Zugang zu speziellen Aktionen, die Nutzern unseres Promo-Codes vorbehalten sind.',
     'promoAdv6_title': 'PRIORITÄTS-SUPPORT',
-    'promoAdv6_desc':
-        'Profitiere von einem bevorzugten Kundensupport, um deine Fragen schnell zu klären.',
+    'promoAdv6_desc': 'Profitiere von einem bevorzugten Kundensupport, um deine Fragen schnell zu klären.',
   },
   'it': {
     'nav_gratuit': 'GRATIS',
@@ -741,8 +719,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'I tuoi vantaggi',
     'codePromo_howTo': 'Come usare il codice?',
     'promoCode_badge': 'CODICE PROMO ESCLUSIVO',
-    'promoCode_instructions':
-        "Copia questo codice e usalo in fase di registrazione per sbloccare i tuoi vantaggi",
+    'promoCode_instructions': "Copia questo codice e usalo in fase di registrazione per sbloccare i tuoi vantaggi",
     'promoCode_copy': 'COPIA CODICE',
     'promoCode_copied': 'Codice copiato!',
     'montant_title': 'SFIDA DI PUNTATA',
@@ -809,8 +786,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'signIn_subtitle': 'Accedi per vedere i tuoi pronostici gratuiti e VIP',
     'signIn_google': 'Continua con Google',
     'signIn_tagline': 'Il vantaggio decisivo per tutti i tuoi pronostici.',
-    'signIn_terms':
-        'Continuando, accetti i nostri Termini di utilizzo e la nostra Informativa sulla privacy.',
+    'signIn_terms': 'Continuando, accetti i nostri Termini di utilizzo e la nostra Informativa sulla privacy.',
     'cat_pronosRecommandes': 'PRONOSTICI CONSIGLIATI',
     'cat_plusMoinsDeButs': 'OVER/UNDER GOL',
     'cat_matchSimple': 'PARTITA SEMPLICE',
@@ -838,22 +814,17 @@ const Map<String, Map<String, String>> kTranslations = {
     'howto_step6': 'Effettua il tuo primo deposito',
     'howto_step7': 'Ricevi il tuo bonus di 250\$!',
     'promoAdv1_title': 'BONUS DI 250\$',
-    'promoAdv1_desc':
-        'Al tuo primo deposito con il nostro codice promo, ricevi un bonus di 250\$ prelevabile subito!',
+    'promoAdv1_desc': 'Al tuo primo deposito con il nostro codice promo, ricevi un bonus di 250\$ prelevabile subito!',
     'promoAdv2_title': 'REGALO DI COMPLEANNO',
-    'promoAdv2_desc':
-        'Ogni anno per il tuo compleanno, ricevi un deposito prelevabile di 5000F offerto da N23!',
+    'promoAdv2_desc': 'Ogni anno per il tuo compleanno, ricevi un deposito prelevabile di 5000F offerto da N23!',
     'promoAdv3_title': 'DEPOSITI MULTIPLI',
-    'promoAdv3_desc':
-        'Approfitta di bonus aggiuntivi sui tuoi depositi successivi con condizioni vantaggiose.',
+    'promoAdv3_desc': 'Approfitta di bonus aggiuntivi sui tuoi depositi successivi con condizioni vantaggiose.',
     'promoAdv4_title': 'REFERRAL RETRIBUITO',
     'promoAdv4_desc': 'Invita i tuoi amici e guadagna commissioni sulla loro attività di gioco.',
     'promoAdv5_title': 'PROMOZIONI ESCLUSIVE',
-    'promoAdv5_desc':
-        'Accesso a promozioni speciali riservate agli utenti del nostro codice promo.',
+    'promoAdv5_desc': 'Accesso a promozioni speciali riservate agli utenti del nostro codice promo.',
     'promoAdv6_title': 'SUPPORTO PRIORITARIO',
-    'promoAdv6_desc':
-        'Usufruisci di un supporto clienti prioritario per risolvere rapidamente le tue domande.',
+    'promoAdv6_desc': 'Usufruisci di un supporto clienti prioritario per risolvere rapidamente le tue domande.',
   },
   'nl': {
     'nav_gratuit': 'GRATIS',
@@ -880,8 +851,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Jouw voordelen',
     'codePromo_howTo': 'Hoe gebruik je de code?',
     'promoCode_badge': 'EXCLUSIEVE PROMOCODE',
-    'promoCode_instructions':
-        'Kopieer deze code en gebruik hem bij registratie om je voordelen vrij te spelen',
+    'promoCode_instructions': 'Kopieer deze code en gebruik hem bij registratie om je voordelen vrij te spelen',
     'promoCode_copy': 'CODE KOPIËREN',
     'promoCode_copied': 'Code gekopieerd!',
     'montant_title': 'INZET-UITDAGING',
@@ -948,8 +918,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'signIn_subtitle': 'Log in om toegang te krijgen tot je gratis en VIP-voorspellingen',
     'signIn_google': 'Doorgaan met Google',
     'signIn_tagline': 'Het beslissende voordeel voor al je voorspellingen.',
-    'signIn_terms':
-        'Door verder te gaan, ga je akkoord met onze Gebruiksvoorwaarden en ons Privacybeleid.',
+    'signIn_terms': 'Door verder te gaan, ga je akkoord met onze Gebruiksvoorwaarden en ons Privacybeleid.',
     'cat_pronosRecommandes': 'AANBEVOLEN VOORSPELLINGEN',
     'cat_plusMoinsDeButs': 'OVER/ONDER DOELPUNTEN',
     'cat_matchSimple': 'EENVOUDIGE WEDSTRIJD',
@@ -977,22 +946,17 @@ const Map<String, Map<String, String>> kTranslations = {
     'howto_step6': 'Doe je eerste storting',
     'howto_step7': 'Ontvang je bonus van \$250!',
     'promoAdv1_title': 'BONUS VAN \$250',
-    'promoAdv1_desc':
-        'Ontvang bij je eerste storting met onze promocode een direct opneembare bonus van \$250!',
+    'promoAdv1_desc': 'Ontvang bij je eerste storting met onze promocode een direct opneembare bonus van \$250!',
     'promoAdv2_title': 'VERJAARDAGSCADEAU',
-    'promoAdv2_desc':
-        'Ontvang elk jaar op je verjaardag een opneembare storting van 5000F, aangeboden door N23!',
+    'promoAdv2_desc': 'Ontvang elk jaar op je verjaardag een opneembare storting van 5000F, aangeboden door N23!',
     'promoAdv3_title': 'MEERDERE STORTINGEN',
-    'promoAdv3_desc':
-        'Profiteer van extra bonussen op je volgende stortingen met gunstige voorwaarden.',
+    'promoAdv3_desc': 'Profiteer van extra bonussen op je volgende stortingen met gunstige voorwaarden.',
     'promoAdv4_title': 'BETAALDE VERWIJZINGEN',
     'promoAdv4_desc': 'Verwijs je vrienden en verdien commissies op hun speelactiviteit.',
     'promoAdv5_title': 'EXCLUSIEVE PROMOTIES',
-    'promoAdv5_desc':
-        'Toegang tot speciale promoties voorbehouden aan gebruikers van onze promocode.',
+    'promoAdv5_desc': 'Toegang tot speciale promoties voorbehouden aan gebruikers van onze promocode.',
     'promoAdv6_title': 'PRIORITEITSONDERSTEUNING',
-    'promoAdv6_desc':
-        'Profiteer van prioritaire klantenondersteuning om je vragen snel op te lossen.',
+    'promoAdv6_desc': 'Profiteer van prioritaire klantenondersteuning om je vragen snel op te lossen.',
   },
   'ar': {
     'nav_gratuit': 'مجاني',
@@ -1151,8 +1115,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Ваши преимущества',
     'codePromo_howTo': 'Как использовать код?',
     'promoCode_badge': 'ЭКСКЛЮЗИВНЫЙ ПРОМОКОД',
-    'promoCode_instructions':
-        'Скопируйте этот код и используйте его при регистрации, чтобы получить преимущества',
+    'promoCode_instructions': 'Скопируйте этот код и используйте его при регистрации, чтобы получить преимущества',
     'promoCode_copy': 'СКОПИРОВАТЬ КОД',
     'promoCode_copied': 'Код скопирован!',
     'montant_title': 'ЧЕЛЛЕНДЖ СТАВОК',
@@ -1219,8 +1182,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'signIn_subtitle': 'Войдите, чтобы получить доступ к бесплатным и VIP-прогнозам',
     'signIn_google': 'Продолжить через Google',
     'signIn_tagline': 'Решающее преимущество для всех ваших прогнозов.',
-    'signIn_terms':
-        'Продолжая, вы соглашаетесь с нашими Условиями использования и Политикой конфиденциальности.',
+    'signIn_terms': 'Продолжая, вы соглашаетесь с нашими Условиями использования и Политикой конфиденциальности.',
     'cat_pronosRecommandes': 'РЕКОМЕНДОВАННЫЕ ПРОГНОЗЫ',
     'cat_plusMoinsDeButs': 'ТОТАЛ БОЛЬШЕ/МЕНЬШЕ',
     'cat_matchSimple': 'ПРОСТОЙ МАТЧ',
@@ -1248,11 +1210,9 @@ const Map<String, Map<String, String>> kTranslations = {
     'howto_step6': 'Сделайте первый депозит',
     'howto_step7': 'Получите бонус \$250!',
     'promoAdv1_title': 'БОНУС \$250',
-    'promoAdv1_desc':
-        'При первом депозите с нашим промокодом получите бонус \$250, который можно вывести сразу же!',
+    'promoAdv1_desc': 'При первом депозите с нашим промокодом получите бонус \$250, который можно вывести сразу же!',
     'promoAdv2_title': 'ПОДАРОК НА ДЕНЬ РОЖДЕНИЯ',
-    'promoAdv2_desc':
-        'Каждый год в день рождения получайте депозит 5000F с возможностью вывода в подарок от N23!',
+    'promoAdv2_desc': 'Каждый год в день рождения получайте депозит 5000F с возможностью вывода в подарок от N23!',
     'promoAdv3_title': 'МНОЖЕСТВЕННЫЕ ДЕПОЗИТЫ',
     'promoAdv3_desc': 'Получайте дополнительные бонусы на следующие депозиты на выгодных условиях.',
     'promoAdv4_title': 'ПЛАТНЫЕ РЕФЕРАЛЫ',
@@ -1287,8 +1247,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Avantajların',
     'codePromo_howTo': 'Kod nasıl kullanılır?',
     'promoCode_badge': 'ÖZEL PROMOSYON KODU',
-    'promoCode_instructions':
-        'Bu kodu kopyala ve avantajlarını açmak için kayıt olurken kullan',
+    'promoCode_instructions': 'Bu kodu kopyala ve avantajlarını açmak için kayıt olurken kullan',
     'promoCode_copy': 'KODU KOPYALA',
     'promoCode_copied': 'Kod kopyalandı!',
     'montant_title': 'BAHİS ARTIRMA MEYDAN OKUMASI',
@@ -1383,11 +1342,9 @@ const Map<String, Map<String, String>> kTranslations = {
     'howto_step6': 'İlk yatırımını yap',
     'howto_step7': '250\$ bonusunu al!',
     'promoAdv1_title': '250\$ BONUS',
-    'promoAdv1_desc':
-        'Promosyon kodumuzla yaptığın ilk yatırımda, anında çekilebilir 250\$ bonus kazan!',
+    'promoAdv1_desc': 'Promosyon kodumuzla yaptığın ilk yatırımda, anında çekilebilir 250\$ bonus kazan!',
     'promoAdv2_title': 'DOĞUM GÜNÜ HEDİYESİ',
-    'promoAdv2_desc':
-        'Her yıl doğum gününde, N23 hediyesi olarak çekilebilir 5000F yatırım kazan!',
+    'promoAdv2_desc': 'Her yıl doğum gününde, N23 hediyesi olarak çekilebilir 5000F yatırım kazan!',
     'promoAdv3_title': 'ÇOKLU YATIRIMLAR',
     'promoAdv3_desc': 'Sonraki yatırımlarında avantajlı koşullarla ekstra bonuslardan yararlan.',
     'promoAdv4_title': 'ÜCRETLİ REFERANS',
@@ -1554,8 +1511,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'codePromo_advantages': 'Faida Zako',
     'codePromo_howTo': 'Jinsi ya kutumia msimbo?',
     'promoCode_badge': 'MSIMBO WA PROMO WA KIPEKEE',
-    'promoCode_instructions':
-        'Nakili msimbo huu na uutumie unapojisajili ili kufungua faida zako',
+    'promoCode_instructions': 'Nakili msimbo huu na uutumie unapojisajili ili kufungua faida zako',
     'promoCode_copy': 'NAKILI MSIMBO',
     'promoCode_copied': 'Msimbo umenakiliwa!',
     'montant_title': 'CHANGAMOTO YA KUONGEZA MTAJI',
@@ -1653,8 +1609,7 @@ const Map<String, Map<String, String>> kTranslations = {
     'promoAdv1_desc':
         'Kwenye amana yako ya kwanza kwa msimbo wetu wa promo, pata zawadi ya \$250 inayoweza kutolewa mara moja!',
     'promoAdv2_title': 'ZAWADI YA SIKUKUU YA KUZALIWA',
-    'promoAdv2_desc':
-        'Kila mwaka siku yako ya kuzaliwa, pata amana ya 5000F inayoweza kutolewa kutoka N23!',
+    'promoAdv2_desc': 'Kila mwaka siku yako ya kuzaliwa, pata amana ya 5000F inayoweza kutolewa kutoka N23!',
     'promoAdv3_title': 'AMANA NYINGI',
     'promoAdv3_desc': 'Furahia zawadi za ziada kwenye amana zako zinazofuata kwa masharti mazuri.',
     'promoAdv4_title': 'RUFAA YENYE MALIPO',

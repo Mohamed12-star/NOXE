@@ -1,0 +1,17 @@
+{
+  "name": "n23-security",
+  "private": true,
+  "description": "Outil de sécurité N23 Pronos : règles Firestore attaquées dans l'émulateur, serveur et PWA testés en ligne, recherche de secrets.",
+  "type": "module",
+  "scripts": {
+    "rules": "node -e \"require('fs').copyFileSync('../firestore.rules','firestore.rules')\" && firebase emulators:exec --only firestore --project demo-n23 \"node --test rules.test.js\"",
+    "live": "node live-check.js",
+    "secrets": "node secret-scan.js",
+    "all": "npm run secrets && npm run rules && npm run live"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

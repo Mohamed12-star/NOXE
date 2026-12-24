@@ -25,11 +25,10 @@ class MontantChallengeScreen extends StatefulWidget {
 }
 
 class _MontantChallengeScreenState extends State<MontantChallengeScreen> {
-  late MatchListTab _tab =
-      widget.historyOnly ? MatchListTab.historique : MatchListTab.recent;
+  late MatchListTab _tab = widget.historyOnly ? MatchListTab.historique : MatchListTab.recent;
 
-  ChallengeModel? get _challenge => challengeRepository
-      .challengeFor(_tab == MatchListTab.recent ? 'recent' : 'history');
+  ChallengeModel? get _challenge =>
+      challengeRepository.challengeFor(_tab == MatchListTab.recent ? 'recent' : 'history');
 
   @override
   Widget build(BuildContext context) {
@@ -59,62 +58,58 @@ class _MontantChallengeScreenState extends State<MontantChallengeScreen> {
                     return const Center(
                       child: Padding(
                         padding: EdgeInsets.all(32),
-                        child: Text(
-                          'Aucun défi pour le moment.',
-                          textAlign: TextAlign.center,
-                        ),
+                        child: Text('Aucun défi pour le moment.', textAlign: TextAlign.center),
                       ),
                     );
                   }
                   return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                children: [
-                  ChallengeOverviewCard(challenge: challenge),
-                  const SizedBox(height: 16),
-                  ChallengeProgressCard(challenge: challenge),
-                  const SizedBox(height: 24),
-                  Text(tr('montant_results'), style: AppTextStyles.screenTitle.copyWith(fontSize: 17)),
-                  const SizedBox(height: 14),
-                  GridView(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    // Fixed row height (not an aspect ratio) so the content
-                    // never overflows regardless of screen width.
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      mainAxisExtent: 160,
-                    ),
-                    children: challenge.days
-                        .map((day) => GestureDetector(
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ChallengeDayScreen(
-                                    dayNumber: day.dayNumber,
-                                    category: ChallengeRepository.dayCategory(
-                                      _tab == MatchListTab.recent ? 'recent' : 'history',
-                                      day.dayNumber,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    children: [
+                      ChallengeOverviewCard(challenge: challenge),
+                      const SizedBox(height: 16),
+                      ChallengeProgressCard(challenge: challenge),
+                      const SizedBox(height: 24),
+                      Text(tr('montant_results'), style: AppTextStyles.screenTitle.copyWith(fontSize: 17)),
+                      const SizedBox(height: 14),
+                      GridView(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        // Fixed row height (not an aspect ratio) so the content
+                        // never overflows regardless of screen width.
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          mainAxisExtent: 160,
+                        ),
+                        children: challenge.days
+                            .map(
+                              (day) => GestureDetector(
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ChallengeDayScreen(
+                                      dayNumber: day.dayNumber,
+                                      category: ChallengeRepository.dayCategory(
+                                        _tab == MatchListTab.recent ? 'recent' : 'history',
+                                        day.dayNumber,
+                                      ),
                                     ),
                                   ),
                                 ),
+                                child: ChallengeDayCard(day: day),
                               ),
-                              child: ChallengeDayCard(day: day),
-                            ))
-                        .toList(),
-                  ),
-                ],
-              );
+                            )
+                            .toList(),
+                      ),
+                    ],
+                  );
                 },
               ),
             ),
           ],
         ),
       ),
-      bottomNavigationBar: CustomBottomNav(
-        selectedTab: _tab,
-        onTabSelected: (tab) => setState(() => _tab = tab),
-      ),
+      bottomNavigationBar: CustomBottomNav(selectedTab: _tab, onTabSelected: (tab) => setState(() => _tab = tab)),
     );
   }
 }
@@ -134,11 +129,7 @@ class _Header extends StatelessWidget {
             color: AppColors.textDark,
           ),
           Expanded(
-            child: Text(
-              tr('montant_title'),
-              textAlign: TextAlign.center,
-              style: AppTextStyles.screenTitle,
-            ),
+            child: Text(tr('montant_title'), textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
           ),
           const SizedBox(width: 48),
         ],

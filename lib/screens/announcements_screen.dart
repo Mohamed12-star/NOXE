@@ -22,8 +22,7 @@ class AnnouncementsScreen extends StatefulWidget {
 class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   final AnnouncementsRepository _repository = FirestoreAnnouncementsRepository();
 
-  String get _currentUserName =>
-      authController.currentUser?.displayName ?? tr('profile_name');
+  String get _currentUserName => authController.currentUser?.displayName ?? tr('profile_name');
 
   Future<void> _openComposer() async {
     final message = await ComposeAnnouncementSheet.show(context);
@@ -65,22 +64,14 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                 backgroundColor: SocialFeedColors.header,
                                 foregroundColor: SocialFeedColors.onHeader,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                textStyle: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 13),
                               ),
                             ),
                           ),
                         ),
                       if (announcements.isEmpty)
-                        const SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _EmptyState(),
-                        )
+                        const SliverFillRemaining(hasScrollBody: false, child: _EmptyState())
                       else
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -92,11 +83,8 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                               return AnnouncementCard(
                                 announcement: announcement,
                                 onToggleLike: _repository.toggleLike,
-                                onToggleReplyLike: (replyId) =>
-                                    _repository.toggleReplyLike(announcement.id, replyId),
-                                teamProfiles: authController.role == UserRole.admin
-                                    ? kTeamProfiles
-                                    : const [],
+                                onToggleReplyLike: (replyId) => _repository.toggleReplyLike(announcement.id, replyId),
+                                teamProfiles: authController.role == UserRole.admin ? kTeamProfiles : const [],
                                 onReply: (message, teamProfile) => teamProfile != null
                                     ? _repository.teamReply(
                                         announcementId: announcement.id,
@@ -136,11 +124,7 @@ class _SocialFeedHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
         tr('announcements_header'),
-        style: GoogleFonts.poppins(
-          color: SocialFeedColors.onHeader,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-        ),
+        style: GoogleFonts.poppins(color: SocialFeedColors.onHeader, fontSize: 22, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -157,10 +141,7 @@ class _EmptyState extends StatelessWidget {
         child: Text(
           tr('announcements_empty'),
           textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(
-            color: SocialFeedColors.textSecondary,
-            fontSize: 13,
-          ),
+          style: GoogleFonts.poppins(color: SocialFeedColors.textSecondary, fontSize: 13),
         ),
       ),
     );

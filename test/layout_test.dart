@@ -6,35 +6,34 @@ import 'package:noxe/theme/app_theme.dart';
 import 'package:noxe/widgets/challenge_day_card.dart';
 import 'package:noxe/widgets/challenge_overview_card.dart';
 import 'package:noxe/widgets/main_bottom_nav.dart';
-import 'package:noxe/widgets/menu_category_card.dart';
+import 'package:noxe/widgets/category_art.dart';
 import 'package:noxe/widgets/match_prediction_card.dart';
 
 MatchModel _match(MatchResultStatus status) => MatchModel(
-      id: 'm1',
-      leagueName: 'UEFA Champions League - Phase de groupes - Journée 4',
-      flagEmoji: '🏆',
-      time: '20:45',
-      status: status,
-      homeTeam: const TeamModel(
-          name: 'Paris Saint-Germain Football Club', initials: 'PSG', logoColor: Colors.blue),
-      awayTeam: const TeamModel(
-          name: 'Association Sportive de Monaco', initials: 'ASM', logoColor: Colors.red),
-      prediction: const PredictionModel(
-          labelKey: 'Les deux équipes marquent et plus de 2,5 buts', odds: 1.85),
-      resultText: 'Victoire de Paris Saint-Germain 3-1 après prolongation',
-    );
+  id: 'm1',
+  leagueName: 'UEFA Champions League - Phase de groupes - Journée 4',
+  flagEmoji: '🏆',
+  time: '20:45',
+  status: status,
+  homeTeam: const TeamModel(name: 'Paris Saint-Germain Football Club', initials: 'PSG', logoColor: Colors.blue),
+  awayTeam: const TeamModel(name: 'Association Sportive de Monaco', initials: 'ASM', logoColor: Colors.red),
+  prediction: const PredictionModel(labelKey: 'Les deux équipes marquent et plus de 2,5 buts', odds: 1.85),
+  resultText: 'Victoire de Paris Saint-Germain 3-1 après prolongation',
+);
 
 Future<void> _pump(WidgetTester tester, Widget child, Size size, double textScale) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
-  await tester.pumpWidget(MaterialApp(
-    theme: AppTheme.light,
-    home: MediaQuery(
-      data: MediaQueryData(size: size, textScaler: TextScaler.linear(textScale)),
-      child: Scaffold(body: SingleChildScrollView(child: child)),
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      home: MediaQuery(
+        data: MediaQueryData(size: size, textScaler: TextScaler.linear(textScale)),
+        child: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
     ),
-  ));
+  );
 }
 
 void main() {
@@ -51,10 +50,12 @@ void main() {
           tester,
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Column(children: [
-              MatchPredictionCard(match: _match(MatchResultStatus.win)),
-              MatchPredictionCard(match: _match(MatchResultStatus.pending)),
-            ]),
+            child: Column(
+              children: [
+                MatchPredictionCard(match: _match(MatchResultStatus.win)),
+                MatchPredictionCard(match: _match(MatchResultStatus.pending)),
+              ],
+            ),
           ),
           size,
           scale,
@@ -94,26 +95,27 @@ void main() {
           dailyOdds: 1.9,
           finalGoalFcfa: 400000000,
           durationDays: 7,
-          days: [
-            for (var d = 1; d <= 7; d++)
-              ChallengeDayModel(dayNumber: d, status: ChallengeDayStatus.pending),
-          ],
+          days: [for (var d = 1; d <= 7; d++) ChallengeDayModel(dayNumber: d, status: ChallengeDayStatus.pending)],
         );
         await _pump(
           tester,
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Column(children: [
-              ChallengeOverviewCard(challenge: challenge),
-              const SizedBox(height: 12),
-              ChallengeProgressCard(challenge: challenge),
-              const SizedBox(height: 12),
-              const MenuCategoryCard(
-                title: 'COTE 50+ VIP - SÉLECTION SPÉCIALE DU WEEK-END',
-                icon: Icons.star_rounded,
-                iconColor: Colors.orange,
-              ),
-            ]),
+            child: Column(
+              children: [
+                ChallengeOverviewCard(challenge: challenge),
+                const SizedBox(height: 12),
+                ChallengeProgressCard(challenge: challenge),
+                const SizedBox(height: 12),
+                IllustratedTile(
+                  title: 'COTE 50+ VIP - SÉLECTION SPÉCIALE DU WEEK-END',
+                  icon: Icons.star_rounded,
+                  iconColor: Colors.orange,
+                  art: categoryArt('COTE 50+'),
+                  onTap: () {},
+                ),
+              ],
+            ),
           ),
           size,
           scale,
@@ -122,12 +124,7 @@ void main() {
       });
 
       testWidgets('Menu du bas sans débordement - $label', (tester) async {
-        await _pump(
-          tester,
-          MainBottomNav(selectedTab: MainTab.codePromo, onTabSelected: (_) {}),
-          size,
-          scale,
-        );
+        await _pump(tester, MainBottomNav(selectedTab: MainTab.codePromo, onTabSelected: (_) {}), size, scale);
         expect(tester.takeException(), isNull);
       });
     }
@@ -146,8 +143,7 @@ void _textsNotCut() {
       1.0,
     );
     for (final text in tester.widgetList<Text>(find.byType(Text))) {
-      expect(text.overflow, isNot(TextOverflow.ellipsis),
-          reason: '"${text.data}" ne doit pas être coupé avec « … »');
+      expect(text.overflow, isNot(TextOverflow.ellipsis), reason: '"${text.data}" ne doit pas être coupé avec « … »');
       expect(text.maxLines, isNull, reason: '"${text.data}" ne doit pas être limité en lignes');
     }
     expect(find.text('Les deux équipes marquent et plus de 2,5 buts'), findsOneWidget);
