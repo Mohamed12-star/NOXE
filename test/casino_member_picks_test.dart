@@ -17,11 +17,7 @@ void main() {
     var p = 1.0;
     for (var i = 0; i < 10; i++) {
       p *= (5 - appleOfFortuneLosing[i]) / 5;
-      expect(
-        constantRtpMultiplier(0.99, p),
-        appleOfFortuneMultipliers[i],
-        reason: 'rangée ${i + 1}',
-      );
+      expect(constantRtpMultiplier(0.99, p), appleOfFortuneMultipliers[i], reason: 'rangée ${i + 1}');
     }
   });
 
@@ -33,17 +29,9 @@ void main() {
     final t = CasinoGameSettings.defaults('Thimbles');
     expect(t.rtpStatus.name, 'estimated');
     for (final b in t.customBets) {
-      expect(
-        b.probability * b.multiplier,
-        closeTo(0.96, 1e-9),
-        reason: b.label,
-      );
+      expect(b.probability * b.multiplier, closeTo(0.96, 1e-9), reason: b.label);
     }
-    expect(
-      oddsCoteBet(t.customBets)!.multiplier,
-      1.44,
-      reason: 'le pari le plus probable',
-    );
+    expect(oddsCoteBet(t.customBets)!.multiplier, 1.44, reason: 'le pari le plus probable');
   });
 
   test('drawCells : cases distinctes, dans la grille, toutes atteignables', () {
@@ -76,15 +64,10 @@ void main() {
   });
 
   test('appleStopRow suit la cote N23', () {
-    final rows = [
-      for (var i = 1; i <= 10; i++)
-        AppleRow(cells: 5, losing: 1, multiplier: 1.21 * i),
-    ];
+    final rows = [for (var i = 1; i <= 10; i++) AppleRow(cells: 5, losing: 1, multiplier: 1.21 * i)];
     final a = analyzeApple(rows, const []);
     expect(appleStopRow(a), 1); // 0,8 au 1er rang, 0,64 au 2e
-    final easy = analyzeApple([
-      for (var i = 0; i < 5; i++) const AppleRow(cells: 20, losing: 1),
-    ], const []);
+    final easy = analyzeApple([for (var i = 0; i < 5; i++) const AppleRow(cells: 20, losing: 1)], const []);
     expect(appleStopRow(easy), 4); // 0,95^4 = 0,81
   });
 
@@ -106,10 +89,7 @@ void main() {
                   GameGuideCard(settings: s, bookmaker: b),
                   N23AccessGate(bookmaker: b, onConfirmed: () {}),
                   ApplePathCard(
-                    rows: List.generate(
-                      10,
-                      (_) => const AppleRow(cells: 5, losing: 1),
-                    ),
+                    rows: List.generate(10, (_) => const AppleRow(cells: 5, losing: 1)),
                     path: const [3, 1, 5, 2],
                   ),
                   const MinesPicksCard(cells: 25, picks: [4, 12, 19]),
@@ -148,59 +128,57 @@ void main() {
 }
 
 void crashLadderTests() {
-  test(
-    'Plan Crash : heures croissantes, écarts par deux, ×10 et ×20 rares',
-    () {
-      final rng = math.Random(3);
-      final now = DateTime(2026, 12, 24, 11, 33, 20);
-      final all = <double>[];
-      for (var k = 0; k < 2000; k++) {
-        final plan = crashPlan(now, rng);
-        expect(plan.length, 8);
-        expect(plan.first.at, DateTime(2026, 12, 24, 11, 34));
-        final gaps = [
-          for (var i = 1; i < plan.length; i++)
-            plan[i].at.difference(plan[i - 1].at),
-        ];
-        for (var i = 0; i + 1 < gaps.length; i += 2) {
-          expect(gaps[i], gaps[i + 1], reason: 'écarts par deux');
-          expect(crashPlanGaps, contains(gaps[i]));
-        }
-        all.addAll(plan.map((s) => s.target));
+  test('Plan Crash : heures croissantes, écarts par deux, ×10 et ×20 rares', () {
+    final rng = math.Random(3);
+    final now = DateTime(2026, 12, 24, 11, 33, 20);
+    final all = <double>[];
+    for (var k = 0; k < 2000; k++) {
+      final plan = crashPlan(now, rng);
+      expect(plan.length, 8);
+      final wait = plan.first.at.difference(now).inSeconds;
+      expect(wait, inInclusiveRange(crashFirstDelay.min, crashFirstDelay.max));
+      expect(plan.every((s) => s.at.millisecond == 0), isTrue, reason: 'à la seconde');
+      final gaps = [for (var i = 1; i < plan.length; i++) plan[i].at.difference(plan[i - 1].at)];
+      for (var i = 0; i + 1 < gaps.length; i += 2) {
+        expect(gaps[i], gaps[i + 1], reason: 'écarts par deux');
+        expect(
+          crashPlanGaps.any((b) => (gaps[i].inSeconds - b.inSeconds).abs() <= (b.inSeconds * crashGapJitter).round()),
+          isTrue,
+          reason: 'écart proche de 30 s, 1 min ou 2 min',
+        );
       }
-      expect(all.every((x) => x >= 1.2 && x <= 5), isTrue);
-      expect(
-        all.every(
-          (x) =>
-              (x * 100).roundToDouble() == x * 100 ||
-              ((x * 100) - (x * 100).round()).abs() < 1e-6,
-        ),
-        isTrue,
-        reason: 'au centième',
-      );
-      final n = all.length;
-      expect(all.where((x) => x < 3).length / n, closeTo(0.80, 0.02));
-      expect(all.where((x) => x >= 4).length / n, closeTo(0.07, 0.01));
-      expect(
-        all.where((x) => x != x.roundToDouble()).length / n,
-        greaterThan(0.95),
-        reason: 'avec des virgules',
-      );
-    },
-  );
+      all.addAll(plan.map((s) => s.target));
+    }
+    expect(all.every((x) => x >= 1.2 && x <= 5), isTrue);
+    expect(
+      all.every((x) => (x * 100).roundToDouble() == x * 100 || ((x * 100) - (x * 100).round()).abs() < 1e-6),
+      isTrue,
+      reason: 'au centième',
+    );
+    final n = all.length;
+    expect(all.where((x) => x < 3).length / n, closeTo(0.80, 0.02));
+    expect(all.where((x) => x >= 4).length / n, closeTo(0.07, 0.01));
+    expect(all.where((x) => x != x.roundToDouble()).length / n, greaterThan(0.95), reason: 'avec des virgules');
+  });
 
   test('Plan Crash : jamais au-delà du maximum du jeu', () {
-    final plan = crashPlan(
-      DateTime(2026),
-      math.Random(1),
-      count: 200,
-      max: 2.5,
-    );
+    final plan = crashPlan(DateTime(2026), math.Random(1), count: 200, max: 2.5);
     expect(plan.every((s) => s.target <= 2.5), isTrue);
   });
 
+  test('Plan Crash : les secondes varient', () {
+    final plan = crashPlan(DateTime(2026, 12, 24, 11, 33, 20), math.Random(7), count: 50);
+    expect(plan.map((s) => s.at.second).toSet().length, greaterThan(10));
+  });
+
+  test('Chance réelle d\'une cote Crash : RTP / cote', () {
+    expect(crashChance(0.97, 2), closeTo(0.485, 1e-9));
+    expect(crashChance(0.97, 1.2), closeTo(0.808, 0.001));
+    expect(crashChance(0.97, 0.5), 1.0);
+  });
+
   test('Heure affichée', () {
-    expect(clockLabel(DateTime(2026, 1, 1, 11, 35)), '11:35');
+    expect(clockLabel(DateTime(2026, 1, 1, 11, 35)), '11:35:00');
     expect(clockLabel(DateTime(2026, 1, 1, 9, 5, 30)), '09:05:30');
   });
 }

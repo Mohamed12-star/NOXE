@@ -19,9 +19,7 @@ List<int> drawCells(int cells, int count, math.Random rng) {
 }
 
 /// Une case par rangée, de la rangée 1 (en bas) à [rows.length].
-List<int> drawPath(List<AppleRow> rows, math.Random rng) => [
-  for (final r in rows) rng.nextInt(r.cells) + 1,
-];
+List<int> drawPath(List<AppleRow> rows, math.Random rng) => [for (final r in rows) rng.nextInt(r.cells) + 1];
 
 // ------------------------------------------------------------ cases à jouer
 
@@ -49,11 +47,7 @@ class ApplePathCard extends StatelessWidget {
                     width: 74,
                     child: Text(
                       'Rangée ${i + 1}',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
-                      ),
+                      style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 12.5),
                     ),
                   ),
                   for (var c = 1; c <= rows[i].cells; c++)
@@ -65,16 +59,9 @@ class ApplePathCard extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Text(
-            [
-              for (var i = 0; i < path.length; i++)
-                'R${i + 1} : case ${path[i]}',
-            ].join('   •   '),
+            [for (var i = 0; i < path.length; i++) 'R${i + 1} : case ${path[i]}'].join('   •   '),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
           ),
         ],
       ),
@@ -94,27 +81,19 @@ class MinesPicksCard extends StatelessWidget {
     final cols = math.sqrt(cells).round().clamp(2, 10);
     return _PicksFrame(
       title: 'CASES N23',
-      footer:
-          'Ouvrez ces ${picks.length} case${picks.length > 1 ? 's' : ''} puis encaissez',
+      footer: 'Ouvrez ces ${picks.length} case${picks.length > 1 ? 's' : ''} puis encaissez',
       child: Column(
         children: [
           GridView.count(
             crossAxisCount: cols,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            children: [
-              for (var c = 1; c <= cells; c++)
-                _Cell(number: c, picked: picks.contains(c)),
-            ],
+            children: [for (var c = 1; c <= cells; c++) _Cell(number: c, picked: picks.contains(c))],
           ),
           const SizedBox(height: 8),
           Text(
             'Case${picks.length > 1 ? 's' : ''} ${picks.join(', ')}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
           ),
         ],
       ),
@@ -138,21 +117,13 @@ class _Cell extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            gradient: picked
-                ? const LinearGradient(colors: [_orange, _pink])
-                : null,
+            gradient: picked ? const LinearGradient(colors: [_orange, _pink]) : null,
             color: picked ? null : Colors.white.withValues(alpha: 0.08),
-            border: Border.all(
-              color: picked ? Colors.white : Colors.white24,
-              width: picked ? 2 : 1,
-            ),
+            border: Border.all(color: picked ? Colors.white : Colors.white24, width: picked ? 2 : 1),
           ),
           child: picked
               ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
-              : Text(
-                  '$number',
-                  style: const TextStyle(color: Colors.white38, fontSize: 12),
-                ),
+              : Text('$number', style: const TextStyle(color: Colors.white38, fontSize: 12)),
         ),
       ),
     );
@@ -164,32 +135,20 @@ class _PicksFrame extends StatelessWidget {
   final String footer;
   final Widget child;
 
-  const _PicksFrame({
-    required this.title,
-    required this.footer,
-    required this.child,
-  });
+  const _PicksFrame({required this.title, required this.footer, required this.child});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-      decoration: BoxDecoration(
-        color: _dark,
-        borderRadius: BorderRadius.circular(22),
-      ),
+      decoration: BoxDecoration(color: _dark, borderRadius: BorderRadius.circular(22)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 2,
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 13),
           ),
           const SizedBox(height: 12),
           child,
@@ -197,10 +156,7 @@ class _PicksFrame extends StatelessWidget {
           Text(
             footer,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFFFFB066),
-              fontWeight: FontWeight.w800,
-            ),
+            style: const TextStyle(color: Color(0xFFFFB066), fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           const Text(
@@ -224,12 +180,7 @@ class GameGuideCard extends StatelessWidget {
   /// Nom du jeu : sa fiche du catalogue décrit les jeux à tirage unique.
   final String? gameName;
 
-  const GameGuideCard({
-    super.key,
-    required this.settings,
-    required this.bookmaker,
-    this.gameName,
-  });
+  const GameGuideCard({super.key, required this.settings, required this.bookmaker, this.gameName});
 
   static String gameText(CasinoGameSettings s, [String? gameName]) {
     switch (s.engine) {
@@ -252,9 +203,7 @@ class GameGuideCard extends StatelessWidget {
             'votre mise × le multiplicateur.';
       case CasinoEngine.odds:
         final sheet = gameName == null ? null : sheetForGame(gameName);
-        if (sheet != null &&
-            sheet.mechanicConfirmed &&
-            sheet.rules.isNotEmpty) {
+        if (sheet != null && sheet.mechanicConfirmed && sheet.rules.isNotEmpty) {
           return sheet.rules;
         }
         return 'Un tirage par partie : choisissez un pari, et s\'il sort vous gagnez votre mise × sa cote.';
@@ -264,8 +213,7 @@ class GameGuideCard extends StatelessWidget {
   }
 
   static String playStep(CasinoEngine e) => switch (e) {
-    CasinoEngine.apple ||
-    CasinoEngine.mines => 'Jouez les cases N23 et encaissez au moment indiqué.',
+    CasinoEngine.apple || CasinoEngine.mines => 'Jouez les cases N23 et encaissez au moment indiqué.',
     CasinoEngine.crash => 'Encaissez à la cote N23.',
     _ => 'Jouez le pari indiqué à la cote N23.',
   };
@@ -281,10 +229,7 @@ class GameGuideCard extends StatelessWidget {
     ];
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -292,17 +237,11 @@ class GameGuideCard extends StatelessWidget {
             children: [
               Icon(Icons.menu_book_rounded, color: _orange),
               SizedBox(width: 8),
-              Text(
-                'Comment ça marche',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5),
-              ),
+              Text('Comment ça marche', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            gameText(settings, gameName),
-            style: const TextStyle(height: 1.45),
-          ),
+          Text(gameText(settings, gameName), style: const TextStyle(height: 1.45)),
           const SizedBox(height: 10),
           for (var i = 0; i < steps.length; i++)
             Padding(
@@ -315,17 +254,11 @@ class GameGuideCard extends StatelessWidget {
                     backgroundColor: _orange,
                     child: Text(
                       '${i + 1}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(steps[i], style: const TextStyle(height: 1.4)),
-                  ),
+                  Expanded(child: Text(steps[i], style: const TextStyle(height: 1.4))),
                 ],
               ),
             ),
@@ -337,8 +270,7 @@ class GameGuideCard extends StatelessWidget {
 
 // ------------------------------------------------------------ accès code N23
 
-String _accessKey(CasinoBookmaker b) =>
-    'casino_n23_code_${b.name.toLowerCase()}';
+String _accessKey(CasinoBookmaker b) => 'casino_n23_code_${b.name.toLowerCase()}';
 
 Future<bool> hasConfirmedN23(CasinoBookmaker b) async {
   final prefs = await SharedPreferences.getInstance();
@@ -356,11 +288,7 @@ class N23AccessGate extends StatefulWidget {
   final CasinoBookmaker bookmaker;
   final VoidCallback onConfirmed;
 
-  const N23AccessGate({
-    super.key,
-    required this.bookmaker,
-    required this.onConfirmed,
-  });
+  const N23AccessGate({super.key, required this.bookmaker, required this.onConfirmed});
 
   @override
   State<N23AccessGate> createState() => _N23AccessGateState();
@@ -383,10 +311,7 @@ class _N23AccessGateState extends State<N23AccessGate> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Accès réservé aux abonnés N23',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5),
-          ),
+          Text('Accès réservé aux abonnés N23', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
           const SizedBox(height: 6),
           Text(
             'Les pronostics Casino N23 passent uniquement avec un compte ${b.name} créé avec le code promo $code.',
@@ -397,15 +322,8 @@ class _N23AccessGateState extends State<N23AccessGate> {
             onTap: () => setState(() => _checked = !_checked),
             child: Row(
               children: [
-                Checkbox(
-                  value: _checked,
-                  onChanged: (v) => setState(() => _checked = v ?? false),
-                ),
-                Expanded(
-                  child: Text(
-                    'J\'ai créé mon compte ${b.name} avec le code $code',
-                  ),
-                ),
+                Checkbox(value: _checked, onChanged: (v) => setState(() => _checked = v ?? false)),
+                Expanded(child: Text('J\'ai créé mon compte ${b.name} avec le code $code')),
               ],
             ),
           ),
@@ -421,9 +339,7 @@ class _N23AccessGateState extends State<N23AccessGate> {
               backgroundColor: const Color(0xFF7C4DFF),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 13),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: const Text('Accéder aux pronostics'),
           ),
@@ -445,12 +361,15 @@ const crashPlanBands = [
   (min: 4.00, max: 5.00, weight: 7.0),
 ];
 
-/// Écarts entre deux mises : 30 s, 1 min ou 2 min, deux fois de suite chacun.
-const crashPlanGaps = [
-  Duration(seconds: 30),
-  Duration(minutes: 1),
-  Duration(minutes: 2),
-];
+/// Écarts de base entre deux mises : 30 s, 1 min ou 2 min, deux fois de suite
+/// chacun ; chaque paire est décalée de quelques secondes (± [crashGapJitter]).
+const crashPlanGaps = [Duration(seconds: 30), Duration(minutes: 1), Duration(minutes: 2)];
+
+/// Décalage maximal d'un écart, en part de l'écart (0,2 : 30 s → 24 à 36 s).
+const crashGapJitter = 0.2;
+
+/// Première mise : entre 40 et 80 secondes après le clic (le temps d'ouvrir le jeu).
+const crashFirstDelay = (min: 40, max: 80);
 
 class CrashPlanStep {
   final DateTime at;
@@ -459,23 +378,15 @@ class CrashPlanStep {
   const CrashPlanStep(this.at, this.target);
 }
 
-/// Plan de [count] mises à partir de la minute qui suit [now]. Les cotes sont
-/// tirées selon [crashPlanBands] (sans dépasser [max]) ; les écarts vont
-/// par deux : 2 × 30 s, 2 × 1 min, 2 × 2 min, dans un ordre au hasard.
-List<CrashPlanStep> crashPlan(
-  DateTime now,
-  math.Random rng, {
-  int count = 8,
-  double? max,
-}) {
+/// Plan de [count] mises, à la seconde près, la première 40 à 80 s après
+/// [now]. Les cotes sont tirées selon [crashPlanBands] (sans dépasser [max]) ;
+/// les écarts vont par deux : 2 × ~30 s, 2 × ~1 min, 2 × ~2 min, dans un
+/// ordre au hasard. L'heure sert seulement à organiser les mises : elle ne
+/// change pas la chance de chaque partie.
+List<CrashPlanStep> crashPlan(DateTime now, math.Random rng, {int count = 8, double? max}) {
   final bands = [
     for (final b in crashPlanBands)
-      if (max == null || b.min < max)
-        (
-          min: b.min,
-          max: max == null ? b.max : math.min(b.max, max),
-          weight: b.weight,
-        ),
+      if (max == null || b.min < max) (min: b.min, max: max == null ? b.max : math.min(b.max, max), weight: b.weight),
   ];
   final total = bands.fold<double>(0, (a, b) => a + b.weight);
   double draw() {
@@ -488,14 +399,15 @@ List<CrashPlanStep> crashPlan(
         break;
       }
     }
-    final cents = (100 * (band.min + rng.nextDouble() * (band.max - band.min)))
-        .floor();
+    final cents = (100 * (band.min + rng.nextDouble() * (band.max - band.min))).floor();
     return cents / 100;
   }
 
   final gaps = <Duration>[];
   while (gaps.length < count) {
-    final g = crashPlanGaps[rng.nextInt(crashPlanGaps.length)];
+    final base = crashPlanGaps[rng.nextInt(crashPlanGaps.length)].inSeconds;
+    final spread = (base * crashGapJitter).round();
+    final g = Duration(seconds: base - spread + rng.nextInt(2 * spread + 1));
     gaps
       ..add(g)
       ..add(g);
@@ -506,7 +418,8 @@ List<CrashPlanStep> crashPlan(
     now.day,
     now.hour,
     now.minute,
-  ).add(const Duration(minutes: 1));
+    now.second,
+  ).add(Duration(seconds: crashFirstDelay.min + rng.nextInt(crashFirstDelay.max - crashFirstDelay.min + 1)));
   final steps = <CrashPlanStep>[];
   for (var i = 0; i < count; i++) {
     steps.add(CrashPlanStep(at, draw()));
@@ -515,9 +428,11 @@ List<CrashPlanStep> crashPlan(
   return steps;
 }
 
+/// Chance réelle qu'un jeu Crash atteigne [target] : P(M ≥ x) = RTP / x.
+double crashChance(double rtp, double target) => target <= 0 ? 0 : (rtp / target).clamp(0.0, 1.0);
+
+/// Heure à la seconde : « 14:32:07 ».
 String clockLabel(DateTime d) {
   String two(int v) => v.toString().padLeft(2, '0');
-  return d.second == 0
-      ? '${two(d.hour)}:${two(d.minute)}'
-      : '${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
+  return '${two(d.hour)}:${two(d.minute)}:${two(d.second)}';
 }

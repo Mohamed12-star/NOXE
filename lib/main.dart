@@ -7,6 +7,7 @@ import 'l10n/locale_controller.dart';
 import 'screens/root_screen.dart';
 import 'screens/sign_in_screen.dart';
 import 'services/push_service.dart';
+import 'services/referral_link.dart';
 import 'services/vip_controller.dart';
 import 'theme/app_theme.dart';
 
@@ -41,6 +42,8 @@ class _BootstrapState extends State<_Bootstrap> {
       await Future.wait([
         Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
         initializeGoogleSignIn(),
+        // Lien de parrainage (?ref=CODE) : gardé jusqu'à la connexion.
+        ReferralLink.captureFromUrl().catchError((_) {}),
       ]);
       authController.listenToAuthChanges();
       vipController.listenToAuth();

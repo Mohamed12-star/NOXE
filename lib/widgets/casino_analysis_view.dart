@@ -300,7 +300,8 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
               const SizedBox(height: 12),
               _InfoCard(
                 icon: Icons.science_outlined,
-                text: '${s.rulesNote.startsWith(s.rulesStatus.label) ? s.rulesNote : 'Règles : ${s.rulesStatus.label}. ${s.rulesNote}'} Les résultats en dépendent : ce sont des '
+                text:
+                    '${s.rulesNote.startsWith(s.rulesStatus.label) ? s.rulesNote : 'Règles : ${s.rulesStatus.label}. ${s.rulesNote}'} Les résultats en dépendent : ce sont des '
                     'calculs sous hypothèse, pas des données officielles ni une prédiction.',
                 color: const Color(0xFFE8590C),
               ),
@@ -321,10 +322,16 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
               if (_crash != null) ...[
                 const SizedBox(height: 16),
                 if (_step != null) ...[
-                  CoteCard(cote: mult(_step!.target), detail: 'Misez à ${clockLabel(_step!.at)}'),
+                  CoteCard(
+                    cote: mult(_step!.target),
+                    detail:
+                        'Misez à ${clockLabel(_step!.at)} • passe environ '
+                        '${(crashChance(s.rtp, _step!.target) * 100).round()} fois sur 100',
+                  ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Une mise par clic. L\'heure organise vos mises : elle ne change pas vos chances.',
+                    'Une mise par clic. L\'heure organise vos mises : elle ne change pas vos chances. '
+                    'Après 2 pertes de suite, faites une pause, et ne doublez jamais la mise pour vous refaire.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.textGrey, fontSize: 12),
                   ),
@@ -334,10 +341,7 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
               if (_apple != null) ...[
                 const SizedBox(height: 16),
                 CoteCard(cote: appleCote(_apple!)),
-                if (_picks != null) ...[
-                  const SizedBox(height: 12),
-                  ApplePathCard(rows: s.rows, path: _picks!),
-                ],
+                if (_picks != null) ...[const SizedBox(height: 12), ApplePathCard(rows: s.rows, path: _picks!)],
               ],
               if (_mines != null) ...[
                 const SizedBox(height: 16),
@@ -534,18 +538,18 @@ class _LaunchCard extends StatelessWidget {
           ),
           if (detailed) ...[
             const SizedBox(height: 8),
-            Text(
-              switch (engine) {
-                CasinoEngine.crash => 'Probabilités de chaque multiplicateur, risques, distribution des parties '
+            Text(switch (engine) {
+              CasinoEngine.crash =>
+                'Probabilités de chaque multiplicateur, risques, distribution des parties '
                     'observées, tests d\'indépendance et modèle validé sur des données futures.',
-                CasinoEngine.mines => 'Probabilité de survivre à chaque case découverte, risque conditionnel du '
+              CasinoEngine.mines =>
+                'Probabilité de survivre à chaque case découverte, risque conditionnel du '
                     'clic suivant et multiplicateur théorique.',
-                CasinoEngine.odds => 'Probabilité, multiplicateur, espérance et volatilité de chaque pari.',
-                _ => 'Risque de chaque case, chances d\'atteindre chaque rangée, et contrôle statistique '
+              CasinoEngine.odds => 'Probabilité, multiplicateur, espérance et volatilité de chaque pari.',
+              _ =>
+                'Risque de chaque case, chances d\'atteindre chaque rangée, et contrôle statistique '
                     'du placement des pommes observé.',
-              },
-              style: const TextStyle(color: Colors.white70, height: 1.4, fontSize: 13.5),
-            ),
+            }, style: const TextStyle(color: Colors.white70, height: 1.4, fontSize: 13.5)),
           ],
           const SizedBox(height: 14),
           SizedBox(

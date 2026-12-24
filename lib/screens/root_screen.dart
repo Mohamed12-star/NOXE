@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../auth/auth_controller.dart';
 import '../auth/user_role.dart';
 import '../l10n/locale_controller.dart';
+import '../services/referral_link.dart';
 import '../services/update_checker.dart';
 import '../services/vip_controller.dart';
 import '../models/match_model.dart';
@@ -44,7 +45,24 @@ class _RootScreenState extends State<RootScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) checkForUpdate(context);
       pushService.start(context);
+      _applyReferralLink();
     });
+  }
+
+  /// Arrivé par un lien de parrainage : le code est appliqué au compte.
+  Future<void> _applyReferralLink() async {
+    final outcome = await ReferralLink.applyPending();
+    if (outcome == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 5),
+        content: Text(
+          outcome.applied
+              ? 'Parrainage activé avec le code ${outcome.code} 🎉'
+              : 'Lien de parrainage ${outcome.code} : ${outcome.message}',
+        ),
+      ),
+    );
   }
 
   void _onTabRequest() {

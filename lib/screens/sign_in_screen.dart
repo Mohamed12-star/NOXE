@@ -5,6 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../auth/auth_controller.dart';
 import '../l10n/locale_controller.dart';
+import '../services/referral_link.dart';
 import '../theme/app_theme.dart';
 import '../widgets/google_logo.dart';
 import '../widgets/web_image.dart';
@@ -65,7 +66,9 @@ class SignInScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 20),
+                        const _InviteNote(),
+                        const SizedBox(height: 8),
                         if (authController.lastError != null) ...[
                           Text(
                             authController.lastError!,
@@ -111,6 +114,40 @@ class SignInScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Arrivé par un lien de parrainage : rappelle que le parrainage s'activera
+/// tout seul après la connexion.
+class _InviteNote extends StatelessWidget {
+  const _InviteNote();
+
+  static final Future<String?> _code = ReferralLink.pending();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: _code,
+      builder: (context, snap) {
+        final code = snap.data;
+        if (code == null) return const SizedBox.shrink();
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white24),
+          ),
+          child: Text(
+            '🎁 Un ami vous invite (code $code). Connectez-vous : le parrainage s\'active tout seul.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.35),
+          ),
+        );
+      },
     );
   }
 }

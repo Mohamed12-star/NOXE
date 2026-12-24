@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/vip_plans.dart';
 import '../services/affiliate_service.dart';
+import '../services/referral_link.dart';
 import '../theme/app_theme.dart';
 
 /// Parrainage : code à partager, filleuls, portefeuille et retraits.
@@ -39,24 +41,29 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
     } catch (_) {}
   }
 
+  /// Message partagé : le lien applique le code tout seul ; le code et le
+  /// lien de l'app Android restent indiqués pour ceux qui l'installent.
   String _shareText(String code) =>
       "Je te conseille N23 Pronos pour les pronostics foot ⚽🔥\n"
-      "Télécharge l'app : $_downloadUrl\n"
-      "Puis entre mon code de parrainage $code dans Menu > Parrainage & gains.";
+      "Inscris-toi avec mon lien : ${referralLinkFor(code)}\n"
+      "Tu as déjà l'app Android ($_downloadUrl) ? Entre mon code $code dans Menu > Parrainage & gains.";
 
-  void _copy(String code) {
-    Clipboard.setData(ClipboardData(text: code));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Code copié !')));
+  void _copy(String text, String what) {
+    Clipboard.setData(ClipboardData(text: text));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$what copié !')));
   }
 
-  Future<void> _shareWhatsApp(String code) async {
-    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(_shareText(code))}');
+  /// Partage par le menu du téléphone (WhatsApp, Telegram, SMS…) ; à défaut,
+  /// WhatsApp ; à défaut, le message est copié.
+  Future<void> _share(String code) async {
+    final text = _shareText(code);
+    try {
+      final result = await SharePlus.instance.share(ShareParams(text: text, subject: 'N23 Pronos'));
+      if (result.status != ShareResultStatus.unavailable) return;
+    } catch (_) {}
+    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && mounted) {
-      Clipboard.setData(ClipboardData(text: _shareText(code)));
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Message copié : collez-le où vous voulez.')));
-    }
+    if (!ok && mounted) _copy(text, 'Message');
   }
 
   @override
@@ -94,8 +101,9 @@ class _AffiliateScreenState extends State<AffiliateScreen> {
             children: [
               _CodeCard(
                 code: wallet.code,
-                onCopy: () => _copy(wallet.code),
-                onShare: () => _shareWhatsApp(wallet.code),
+                onCopyCode: () => _copy(wallet.code, 'Code'),
+                onCopyLink: () => _copy(referralLinkFor(wallet.code), 'Lien'),
+                onShare: () => _share(wallet.code),
               ),
               const SizedBox(height: 14),
               _WalletCard(wallet: wallet),
@@ -139,10 +147,11 @@ BoxDecoration _card() => BoxDecoration(
 
 class _CodeCard extends StatelessWidget {
   final String code;
-  final VoidCallback onCopy;
+  final VoidCallback onCopyCode;
+  final VoidCallback onCopyLink;
   final VoidCallback onShare;
 
-  const _CodeCard({required this.code, required this.onCopy, required this.onShare});
+  const _CodeCard({required this.code, required this.onCopyCode, required this.onCopyLink, required this.onShare});
 
   @override
   Widget build(BuildContext context) {
@@ -164,9 +173,41 @@ class _CodeCard extends StatelessWidget {
             style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1),
           ),
           const SizedBox(height: 6),
-          SelectableText(
-            code,
-            style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 4),
+          Row(
+            children: [
+              SelectableText(
+                code,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 4,
+                ),
+              ),
+              IconButton(
+                onPressed: onCopyCode,
+                tooltip: 'Copier le code',
+                icon: const Icon(Icons.copy_rounded, color: Colors.white70, size: 20),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'MON LIEN DE PARRAINAGE',
+            style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SelectableText(
+              referralLinkFor(code).replaceFirst('https://', ''),
+              style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -179,9 +220,9 @@ class _CodeCard extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: onCopy,
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: const Text('Copier'),
+                  onPressed: onCopyLink,
+                  icon: const Icon(Icons.link_rounded, size: 18),
+                  label: const Text('Copier le lien'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white70),
@@ -571,8 +612,11 @@ class _HowItWorks extends StatelessWidget {
         children: [
           Text('Comment ça marche ?', style: AppTextStyles.categoryTitle),
           const SizedBox(height: 10),
-          step('1', 'Partagez votre code à vos amis.'),
-          step('2', 'Ils entrent votre code dans « Parrainage & gains » avant leur premier abonnement.'),
+          step('1', 'Partagez votre lien (ou votre code) à vos amis.'),
+          step(
+            '2',
+            'Ils s\'inscrivent avec votre lien, ou entrent votre code dans « Parrainage & gains », avant leur premier abonnement.',
+          ),
           step(
             '3',
             'À leur premier abonnement VIP, vous gagnez ${formatFcfa(kWeeklyPlan.commission)} '
