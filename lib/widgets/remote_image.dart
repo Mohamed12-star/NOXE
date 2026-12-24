@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
@@ -152,7 +153,22 @@ class RemoteImage extends StatelessWidget {
       child: FutureBuilder<LoadedImage>(
         future: ImageLoader.load(url),
         builder: (context, snapshot) {
-          if (snapshot.hasError) return _failed();
+          if (snapshot.hasError) {
+            // Dans la PWA, certains sites bloquent le téléchargement direct :
+            // le navigateur affiche alors l'image lui-même.
+            final link = ImageLoader.normalize(url);
+            if (kIsWeb && link.isNotEmpty) {
+              return Image.network(
+                link,
+                width: size,
+                height: size,
+                fit: BoxFit.contain,
+                webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+                errorBuilder: (_, _, _) => _failed(),
+              );
+            }
+            return _failed();
+          }
           final image = snapshot.data;
           if (image == null) return fallback;
           if (image.isSvg) {

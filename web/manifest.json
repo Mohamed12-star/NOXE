@@ -1,11 +1,13 @@
 {
-    "name": "N23",
-    "short_name": "N23",
+    "name": "N23 Pronos",
+    "short_name": "N23 Pronos",
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#160800",
+    "theme_color": "#E8590C",
+    "description": "Pronostics football gratuits et VIP, codes promo, défi montant.",
+    "lang": "fr",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

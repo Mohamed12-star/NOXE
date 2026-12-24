@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -6,6 +7,7 @@ import '../auth/auth_controller.dart';
 import '../l10n/locale_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/google_logo.dart';
+import '../widgets/web_image.dart';
 import 'admin_login_screen.dart';
 
 /// Shown before anything else in the app until the user signs in with
@@ -81,6 +83,9 @@ class SignInScreen extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.textDark,
+                          // Reste blanc pendant la connexion (pas de bouton grisé).
+                          disabledBackgroundColor: Colors.white,
+                          disabledForegroundColor: AppColors.textDark,
                           padding: const EdgeInsets.symmetric(vertical: 15),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                           elevation: 0,
@@ -92,7 +97,10 @@ class SignInScreen extends StatelessWidget {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const GoogleLogo(size: 20),
-                        label: Text(tr('signIn_google'), style: AppTextStyles.leagueName),
+                        label: Text(
+                          authController.busy ? 'Connexion en cours…' : tr('signIn_google'),
+                          style: AppTextStyles.leagueName,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -130,7 +138,7 @@ class _IllustrationState extends State<_Illustration> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (!kIsWeb) _load();
   }
 
   Future<void> _load() async {
@@ -154,6 +162,10 @@ class _IllustrationState extends State<_Illustration> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      // Le navigateur affiche le SVG animé lui-même (rapide dans la PWA).
+      return browserImage('assets/assets/welcome/team.svg', height: widget.height);
+    }
     final controller = _controller;
     if (controller == null) return SizedBox(height: widget.height);
     return SizedBox(

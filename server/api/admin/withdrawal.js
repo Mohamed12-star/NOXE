@@ -1,4 +1,4 @@
-import { HttpError, json, readJson, requireAdmin, route } from '../../lib/http.js';
+import { HttpError, json, readJson, requireAdmin, preflight, route } from '../../lib/http.js';
 import { approveWithdrawal, markWithdrawalPaid, refreshWithdrawal, rejectWithdrawal } from '../../lib/wallet.js';
 
 // POST /api/admin/withdrawal  { id, action: approve | refresh | mark_paid | reject, note }
@@ -20,3 +20,5 @@ export const POST = route(async (request) => {
       throw new HttpError(400, 'Action inconnue.');
   }
 });
+
+export const OPTIONS = preflight;

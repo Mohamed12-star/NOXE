@@ -1,46 +1,100 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="N23 Pronos : pronostics football gratuits et VIP, codes promo, défi montant.">
+  <meta name="theme-color" content="#E8590C">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iPhone : application plein écran depuis l'écran d'accueil -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="N23">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="N23 Pronos">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>N23</title>
+  <title>N23 Pronos</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Ouvre à l'avance les connexions utilisées au démarrage. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+  <link rel="preconnect" href="https://securetoken.googleapis.com">
+  <link rel="preconnect" href="https://accounts.google.com">
+  <link rel="preconnect" href="https://apis.google.com">
+  <link rel="preload" href="main.dart.js" as="script">
+  <!-- Page de connexion Google préchargée : le bouton réagit plus vite. -->
+  <link rel="prefetch" href="__/auth/handler.js">
+  <link rel="prefetch" href="__/auth/experiments.js">
+
+  <style>
+    html, body { margin: 0; background: #160800; }
+    /* Écran de chargement aux couleurs de N23, avant que l'app démarre. */
+    #n23-splash {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(#E8590C, #160800); z-index: 1;
+    }
+    #n23-splash img { width: 120px; height: 120px; border-radius: 28px; }
+    /* Bannière « Ajouter à l'écran d'accueil » (iPhone, Safari uniquement). */
+    #n23-install {
+      display: none; position: fixed; left: 12px; right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10;
+      background: #fff; color: #1A1A2E; border-radius: 18px; padding: 14px 44px 14px 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.35);
+      font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    #n23-install b { display: block; font-size: 15px; margin-bottom: 4px; }
+    #n23-install .share {
+      display: inline-block; width: 18px; height: 18px; vertical-align: -4px;
+      border: 2px solid #007AFF; border-radius: 4px; position: relative; box-sizing: border-box;
+    }
+    #n23-install .share::after {
+      content: "↑"; position: absolute; top: -9px; left: 2px; color: #007AFF; font-weight: 700;
+    }
+    #n23-install button {
+      position: absolute; top: 8px; right: 8px; border: 0; background: #F1F1F1;
+      width: 28px; height: 28px; border-radius: 50%; font-size: 16px; color: #555;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="n23-splash"><img src="icons/Icon-192.png" alt="N23 Pronos"></div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
+  <div id="n23-install" role="dialog" aria-label="Installer N23 Pronos">
+    <b>Installez N23 Pronos sur votre iPhone</b>
+    Touchez <span class="share" aria-label="Partager"></span> <strong>Partager</strong> en bas de Safari,
+    puis <strong>« Sur l'écran d'accueil »</strong>.
+    <button type="button" aria-label="Fermer" onclick="n23HideInstall()">✕</button>
+  </div>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent;
+      var isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var standalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      var dismissed = false;
+      try { dismissed = localStorage.getItem('n23-install-dismissed') === '1'; } catch (e) {}
+      if (isIos && !standalone && !dismissed) {
+        setTimeout(function () { document.getElementById('n23-install').style.display = 'block'; }, 2500);
+      }
+      window.n23HideInstall = function () {
+        document.getElementById('n23-install').style.display = 'none';
+        try { localStorage.setItem('n23-install-dismissed', '1'); } catch (e) {}
+      };
+      // Retire l'écran de chargement dès que Flutter a dessiné sa première image.
+      window.addEventListener('flutter-first-frame', function () {
+        var s = document.getElementById('n23-splash');
+        if (s) s.remove();
+      });
+    })();
+  </script>
+  <script src="flutter_bootstrap.js"></script>
 </body>
 </html>

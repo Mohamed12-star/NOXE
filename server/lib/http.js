@@ -42,19 +42,49 @@ export async function readJson(request) {
   }
 }
 
-/** Enveloppe commune des routes POST : erreurs connues -> message lisible. */
+// Adresses autorisées à appeler le serveur depuis un navigateur (PWA iPhone).
+// L'app Android n'est pas concernée (pas de contrôle CORS hors navigateur).
+const ALLOWED_ORIGINS = new Set([
+  'https://n23-pronos.vercel.app',
+  'http://localhost:8080',
+]);
+
+function corsHeaders(request) {
+  const origin = request.headers.get('origin');
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'authorization, content-type',
+    'access-control-max-age': '86400',
+    vary: 'Origin',
+  };
+}
+
+/** Réponse à la requête préalable (OPTIONS) des navigateurs. */
+export function preflight(request) {
+  return new Response(null, { status: 204, headers: corsHeaders(request) });
+}
+
+/** Enveloppe commune des routes POST : CORS + erreurs connues -> message lisible. */
 export function route(handler) {
   return async (request) => {
-    try {
-      return await handler(request);
-    } catch (error) {
-      if (error instanceof HttpError) return json({ error: error.message }, error.status);
-      // Clé SasPay pas encore configurée (dossier en cours de validation).
-      if (error?.code === 'config') {
-        return json({ error: 'Paiement bientôt disponible. Réessayez plus tard.' }, 503);
-      }
-      console.error(error);
-      return json({ error: 'Erreur du serveur. Réessayez plus tard.' }, 500);
-    }
+    const response = await handle(handler, request);
+    for (const [k, v] of Object.entries(corsHeaders(request))) response.headers.set(k, v);
+    return response;
   };
+}
+
+async function handle(handler, request) {
+  try {
+    return await handler(request);
+  } catch (error) {
+    if (error instanceof HttpError) return json({ error: error.message }, error.status);
+    // Clé SasPay pas encore configurée (dossier en cours de validation).
+    if (error?.code === 'config') {
+      return json({ error: 'Paiement bientôt disponible. Réessayez plus tard.' }, 503);
+    }
+    console.error(error);
+    return json({ error: 'Erreur du serveur. Réessayez plus tard.' }, 500);
+  }
 }

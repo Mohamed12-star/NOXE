@@ -1,6 +1,5 @@
-import 'dart:io';
+import 'dart:convert';
 
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Builds and shares (.txt / .csv) lists of activation keys, one key per line.
@@ -40,14 +39,12 @@ class KeysExport {
     return lines.join('\n');
   }
 
-  /// Writes [content] to a temporary file and opens the system share sheet
-  /// (WhatsApp, Drive, e-mail, "Enregistrer"...).
+  /// Opens the system share sheet with [content] as a file (WhatsApp, Drive,
+  /// e-mail, "Enregistrer"...). Built in memory, so it works on the web too.
   static Future<void> share(String fileName, String content, String mimeType) async {
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    await file.writeAsString(content);
+    final file = XFile.fromData(utf8.encode(content), name: fileName, mimeType: mimeType);
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path, mimeType: mimeType)], subject: fileName),
+      ShareParams(files: [file], fileNameOverrides: [fileName], subject: fileName),
     );
   }
 }

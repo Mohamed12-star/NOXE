@@ -16,12 +16,7 @@ import 'package:flutter/foundation.dart'
 /// ```
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
-    }
+    if (kIsWeb) return web;
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
@@ -48,6 +43,18 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  /// Version web (PWA pour iPhone), servie sur n23-pronos.vercel.app.
+  /// `authDomain` = le domaine de la PWA : Vercel relaie /__/auth vers
+  /// Firebase, pour que la connexion Google marche aussi dans Safari (iPhone).
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyCANeQEtLW0DDhih22imWG_bCMMs1-XJF0',
+    appId: '1:84206729969:web:4dfad7f8b106e7133a4750',
+    messagingSenderId: '84206729969',
+    projectId: 'noxe-pronos',
+    authDomain: 'n23-pronos.vercel.app',
+    storageBucket: 'noxe-pronos.firebasestorage.app',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBVMqEGnpwgovnqmrPsJDpYsQBq27CAHag',

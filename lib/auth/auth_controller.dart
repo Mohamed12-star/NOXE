@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/user_repository.dart';
 import 'user_role.dart';
@@ -38,6 +39,54 @@ class AuthController extends ChangeNotifier {
   /// [initializeGoogleSignIn].
   void listenToAuthChanges() {
     FirebaseAuth.instance.authStateChanges().listen(_onAuthStateChanged);
+    if (kIsWeb) _finishWebRedirect();
+  }
+
+  /// Marqueur posé juste avant de partir vers la page Google (PWA).
+  static const _redirectKey = 'google_redirect_pending';
+
+  /// Au retour de la page Google, la PWA redémarre : on affiche « connexion
+  /// en cours » le temps que Firebase valide le compte, au lieu de remontrer
+  /// le bouton comme si rien ne s'était passé.
+  Future<void> _finishWebRedirect() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_redirectKey) != true) return;
+    _busy = true;
+    notifyListeners();
+    try {
+      await FirebaseAuth.instance.getRedirectResult();
+    } on FirebaseAuthException catch (e) {
+      _lastError = e.message ?? e.code;
+    } catch (e) {
+      _lastError = e.toString();
+    } finally {
+      await prefs.remove(_redirectKey);
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _signInWithRedirect() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_redirectKey, true);
+    try {
+      // Redirection vers la page Google, puis retour dans l'app. Plus fiable
+      // qu'une fenêtre pop-up dans Safari en mode « app ». La roue reste
+      // affichée jusqu'au départ vers Google.
+      await FirebaseAuth.instance.signInWithRedirect(GoogleAuthProvider());
+      // Si l'utilisateur revient en arrière sans quitter la page.
+      Future.delayed(const Duration(seconds: 20), () {
+        if (_busy && _currentUser == null) {
+          _busy = false;
+          notifyListeners();
+        }
+      });
+    } catch (e) {
+      await prefs.remove(_redirectKey);
+      _lastError = e is FirebaseAuthException ? (e.message ?? e.code) : e.toString();
+      _busy = false;
+      notifyListeners();
+    }
   }
 
   Future<void> _onAuthStateChanged(User? user) async {
@@ -60,6 +109,7 @@ class AuthController extends ChangeNotifier {
     _busy = true;
     _lastError = null;
     notifyListeners();
+    if (kIsWeb) return _signInWithRedirect();
     try {
       final account = await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
@@ -124,7 +174,7 @@ class AuthController extends ChangeNotifier {
 
   Future<void> signOut() async {
     try {
-      await GoogleSignIn.instance.signOut();
+      if (!kIsWeb) await GoogleSignIn.instance.signOut();
     } catch (_) {
       // Signed in with e-mail (admin): nothing to sign out of on Google's side.
     }
@@ -141,7 +191,7 @@ class AuthController extends ChangeNotifier {
       await FirebaseFirestore.instance.collection('users').doc(user.uid).delete();
       await user.delete();
       try {
-        await GoogleSignIn.instance.signOut();
+        if (!kIsWeb) await GoogleSignIn.instance.signOut();
       } catch (_) {}
       return null;
     } on FirebaseAuthException catch (e) {
@@ -158,8 +208,10 @@ class AuthController extends ChangeNotifier {
 
 /// Initializes the Google Sign-In SDK. Must be awaited once at startup,
 /// before any [AuthController] method is called.
-Future<void> initializeGoogleSignIn() {
-  return GoogleSignIn.instance.initialize(serverClientId: _googleWebClientId);
+Future<void> initializeGoogleSignIn() async {
+  // Sur le web, la connexion passe directement par Firebase Auth.
+  if (kIsWeb) return;
+  await GoogleSignIn.instance.initialize(serverClientId: _googleWebClientId);
 }
 
 final AuthController authController = AuthController();

@@ -1,5 +1,5 @@
 import { db, FieldValue } from '../lib/firebase.js';
-import { HttpError, json, readJson, requireUser, route } from '../lib/http.js';
+import { HttpError, json, readJson, requireUser, preflight, route } from '../lib/http.js';
 import { CURRENCY, PLANS, toDecimal } from '../lib/rules.js';
 import { saspay } from '../lib/saspay.js';
 
@@ -42,3 +42,5 @@ export const POST = route(async (request) => {
 
   return json({ sessionId: session.id, checkoutUrl: session.checkout_url });
 });
+
+export const OPTIONS = preflight;

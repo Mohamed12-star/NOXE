@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 /// Push notifications (Firebase Cloud Messaging).
@@ -18,7 +19,8 @@ class PushService {
   bool _started = false;
 
   Future<void> start(BuildContext context) async {
-    if (_started) return;
+    // Web (PWA) : les abonnements aux sujets FCM n'existent pas côté navigateur.
+    if (_started || kIsWeb) return;
     _started = true;
     try {
       final messaging = FirebaseMessaging.instance;

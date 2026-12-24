@@ -1,5 +1,5 @@
 import { db } from '../lib/firebase.js';
-import { HttpError, json, readJson, requireUser, route } from '../lib/http.js';
+import { HttpError, json, readJson, requireUser, preflight, route } from '../lib/http.js';
 import { reconcileOrder } from '../lib/orders.js';
 
 // POST /api/order-status  { sessionId }
@@ -15,3 +15,5 @@ export const POST = route(async (request) => {
   const status = await reconcileOrder(sessionId);
   return json({ status });
 });
+
+export const OPTIONS = preflight;
