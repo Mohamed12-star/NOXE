@@ -70,6 +70,37 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
   /// Coup à jouer du dernier tirage unique (gobelet, face, direction…).
   PlayPlan? _play;
 
+  /// Mode choisi par le membre (tirage unique : index du pari ; Mines : nombre de mines).
+  int? _betIndex;
+  int? _minesChoice;
+
+  void _chooseBet(OddsConfig c, int i) {
+    final bets = oddsBets(c);
+    if (i < 0 || i >= bets.length) return;
+    setState(() {
+      _betIndex = i;
+      _play = playPlanFor(
+        slug: sheetForGame(widget.game.name).slug,
+        kind: c.kind,
+        bet: bets[i],
+        rng: _rng,
+        cups: c.cups,
+        colors: c.colors,
+      );
+    });
+  }
+
+  void _chooseMines(int m) {
+    final base = _mines;
+    if (base == null) return;
+    final c = MinesConfig(cells: base.cells, mines: m, rtp: base.rtp);
+    setState(() {
+      _minesChoice = m;
+      _mines = c;
+      _picks = drawCells(c.cells, minesCotePicks(c), _rng);
+    });
+  }
+
   /// Plan de mise Crash (heures et cotes visées), dévoilé une mise par clic.
   List<CrashPlanStep>? _plan;
   int _planIndex = -1;
@@ -118,8 +149,11 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
         // Tirage unique : loi exacte à partir des règles, aucune donnée nécessaire.
         await Future<void>.delayed(const Duration(milliseconds: 350));
         final c = s.oddsConfig;
-        final best = oddsCoteBet(oddsBets(c));
+        final bets = oddsBets(c);
+        final keep = _betIndex != null && _betIndex! < bets.length ? bets[_betIndex!] : null;
+        final best = keep ?? oddsCoteBet(bets);
         setState(() {
+          _betIndex = best == null ? null : bets.indexOf(best);
           _odds = c;
           _play = best == null
               ? null
@@ -153,7 +187,9 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
       if (s.engine == CasinoEngine.mines) {
         // Loi exacte à partir des règles : aucune donnée nécessaire.
         await Future<void>.delayed(const Duration(milliseconds: 350));
-        final c = s.minesConfig;
+        final base = s.minesConfig;
+        final m = _minesChoice;
+        final c = m != null && m < base.cells ? MinesConfig(cells: base.cells, mines: m, rtp: base.rtp) : base;
         setState(() {
           _mines = c;
           _picks = drawCells(c.cells, minesCotePicks(c), _rng);
@@ -358,11 +394,20 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
               ],
               if (_mines != null) ...[
                 const SizedBox(height: 16),
+                ModeSelector(
+                  title: 'Nombre de mines',
+                  labels: [for (final m in minesChoices(_mines!.cells, s.minesConfig.mines)) '$m mine${m > 1 ? 's' : ''}'],
+                  selected: minesChoices(_mines!.cells, s.minesConfig.mines).indexOf(_mines!.mines),
+                  recommended: minesChoices(_mines!.cells, s.minesConfig.mines).indexOf(s.minesConfig.mines),
+                  onSelect: (i) => _chooseMines(minesChoices(_mines!.cells, s.minesConfig.mines)[i]),
+                ),
+                const SizedBox(height: 12),
                 CoteCard(
                   cote: mult(_mines!.multiplier(minesCotePicks(_mines!))),
                   detail:
                       '${_mines!.mines} mine${_mines!.mines > 1 ? 's' : ''} • '
-                      '${minesCotePicks(_mines!)} case${minesCotePicks(_mines!) > 1 ? 's' : ''}',
+                      '${minesCotePicks(_mines!)} case${minesCotePicks(_mines!) > 1 ? 's' : ''} • passe environ '
+                      '${(_mines!.survival(minesCotePicks(_mines!)) * 100).round()} fois sur 100',
                 ),
                 if (_picks != null) ...[
                   const SizedBox(height: 12),
@@ -370,11 +415,25 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
                 ],
               ],
             ],
-            if (!widget.detailed && !_running && _odds != null && oddsCoteBet(oddsBets(_odds!)) != null) ...[
+            if (!widget.detailed && !_running && _odds != null && _betIndex != null && _betIndex! < oddsBets(_odds!).length) ...[
               const SizedBox(height: 16),
+              if (oddsBets(_odds!).length > 1) ...[
+                ModeSelector(
+                  title: 'Votre mode de jeu',
+                  labels: [for (final b in oddsBets(_odds!)) '${b.label} • ${mult(b.multiplier)}'],
+                  selected: _betIndex!,
+                  recommended: () {
+                    final best = oddsCoteBet(oddsBets(_odds!));
+                    return best == null ? null : oddsBets(_odds!).indexOf(best);
+                  }(),
+                  onSelect: (i) => _chooseBet(_odds!, i),
+                ),
+                const SizedBox(height: 12),
+              ],
               CoteCard(
-                cote: mult(oddsCoteBet(oddsBets(_odds!))!.multiplier),
-                detail: oddsCoteBet(oddsBets(_odds!))!.label,
+                cote: mult(oddsBets(_odds!)[_betIndex!].multiplier),
+                detail: '${oddsBets(_odds!)[_betIndex!].label} • passe environ '
+                    '${(oddsBets(_odds!)[_betIndex!].probability * 100).round()} fois sur 100',
               ),
               if (_play != null) ...[const SizedBox(height: 12), PlayPlanCard(plan: _play!)],
             ],
@@ -502,6 +561,7 @@ class CoteCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 detail!,
+                textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
               ),
             ],

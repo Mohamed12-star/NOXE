@@ -371,6 +371,80 @@ class _Choice extends StatelessWidget {
   }
 }
 
+
+// ------------------------------------------------------------ choix du mode
+
+/// Le membre choisit son mode de jeu (1 ou 2 balles, seuil du dé, nombre de
+/// mines…) ; le mode conseillé par N23 est signalé.
+class ModeSelector extends StatelessWidget {
+  final String title;
+  final List<String> labels;
+  final int selected;
+  final int? recommended;
+  final ValueChanged<int> onSelect;
+
+  const ModeSelector({
+    super.key,
+    required this.title,
+    required this.labels,
+    required this.selected,
+    required this.onSelect,
+    this.recommended,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0x22000000)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+          const SizedBox(height: 4),
+          const Text(
+            'Choisissez le mode que vous jouez : la cote et le coup à jouer s\'adaptent.',
+            style: TextStyle(color: Colors.black54, fontSize: 12),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                ChoiceChip(
+                  label: Text(i == recommended ? '${labels[i]} (conseillé)' : labels[i]),
+                  selected: i == selected,
+                  onSelected: (_) => onSelect(i),
+                  selectedColor: _orange,
+                  labelStyle: TextStyle(
+                    color: i == selected ? Colors.white : Colors.black87,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  showCheckmark: false,
+                ),
+            ],
+          ),
+          if (recommended != null) ...[
+            const SizedBox(height: 8),
+            const Text('« conseillé » = le mode le plus sûr selon N23', style: TextStyle(color: Colors.black45, fontSize: 11.5)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Nombres de mines proposés au membre sur une grille de [cells] cases.
+List<int> minesChoices(int cells, int current) {
+  final set = {1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 24, current}..removeWhere((m) => m < 1 || m >= cells);
+  return set.toList()..sort();
+}
+
 // ------------------------------------------------------------ présentation du jeu
 
 /// Explique le jeu et la marche à suivre avant le premier lancement.
