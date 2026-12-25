@@ -67,6 +67,9 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
   /// Cases N23 du dernier lancement (Apple : une par rangée ; Mines : la grille).
   List<int>? _picks;
 
+  /// Coup à jouer du dernier tirage unique (gobelet, face, direction…).
+  PlayPlan? _play;
+
   /// Plan de mise Crash (heures et cotes visées), dévoilé une mise par clic.
   List<CrashPlanStep>? _plan;
   int _planIndex = -1;
@@ -118,6 +121,16 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
         final best = oddsCoteBet(oddsBets(c));
         setState(() {
           _odds = c;
+          _play = best == null
+              ? null
+              : playPlanFor(
+                  slug: sheetForGame(widget.game.name).slug,
+                  kind: c.kind,
+                  bet: best,
+                  rng: _rng,
+                  cups: c.cups,
+                  colors: c.colors,
+                );
           _mines = null;
           _crash = null;
           _apple = null;
@@ -363,6 +376,7 @@ class _CasinoAnalysisPanelState extends State<CasinoAnalysisPanel> {
                 cote: mult(oddsCoteBet(oddsBets(_odds!))!.multiplier),
                 detail: oddsCoteBet(oddsBets(_odds!))!.label,
               ),
+              if (_play != null) ...[const SizedBox(height: 12), PlayPlanCard(plan: _play!)],
             ],
             if (widget.detailed && _odds != null && !_running) ...[
               const SizedBox(height: 16),

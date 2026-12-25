@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../casino_math/apple_engine.dart';
+import '../casino_math/odds_engine.dart';
 import '../services/casino_data_repository.dart';
 import '../services/casino_repository.dart';
 
@@ -134,8 +135,14 @@ class _PicksFrame extends StatelessWidget {
   final String title;
   final String footer;
   final Widget child;
+  final String note;
 
-  const _PicksFrame({required this.title, required this.footer, required this.child});
+  const _PicksFrame({
+    required this.title,
+    required this.footer,
+    required this.child,
+    this.note = 'Cases tirées au hasard par N23 : dans ce jeu, chaque case a la même chance.',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -159,12 +166,206 @@ class _PicksFrame extends StatelessWidget {
             style: const TextStyle(color: Color(0xFFFFB066), fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Cases tirées au hasard par N23 : dans ce jeu, chaque case a la même chance.',
+          Text(
+            note,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white54, fontSize: 11.5),
+            style: const TextStyle(color: Colors.white54, fontSize: 11.5),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+// ------------------------------------------------------------ quoi jouer (tirage unique)
+
+/// Une étape du coup à jouer : les choix possibles et celui retenu par N23.
+class PlayStep {
+  final String label;
+  final List<String> options;
+  final int chosen;
+
+  const PlayStep(this.label, this.options, this.chosen);
+
+  String get choice => options[chosen];
+}
+
+/// Ce que le membre doit jouer pour la cote N23 : quel gobelet, quelle face,
+/// quelle direction, quelle couleur… Seul le pari choisi fixe les chances ;
+/// la position est tirée au hasard, chaque position ayant la même chance.
+class PlayPlan {
+  final String title;
+  final List<PlayStep> steps;
+  final String footer;
+  final String note;
+
+  const PlayPlan({required this.title, required this.steps, required this.footer, required this.note});
+}
+
+/// Nombre en tête d'un libellé (« 3 buts de suite » → 3), [fallback] sinon.
+int leadingCount(String label, [int fallback = 1]) =>
+    int.tryParse(RegExp(r'^\s*(\d+)').firstMatch(label)?.group(1) ?? '') ?? fallback;
+
+const coinFaces = ['Pile', 'Face'];
+const shotDirections = ['Gauche', 'Centre', 'Droite'];
+
+/// Le coup à jouer pour [bet], selon le type de jeu ; null s'il n'y a rien à préciser.
+PlayPlan? playPlanFor({
+  required String slug,
+  required OddsKind kind,
+  required OddsBet bet,
+  required math.Random rng,
+  int cups = 3,
+  List<ColorSlot> colors = const [],
+}) {
+  final label = bet.label.toLowerCase();
+  if (kind == OddsKind.thimbles || label.contains('gobelet')) {
+    final n = kind == OddsKind.thimbles
+        ? cups
+        : int.tryParse(RegExp(r'(\d+)\s*gobelets').firstMatch(label)?.group(1) ?? '') ?? 3;
+    final balls = kind == OddsKind.thimbles ? 1 : leadingCount(label);
+    final pick = rng.nextInt(n);
+    return PlayPlan(
+      title: 'GOBELET N23',
+      steps: [PlayStep('Gobelet', [for (var i = 1; i <= n; i++) '$i'], pick)],
+      footer: balls > 1
+          ? 'Mode « $balls balles » • choisissez le gobelet ${pick + 1}'
+          : 'Choisissez le gobelet ${pick + 1}',
+      note: 'Gobelet tiré au hasard par N23 : chaque gobelet a la même chance. Gobelets numérotés de gauche à droite.',
+    );
+  }
+  switch (kind) {
+    case OddsKind.coinflip:
+      final k = leadingCount(label);
+      final faces = [for (var i = 0; i < k; i++) rng.nextInt(2)];
+      return PlayPlan(
+        title: 'FACE N23',
+        steps: [for (var i = 0; i < k; i++) PlayStep('Lancer ${i + 1}', coinFaces, faces[i])],
+        footer: k == 1 ? 'Misez sur ${coinFaces[faces[0]]}' : 'Enchaînez les $k lancers, puis encaissez',
+        note: 'Faces tirées au hasard par N23 : pile et face ont la même chance.',
+      );
+    case OddsKind.colors:
+      final names = [for (final c in colors) c.name];
+      final i = names.indexOf(bet.label);
+      if (i < 0) return null;
+      return PlayPlan(
+        title: 'COULEUR N23',
+        steps: [PlayStep('Couleur', names, i)],
+        footer: 'Misez sur ${bet.label}',
+        note: 'Couleur choisie par N23 : celle qui sort le plus souvent sur la roue.',
+      );
+    case OddsKind.dice:
+      final t = leadingCount(label.replaceAll(RegExp(r'[^0-9]'), ''), 50);
+      return PlayPlan(
+        title: 'PARI N23',
+        steps: [PlayStep('Pari', const ['Sous', 'Au-dessus'], 0)],
+        footer: 'Réglez le seuil sur $t et misez « Sous »',
+        note: 'Le dé est tiré au hasard : seul le seuil fixe vos chances.',
+      );
+    case OddsKind.custom:
+      if (slug == 'penalty' || slug == 'penaltyduel') {
+        final k = slug == 'penalty' ? leadingCount(label) : 1;
+        return PlayPlan(
+          title: 'TIRS N23',
+          steps: [
+            for (var i = 0; i < k; i++) PlayStep('Tir ${i + 1}', shotDirections, rng.nextInt(shotDirections.length)),
+          ],
+          footer: k == 1 ? 'Tirez, puis encaissez' : 'Marquez les $k tirs, puis encaissez',
+          note: 'Directions tirées au hasard par N23 : aucune direction n\'est connue pour être plus sûre.',
+        );
+      }
+      if (slug == 'punchit') {
+        final k = leadingCount(label);
+        return PlayPlan(
+          title: 'COMBATS N23',
+          steps: const [],
+          footer: 'Réussissez $k coup${k > 1 ? 's' : ''}, puis encaissez',
+          note: 'Arrêtez-vous dès la cote atteinte : continuer augmente le risque de tout perdre.',
+        );
+      }
+      return null;
+    case OddsKind.thimbles:
+      return null;
+  }
+}
+
+/// Carte « quoi jouer » des jeux à tirage unique.
+class PlayPlanCard extends StatelessWidget {
+  final PlayPlan plan;
+
+  const PlayPlanCard({super.key, required this.plan});
+
+  @override
+  Widget build(BuildContext context) {
+    return _PicksFrame(
+      title: plan.title,
+      footer: plan.footer,
+      note: plan.note,
+      child: Column(
+        children: [
+          for (final st in plan.steps)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 74,
+                    child: Text(
+                      st.label,
+                      style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 12.5),
+                    ),
+                  ),
+                  for (var i = 0; i < st.options.length; i++)
+                    Expanded(child: _Choice(text: st.options[i], picked: i == st.chosen)),
+                ],
+              ),
+            ),
+          if (plan.steps.length > 1) ...[
+            const SizedBox(height: 8),
+            Text(
+              [for (final st in plan.steps) '${st.label} : ${st.choice}'].join('   •   '),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  final String text;
+  final bool picked;
+
+  const _Choice({required this.text, required this.picked});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(3),
+      child: Container(
+        height: 46,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: picked ? const LinearGradient(colors: [_orange, _pink]) : null,
+          color: picked ? null : Colors.white.withValues(alpha: 0.08),
+          border: Border.all(color: picked ? Colors.white : Colors.white24, width: picked ? 2 : 1),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            text,
+            style: TextStyle(
+              color: picked ? Colors.white : Colors.white38,
+              fontWeight: picked ? FontWeight.w900 : FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+        ),
       ),
     );
   }
