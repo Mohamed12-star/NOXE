@@ -1,6 +1,9 @@
 import { HttpError, json, readJson, requireAdmin, preflight, route } from '../../lib/http.js';
 import { db, FieldValue } from '../../lib/firebase.js';
-import { checkGeneration, DEFAULT_BETS, fillMissingLogos, loadFixtures, model, startGeneration } from '../../lib/ai.js';
+import {
+  BETS_VERSION, CATEGORIES, checkGeneration, DEFAULT_BETS, fillMissingLogos, loadFixtures, mergeExtraBets, model,
+  pickCategories, startGeneration,
+} from '../../lib/ai.js';
 
 // Lecture des matchs et classements sur football-data.org comprise.
 export const maxDuration = 60;
@@ -21,7 +24,7 @@ async function ai(fn) {
 
 // POST /api/admin/ai-coupons
 //   { action: 'settings' }                         -> paris autorisés et consignes enregistrés
-//   { action: 'start', bets, instructions, footballKey } -> lance l'IA, renvoie { draftId }
+//   { action: 'start', bets, instructions, categories, footballKey } -> lance l'IA, renvoie { draftId }
 //   { action: 'check', draftId }                   -> { status: running | ready | failed, error, coupons }
 //   { action: 'latest' }                           -> dernier brouillon non publié (ou rien)
 //   { action: 'published', draftId }               -> marque le brouillon comme publié
@@ -32,12 +35,19 @@ export const POST = route(async (request) => {
   switch (body.action) {
     case 'settings': {
       const s = (await settings.get()).data() ?? {};
-      return json({ bets: s.bets || DEFAULT_BETS, instructions: s.instructions || '' });
+      // Liste enregistrée avant les corners / cartons : on y ajoute les nouveaux paris une fois.
+      const bets = !s.bets ? DEFAULT_BETS : (s.betsVersion ?? 1) < BETS_VERSION ? mergeExtraBets(s.bets) : s.bets;
+      return json({
+        bets,
+        instructions: s.instructions || '',
+        categories: Array.isArray(s.categories) ? pickCategories(s.categories) : CATEGORIES,
+      });
     }
 
     case 'start': {
       const bets = String(body.bets ?? '').trim().slice(0, 3000) || DEFAULT_BETS;
       const instructions = String(body.instructions ?? '').trim().slice(0, 3000);
+      const categories = pickCategories(body.categories);
       const running = await drafts.where('status', '==', 'running').limit(1).get();
       const recent = running.docs.find((d) => Date.now() - (d.get('createdAt')?.toMillis?.() ?? 0) < 15 * 60_000);
       if (recent) return json({ draftId: recent.id, alreadyRunning: true });
@@ -49,7 +59,7 @@ export const POST = route(async (request) => {
         throw new HttpError(422, "Aucun match à venir dans les 7 prochains jours (compétitions de football-data.org). "
           + 'Réessayez un jour de championnat.');
       }
-      const responseId = await ai(() => startGeneration({ fixtures, bets, instructions }));
+      const responseId = await ai(() => startGeneration({ fixtures, bets, instructions, categories }));
       const ref = drafts.doc();
       await ref.set({
         status: 'running',
@@ -58,10 +68,11 @@ export const POST = route(async (request) => {
         fixtures,
         bets,
         instructions,
+        categories,
         createdBy: admin.uid,
         createdAt: FieldValue.serverTimestamp(),
       });
-      await settings.set({ bets, instructions, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      await settings.set({ bets, betsVersion: BETS_VERSION, instructions, categories, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
       return json({ draftId: ref.id });
     }
 
@@ -74,7 +85,7 @@ export const POST = route(async (request) => {
         return json({ status: draft.status, error: draft.error ?? null, coupons: draft.coupons ?? [] });
       }
 
-      const result = await ai(() => checkGeneration(draft.responseId, draft.fixtures ?? []));
+      const result = await ai(() => checkGeneration(draft.responseId, draft.fixtures ?? [], pickCategories(draft.categories)));
       if (result.status === 'running') return json({ status: 'running' });
       if (result.status === 'failed') {
         await ref.update({ status: 'failed', error: result.error });

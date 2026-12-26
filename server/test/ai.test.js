@@ -68,3 +68,34 @@ test('looksLikeLogo écarte les mauvaises images Wikipédia', async () => {
   assert.equal(looksLikeLogo("Ligue 1 Côte d'Ivoire", 'Ligue 1', 'https://x/Logo_Ligue_1.svg.png'), false);
   assert.equal(looksLikeLogo('Premier League', 'Premier League', 'https://x/Premier_League_Logo.svg.png'), true);
 });
+
+test('catégories choisies : prompt, schéma et coupons limités', async () => {
+  const { pickCategories, responseSchema } = await import('../lib/ai.js');
+  assert.deepEqual(pickCategories(['COTE 2+ VIP', 'inconnue', 'COTE 1,5+']), ['COTE 1,5+', 'COTE 2+ VIP']);
+  assert.equal(pickCategories([]).length, 7);
+  assert.equal(pickCategories(undefined).length, 7);
+  const cats = ['COTE 2+ VIP'];
+  const { user } = buildPrompt({ fixtures, bets: 'x', instructions: '', categories: cats });
+  assert.match(user, /COTE 2\+ VIP/);
+  assert.doesNotMatch(user, /"COTE 1,5\+"/);
+  assert.doesNotMatch(user, /Gratuit —/);
+  assert.deepEqual(responseSchema(cats).properties.coupons.items.properties.category.enum, cats);
+  const out = buildCoupons({
+    coupons: [
+      { category: 'COTE 1,5+', picks: [{ matchId: 1, prediction: 'Plus de 1,5 buts', odds: 1.3, analysis: '', confidence: 4, alternative: '' }] },
+      { category: 'COTE 2+ VIP', picks: [{ matchId: 1, prediction: 'Corners (match) : plus de 8,5', odds: 1.6, analysis: 'a', confidence: 3, alternative: 'b' }] },
+    ],
+  }, fixtures, cats);
+  assert.deepEqual(out.map((c) => c.category), ['COTE 2+ VIP']);
+});
+
+test('les nouveaux paris (corners, cartons, 12 + BTTS) complètent une liste enregistrée', async () => {
+  const { mergeExtraBets, EXTRA_BETS, DEFAULT_BETS } = await import('../lib/ai.js');
+  const merged = mergeExtraBets('Plus de 1,5 buts\nCartons : plus de 3,5');
+  const lines = merged.split('\n');
+  assert.equal(lines[0], 'Plus de 1,5 buts');
+  assert.equal(lines.filter((l) => l === 'Cartons : plus de 3,5').length, 1);
+  for (const b of EXTRA_BETS) assert.ok(lines.includes(b));
+  assert.match(DEFAULT_BETS, /Corners 1re mi-temps/);
+  assert.match(DEFAULT_BETS, /Double chance 12 \+ les deux équipes marquent/);
+});

@@ -18,12 +18,32 @@ export const MIN_TOTAL_ODDS = {
   'COTE 1,5+ VIP': 1.5, 'COTE 2+ VIP': 2, 'COTE 5+ VIP': 5, 'COTE 50+ VIP': 50,
 };
 
+// Paris ajoutés le 26/12/2026 (corners, combinés, cartons) : ajoutés aussi aux
+// listes déjà enregistrées par l'admin (voir mergeExtraBets).
+export const EXTRA_BETS = [
+  'Corners 1re mi-temps : plus de 3,5', 'Corners 1re mi-temps : plus de 4,5',
+  'Corners 1re mi-temps : moins de 5,5',
+  'Corners (match) : plus de 8,5', 'Corners (match) : plus de 9,5', 'Corners (match) : moins de 11,5',
+  'Double chance 12 + les deux équipes marquent',
+  'Plus de 2,5 buts + les deux équipes marquent',
+  'Cartons : plus de 3,5', 'Cartons : plus de 4,5', 'Cartons : moins de 5,5',
+];
+export const BETS_VERSION = 2;
+
+/** Ajoute à une liste enregistrée les paris EXTRA_BETS absents (une seule fois). */
+export function mergeExtraBets(saved) {
+  const lines = String(saved || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const have = new Set(lines.map((l) => l.toLowerCase()));
+  return [...lines, ...EXTRA_BETS.filter((b) => !have.has(b.toLowerCase()))].join('\n');
+}
+
 export const DEFAULT_BETS = [
   'Victoire domicile (1)', 'Match nul (X)', 'Victoire extérieur (2)',
   'Double chance 1X', 'Double chance X2', 'Double chance 12',
   'Plus de 1,5 buts', 'Plus de 2,5 buts', 'Moins de 3,5 buts',
   'Les deux équipes marquent', 'Les deux équipes marquent : non',
   'Victoire + plus de 1,5 buts', 'Remboursé si match nul',
+  ...EXTRA_BETS,
 ].join('\n');
 
 const OPENAI_BASE = 'https://api.openai.com/v1';
@@ -156,6 +176,19 @@ const pickSchema = {
   },
 };
 
+/** Catégories demandées par l'admin (ordre de l'app) ; toutes si rien de valable. */
+export function pickCategories(list) {
+  const wanted = Array.isArray(list) ? list.map(String) : [];
+  const out = CATEGORIES.filter((c) => wanted.includes(c));
+  return out.length ? out : [...CATEGORIES];
+}
+
+export function responseSchema(categories = CATEGORIES) {
+  const schema = structuredClone(RESPONSE_SCHEMA);
+  schema.properties.coupons.items.properties.category.enum = [...categories];
+  return schema;
+}
+
 export const RESPONSE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -176,7 +209,7 @@ export const RESPONSE_SCHEMA = {
   },
 };
 
-export function buildPrompt({ now = new Date(), fixtures, bets, instructions }) {
+export function buildPrompt({ now = new Date(), fixtures, bets, instructions, categories = CATEGORIES }) {
   const day = fixtures[0]?.day || ymd(now);
   const system = [
     "Tu es l'analyste football de N23 Pronos, une app de pronostics pour l'Afrique de l'Ouest (heure GMT).",
@@ -198,22 +231,42 @@ ${list}
 PARIS AUTORISÉS (utilise uniquement ces types de paris, avec ces mots)
 ${bets || DEFAULT_BETS}
 
-CATÉGORIES (le produit des cotes d'un coupon doit atteindre la cote indiquée)
-Gratuit — analyse et pari de secours vides, confiance quand même remplie :
-- "COTE 1,5+" : 1 ou 2 matchs, cote totale ≥ 1,5
-- "COTE 2+" : 2 ou 3 matchs, cote totale ≥ 2
-- "COTE 5+" : 3 à 5 matchs, cote totale ≥ 5
-VIP — plus approfondi : paris les mieux étudiés, analyse de 3 à 5 phrases (classement, dynamique, attaque et
-défense, enjeu, avantage du terrain) et un pari de secours plus sûr :
-- "COTE 1,5+ VIP" : 1 ou 2 matchs, cote totale ≥ 1,5 (les paris les plus sûrs de la journée)
-- "COTE 2+ VIP" : 2 ou 3 matchs, cote totale ≥ 2
-- "COTE 5+ VIP" : 3 à 5 matchs, cote totale ≥ 5
-- "COTE 50+ VIP" : 6 à 10 matchs, cote totale ≥ 50
+CATÉGORIES À REMPLIR (uniquement celles-ci ; le produit des cotes d'un coupon doit atteindre la cote indiquée)
+${categoryLines(categories)}
 Les paris les plus sûrs (confiance la plus forte) vont en VIP. Évite de répéter un match ; s'il y a trop peu
 de matchs, un match peut revenir dans une autre catégorie avec un pari différent, et une catégorie impossible
-à remplir peut être omise (garde en priorité les catégories VIP 1,5+ et 2+, puis les gratuites).
+à remplir peut être omise.
+CORNERS ET CARTONS : les données fournies n'en parlent pas. Ne les choisis que pour des équipes dont tu connais
+bien le style de jeu (équipes offensives qui centrent beaucoup, matchs à enjeu, derbys), avec une cote prudente
+et une confiance de 3 au maximum.
 ${instructions ? `\nCONSIGNES DE L'ADMIN (prioritaires)\n${instructions}\n` : ''}`;
   return { system, user };
+}
+
+const CATEGORY_RULES = {
+  'COTE 1,5+': '"COTE 1,5+" : 1 ou 2 matchs, cote totale ≥ 1,5',
+  'COTE 2+': '"COTE 2+" : 2 ou 3 matchs, cote totale ≥ 2',
+  'COTE 5+': '"COTE 5+" : 3 à 5 matchs, cote totale ≥ 5',
+  'COTE 1,5+ VIP': '"COTE 1,5+ VIP" : 1 ou 2 matchs, cote totale ≥ 1,5 (les paris les plus sûrs de la journée)',
+  'COTE 2+ VIP': '"COTE 2+ VIP" : 2 ou 3 matchs, cote totale ≥ 2',
+  'COTE 5+ VIP': '"COTE 5+ VIP" : 3 à 5 matchs, cote totale ≥ 5',
+  'COTE 50+ VIP': '"COTE 50+ VIP" : 6 à 10 matchs, cote totale ≥ 50',
+};
+
+function categoryLines(categories) {
+  const free = categories.filter((c) => FREE_CATEGORIES.includes(c));
+  const vip = categories.filter((c) => VIP_CATEGORIES.includes(c));
+  const out = [];
+  if (free.length) {
+    out.push('Gratuit — analyse et pari de secours vides, confiance quand même remplie :');
+    out.push(...free.map((c) => `- ${CATEGORY_RULES[c]}`));
+  }
+  if (vip.length) {
+    out.push('VIP — plus approfondi : paris les mieux étudiés, analyse de 3 à 5 phrases (classement, dynamique, '
+      + 'attaque et défense, enjeu, avantage du terrain) et un pari de secours plus sûr :');
+    out.push(...vip.map((c) => `- ${CATEGORY_RULES[c]}`));
+  }
+  return out.join('\n');
 }
 
 async function openai(path, init = {}) {
@@ -238,8 +291,8 @@ async function openai(path, init = {}) {
 }
 
 /** Lance la génération ; renvoie l'identifiant de la réponse OpenAI. */
-export async function startGeneration({ fixtures, bets, instructions, now = new Date() }) {
-  const { system, user } = buildPrompt({ now, fixtures, bets, instructions });
+export async function startGeneration({ fixtures, bets, instructions, categories = CATEGORIES, now = new Date() }) {
+  const { system, user } = buildPrompt({ now, fixtures, bets, instructions, categories });
   const response = await openai('/responses', {
     method: 'POST',
     body: JSON.stringify({
@@ -249,14 +302,14 @@ export async function startGeneration({ fixtures, bets, instructions, now = new 
         { role: 'system', content: system },
         { role: 'user', content: user },
       ],
-      text: { format: { type: 'json_schema', name: 'pronostics_du_jour', strict: true, schema: RESPONSE_SCHEMA } },
+      text: { format: { type: 'json_schema', name: 'pronostics_du_jour', strict: true, schema: responseSchema(categories) } },
     }),
   });
   return response.id;
 }
 
 /** État : { status: running } | { status: done, coupons, usage } | { status: failed, error }. */
-export async function checkGeneration(responseId, fixtures) {
+export async function checkGeneration(responseId, fixtures, categories = CATEGORIES) {
   const r = await openai(`/responses/${encodeURIComponent(responseId)}`);
   if (r.status === 'queued' || r.status === 'in_progress') return { status: 'running' };
   if (r.status !== 'completed') {
@@ -268,7 +321,7 @@ export async function checkGeneration(responseId, fixtures) {
   } catch {
     return { status: 'failed', error: "Réponse de l'IA illisible, relancez la génération." };
   }
-  return { status: 'done', coupons: buildCoupons(parsed, fixtures), usage: r.usage ?? null };
+  return { status: 'done', coupons: buildCoupons(parsed, fixtures, categories), usage: r.usage ?? null };
 }
 
 export function outputText(response) {
@@ -284,11 +337,11 @@ export function outputText(response) {
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 
 /** Associe chaque pari à son vrai match (les équipes et l'heure viennent de football-data). */
-export function buildCoupons(parsed, fixtures) {
+export function buildCoupons(parsed, fixtures, categories = CATEGORIES) {
   const byId = new Map(fixtures.map((f) => [f.id, f]));
   const byCategory = new Map();
   for (const c of parsed?.coupons ?? []) {
-    if (!CATEGORIES.includes(c?.category)) continue;
+    if (!categories.includes(c?.category)) continue;
     const vip = VIP_CATEGORIES.includes(c.category);
     const list = byCategory.get(c.category) ?? [];
     for (const p of c.picks ?? []) {

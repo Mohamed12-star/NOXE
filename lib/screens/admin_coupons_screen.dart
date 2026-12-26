@@ -12,6 +12,17 @@ import '../widgets/logo_frame.dart';
 import '../widgets/remote_image.dart';
 import '../widgets/rtl_icons.dart';
 
+/// Paris proposés en un toucher dans le formulaire (mêmes mots que l'agent IA).
+const kQuickBets = [
+  'Victoire domicile (1)', 'Match nul (X)', 'Victoire extérieur (2)',
+  'Double chance 1X', 'Double chance X2', 'Double chance 12',
+  'Plus de 1,5 buts', 'Plus de 2,5 buts', 'Moins de 3,5 buts',
+  'Les deux équipes marquent', 'Double chance 12 + les deux équipes marquent',
+  'Corners 1re mi-temps : plus de 3,5', 'Corners 1re mi-temps : plus de 4,5',
+  'Corners (match) : plus de 8,5', 'Corners (match) : plus de 9,5',
+  'Cartons : plus de 3,5', 'Cartons : plus de 4,5',
+];
+
 /// Admin tool: add coupons to a category, set their result, delete them.
 /// Everything is saved in Firestore and shown to all users immediately.
 class AdminCouponsScreen extends StatefulWidget {
@@ -775,6 +786,21 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                 _logoLinkField(_awayLogoCtrl, 'Logo extérieur (lien https)', nameField: _away),
                 const SizedBox(height: 12),
                 _field(_prediction, 'Pronostic (ex: Plus de 1.5 buts)'),
+                const SizedBox(height: 6),
+                Text('Touchez un pari pour le remplir :', style: AppTextStyles.chip.copyWith(color: AppColors.textGrey)),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final b in kQuickBets)
+                      ActionChip(
+                        label: Text(b, style: const TextStyle(fontSize: 12)),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => setState(() => _prediction.text = b),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 _field(_odds, 'Cote (ex: 1.85)', type: const TextInputType.numberWithOptions(decimal: true)),
                 if (_error != null) ...[

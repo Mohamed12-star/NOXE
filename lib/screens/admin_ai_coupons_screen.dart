@@ -24,6 +24,13 @@ enum _Phase { loading, idle, running, ready, publishing }
 class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
   static const _path = '/api/admin/ai-coupons';
 
+  static const _freeCats = ['COTE 1,5+', 'COTE 2+', 'COTE 5+'];
+  static const _vipCats = ['COTE 1,5+ VIP', 'COTE 2+ VIP', 'COTE 5+ VIP', 'COTE 50+ VIP'];
+  static const _allCats = [..._freeCats, ..._vipCats];
+
+  /// Catégories que l'IA doit remplir.
+  Set<String> _cats = {..._allCats};
+
   final _bets = TextEditingController();
   final _instructions = TextEditingController();
   _Phase _phase = _Phase.loading;
@@ -54,6 +61,8 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
       final settings = await callServer(_path, {'action': 'settings'});
       _bets.text = (settings['bets'] as String?) ?? '';
       _instructions.text = (settings['instructions'] as String?) ?? '';
+      final saved = (settings['categories'] as List?)?.whereType<String>().where(_allCats.contains).toSet();
+      if (saved != null && saved.isNotEmpty) _cats = saved;
       final latest = await callServer(_path, {'action': 'latest'});
       _draftId = latest['draftId'] as String?;
       if (_draftId != null && latest['status'] == 'running') {
@@ -73,6 +82,10 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
 
   Future<void> _generate() async {
     FocusScope.of(context).unfocus();
+    if (_cats.isEmpty) {
+      setState(() => _error = 'Choisissez au moins une catégorie.');
+      return;
+    }
     setState(() {
       _error = null;
       _phase = _Phase.running;
@@ -84,6 +97,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
         'footballKey': footballKey,
         'bets': _bets.text,
         'instructions': _instructions.text,
+        'categories': [for (final c in _allCats) if (_cats.contains(c)) c],
       });
       _draftId = r['draftId'] as String?;
       _startRunning();
@@ -385,12 +399,20 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
           ),
         ),
         const SizedBox(height: 18),
+        _categoryPicker(),
+        const SizedBox(height: 18),
         const Text(
           'PARIS AUTORISÉS (un par ligne)',
           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textGrey),
         ),
         const SizedBox(height: 8),
-        TextField(controller: _bets, minLines: 5, maxLines: 12, decoration: _input('')),
+        const Text(
+          'Corners, cartons et « 12 + les deux équipes marquent » sont dans la liste : '
+          'supprimez une ligne pour l\'interdire, ajoutez-en une pour un nouveau pari.',
+          style: TextStyle(fontSize: 12, color: AppColors.textGrey, height: 1.35),
+        ),
+        const SizedBox(height: 8),
+        TextField(controller: _bets, minLines: 8, maxLines: 30, decoration: _input('')),
         const SizedBox(height: 16),
         const Text(
           'CONSIGNES (facultatif)',
@@ -404,8 +426,62 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
           decoration: _input('Ex. : priorité Ligue des champions et Premier League, éviter les matchs amicaux…'),
         ),
         const SizedBox(height: 22),
-        _GradientButton(label: 'Créer les pronostics du jour', icon: Icons.auto_awesome_rounded, onTap: _generate),
+        _GradientButton(
+          label: _cats.length == _allCats.length
+              ? 'Créer tous les pronostics du jour'
+              : 'Créer ${_cats.length} catégorie${_cats.length > 1 ? 's' : ''}',
+          icon: Icons.auto_awesome_rounded,
+          onTap: _cats.isEmpty ? null : _generate,
+        ),
       ],
+    );
+  }
+
+  /// Ce que l'IA doit générer : tout, Gratuit, VIP, ou des catégories précises.
+  Widget _categoryPicker() {
+    bool only(List<String> l) => _cats.length == l.length && l.every(_cats.contains);
+    Widget preset(String label, List<String> l) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: ChoiceChip(
+          label: SizedBox(width: double.infinity, child: Text(label, textAlign: TextAlign.center)),
+          selected: only(l),
+          showCheckmark: false,
+          selectedColor: AppColors.primary,
+          labelStyle: TextStyle(fontWeight: FontWeight.w800, color: only(l) ? Colors.white : AppColors.textDark),
+          onSelected: (_) => setState(() => _cats = {...l}),
+        ),
+      ),
+    );
+    Widget chip(String c) => FilterChip(
+      label: Text(c),
+      selected: _cats.contains(c),
+      selectedColor: (_vipCats.contains(c) ? AppColors.vipTab : AppColors.gratuitTab).withValues(alpha: 0.22),
+      labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+      onSelected: (v) => setState(() => v ? _cats.add(c) : _cats.remove(c)),
+    );
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'QUE FAUT-IL GÉNÉRER ?',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textGrey),
+          ),
+          const SizedBox(height: 10),
+          Row(children: [preset('Tout', _allCats), preset('Gratuit', _freeCats), preset('VIP', _vipCats)]),
+          const SizedBox(height: 12),
+          const Text('Gratuit', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 6, children: [for (final c in _freeCats) chip(c)]),
+          const SizedBox(height: 10),
+          const Text('VIP', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 6, children: [for (final c in _vipCats) chip(c)]),
+        ],
+      ),
     );
   }
 
@@ -514,22 +590,26 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
           for (final m in c.matches) _matchTile(c, m),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  flex: 2,
-                  child: DropdownButtonFormField<String>(
-                    initialValue: c.bookmaker,
-                    isExpanded: true,
-                    decoration: _small('Bookmaker'),
-                    items: [for (final b in kBookmakers) DropdownMenuItem(value: b, child: Text(b))],
-                    onChanged: (v) => setState(() => c.bookmaker = v),
-                  ),
+                const Text(
+                  'Code du coupon (facultatif)',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textGrey),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 3,
-                  child: TextField(controller: c.code, decoration: _small('Code coupon (facultatif)')),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<String>(
+                  initialValue: c.bookmaker,
+                  isExpanded: true,
+                  decoration: _small('Bookmaker'),
+                  items: [for (final b in kBookmakers) DropdownMenuItem(value: b, child: Text(b))],
+                  onChanged: (v) => setState(() => c.bookmaker = v),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: c.code,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: _small('Code coupon'),
                 ),
               ],
             ),
@@ -541,7 +621,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
 
   InputDecoration _small(String label) => InputDecoration(
     labelText: label,
-    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     filled: true,
     fillColor: const Color(0xFFF4F5F7),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
