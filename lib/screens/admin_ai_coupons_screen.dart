@@ -13,13 +13,36 @@ import '../widgets/remote_image.dart';
 /// serveur ajoute logos et drapeaux, puis l'admin relit le brouillon et publie
 /// dans Gratuit et VIP.
 class AdminAiCouponsScreen extends StatefulWidget {
-  const AdminAiCouponsScreen({super.key});
+  const AdminAiCouponsScreen({super.key, this.montante});
+
+  /// Montante du Défi Montant : un seul coupon, pour ce jour, à cette cote.
+  /// Après publication, l'écran renvoie la cote totale du coupon.
+  final MontanteRequest? montante;
 
   @override
   State<AdminAiCouponsScreen> createState() => _AdminAiCouponsScreenState();
 }
 
 enum _Phase { loading, idle, running, ready, publishing }
+
+/// Un jour du Défi Montant à créer avec l'IA.
+class MontanteRequest {
+  const MontanteRequest({required this.day, required this.target, this.challenge = 'recent'});
+
+  final int day;
+  final double target;
+  final String challenge;
+
+  Map<String, Object> toJson() => {'day': day, 'target': target, 'challenge': challenge};
+}
+
+String _fr(double v) => v.toStringAsFixed(2).replaceAll('.', ',');
+
+/// Nom lisible d'une catégorie (« MONTANT-recent-J3 » -> « Défi Montant — Jour 3 »).
+String _catLabel(String category) {
+  final m = RegExp(r'^MONTANT-\w+-J(\d+)$').firstMatch(category);
+  return m == null ? category : 'Défi Montant — Jour ${m.group(1)}';
+}
 
 class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
   static const _path = '/api/admin/ai-coupons';
@@ -63,7 +86,10 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
       _instructions.text = (settings['instructions'] as String?) ?? '';
       final saved = (settings['categories'] as List?)?.whereType<String>().where(_allCats.contains).toSet();
       if (saved != null && saved.isNotEmpty) _cats = saved;
-      final latest = await callServer(_path, {'action': 'latest'});
+      final latest = await callServer(_path, {
+        'action': 'latest',
+        if (widget.montante != null) 'montante': widget.montante!.toJson(),
+      });
       _draftId = latest['draftId'] as String?;
       if (_draftId != null && latest['status'] == 'running') {
         _startRunning();
@@ -82,7 +108,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
 
   Future<void> _generate() async {
     FocusScope.of(context).unfocus();
-    if (_cats.isEmpty) {
+    if (_cats.isEmpty && widget.montante == null) {
       setState(() => _error = 'Choisissez au moins une catégorie.');
       return;
     }
@@ -97,7 +123,11 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
         'footballKey': footballKey,
         'bets': _bets.text,
         'instructions': _instructions.text,
-        'categories': [for (final c in _allCats) if (_cats.contains(c)) c],
+        'categories': [
+          for (final c in _allCats)
+            if (_cats.contains(c)) c,
+        ],
+        if (widget.montante != null) 'montante': widget.montante!.toJson(),
       });
       _draftId = r['draftId'] as String?;
       _startRunning();
@@ -224,7 +254,9 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$_matchCount pronostics publiés !')));
-      Navigator.of(context).pop();
+      // Montante : la cote totale revient à l'écran du Défi Montant.
+      final total = _coupons.isEmpty ? null : _coupons.first.matches.fold<double>(1, (p, m) => p * m.odds);
+      Navigator.of(context).pop(widget.montante == null || total == null ? null : (total * 100).round() / 100);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -301,7 +333,10 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
     return Scaffold(
       backgroundColor: AppColors.screenBackground,
       appBar: AppBar(
-        title: Text('Pronostics du jour (IA)', style: AppTextStyles.leagueName.copyWith(fontSize: 17)),
+        title: Text(
+          widget.montante == null ? 'Pronostics du jour (IA)' : 'Montante — Jour ${widget.montante!.day} (IA)',
+          style: AppTextStyles.leagueName.copyWith(fontSize: 17),
+        ),
         backgroundColor: AppColors.screenBackground,
         elevation: 0,
         actions: [
@@ -399,7 +434,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        _categoryPicker(),
+        if (widget.montante == null) _categoryPicker() else _montanteInfo(widget.montante!),
         const SizedBox(height: 18),
         const Text(
           'PARIS AUTORISÉS (un par ligne)',
@@ -407,7 +442,8 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Corners, cartons et « 12 + les deux équipes marquent » sont dans la liste : '
+          'Corners, cartons, combinés (« 12 + les deux équipes marquent », « V1 + les deux équipes '
+          'marquent »…) et « gagne au moins une mi-temps » sont dans la liste : '
           'supprimez une ligne pour l\'interdire, ajoutez-en une pour un nouveau pari.',
           style: TextStyle(fontSize: 12, color: AppColors.textGrey, height: 1.35),
         ),
@@ -427,13 +463,31 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
         ),
         const SizedBox(height: 22),
         _GradientButton(
-          label: _cats.length == _allCats.length
+          label: widget.montante != null
+              ? 'Créer la montante du jour ${widget.montante!.day}'
+              : _cats.length == _allCats.length
               ? 'Créer tous les pronostics du jour'
               : 'Créer ${_cats.length} catégorie${_cats.length > 1 ? 's' : ''}',
           icon: Icons.auto_awesome_rounded,
-          onTap: _cats.isEmpty ? null : _generate,
+          onTap: _cats.isEmpty && widget.montante == null ? null : _generate,
         ),
       ],
+    );
+  }
+
+  Widget _montanteInfo(MontanteRequest m) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        'MONTANTE — JOUR ${m.day}\n'
+        'Cote visée : ${_fr(m.target)} (jusqu\'à ${_fr(m.target + 0.35)}), 1 ou 2 matchs, '
+        'uniquement les paris les plus sûrs, avec analyse et pari de secours.',
+        style: const TextStyle(fontWeight: FontWeight.w700, height: 1.4),
+      ),
     );
   }
 
@@ -444,7 +498,10 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
         child: ChoiceChip(
-          label: SizedBox(width: double.infinity, child: Text(label, textAlign: TextAlign.center)),
+          label: SizedBox(
+            width: double.infinity,
+            child: Text(label, textAlign: TextAlign.center),
+          ),
           selected: only(l),
           showCheckmark: false,
           selectedColor: AppColors.primary,
@@ -579,7 +636,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(c.category, style: AppTextStyles.categoryTitle)),
+                Expanded(child: Text(_catLabel(c.category), style: AppTextStyles.categoryTitle)),
                 Text(
                   'Cote ${total.toStringAsFixed(2)}',
                   style: TextStyle(color: color, fontWeight: FontWeight.w900),

@@ -2,7 +2,7 @@ import { HttpError, json, readJson, requireAdmin, preflight, route } from '../..
 import { db, FieldValue } from '../../lib/firebase.js';
 import {
   BETS_VERSION, CATEGORIES, checkGeneration, DEFAULT_BETS, fillMissingLogos, loadFixtures, mergeExtraBets, model,
-  pickCategories, startGeneration,
+  draftCategories, pickCategories, pickMontante, startGeneration,
 } from '../../lib/ai.js';
 
 // Lecture des matchs et classements sur football-data.org comprise.
@@ -24,9 +24,10 @@ async function ai(fn) {
 
 // POST /api/admin/ai-coupons
 //   { action: 'settings' }                         -> paris autorisés et consignes enregistrés
-//   { action: 'start', bets, instructions, categories, footballKey } -> lance l'IA, renvoie { draftId }
+//   { action: 'start', bets, instructions, categories, montante?, footballKey } -> lance l'IA, renvoie { draftId }
+//     montante = { day, target, challenge } : un coupon pour un jour du Défi Montant
 //   { action: 'check', draftId }                   -> { status: running | ready | failed, error, coupons }
-//   { action: 'latest' }                           -> dernier brouillon non publié (ou rien)
+//   { action: 'latest', montante? }                -> dernier brouillon non publié (ou rien)
 //   { action: 'published', draftId }               -> marque le brouillon comme publié
 export const POST = route(async (request) => {
   const admin = await requireAdmin(request);
@@ -48,8 +49,11 @@ export const POST = route(async (request) => {
       const bets = String(body.bets ?? '').trim().slice(0, 3000) || DEFAULT_BETS;
       const instructions = String(body.instructions ?? '').trim().slice(0, 3000);
       const categories = pickCategories(body.categories);
-      const running = await drafts.where('status', '==', 'running').limit(1).get();
-      const recent = running.docs.find((d) => Date.now() - (d.get('createdAt')?.toMillis?.() ?? 0) < 15 * 60_000);
+      // Montante (Défi Montant) : un seul coupon, pour un jour, à la cote visée.
+      const montante = pickMontante(body.montante);
+      const running = await drafts.where('status', '==', 'running').limit(10).get();
+      const recent = running.docs.find((d) => Date.now() - (d.get('createdAt')?.toMillis?.() ?? 0) < 15 * 60_000
+        && (pickMontante(d.get('montante'))?.category ?? null) === (montante?.category ?? null));
       if (recent) return json({ draftId: recent.id, alreadyRunning: true });
 
       // Clé football-data : celle de Vercel si elle existe, sinon celle de l'app admin.
@@ -59,7 +63,7 @@ export const POST = route(async (request) => {
         throw new HttpError(422, "Aucun match à venir dans les 7 prochains jours (compétitions de football-data.org). "
           + 'Réessayez un jour de championnat.');
       }
-      const responseId = await ai(() => startGeneration({ fixtures, bets, instructions, categories }));
+      const responseId = await ai(() => startGeneration({ fixtures, bets, instructions, categories, montante }));
       const ref = drafts.doc();
       await ref.set({
         status: 'running',
@@ -69,10 +73,12 @@ export const POST = route(async (request) => {
         bets,
         instructions,
         categories,
+        montante,
         createdBy: admin.uid,
         createdAt: FieldValue.serverTimestamp(),
       });
-      await settings.set({ bets, betsVersion: BETS_VERSION, instructions, categories, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      await settings.set({
+        bets, betsVersion: BETS_VERSION, instructions, ...(montante ? {} : { categories }), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
       return json({ draftId: ref.id });
     }
 
@@ -85,7 +91,7 @@ export const POST = route(async (request) => {
         return json({ status: draft.status, error: draft.error ?? null, coupons: draft.coupons ?? [] });
       }
 
-      const result = await ai(() => checkGeneration(draft.responseId, draft.fixtures ?? [], pickCategories(draft.categories)));
+      const result = await ai(() => checkGeneration(draft.responseId, draft.fixtures ?? [], draftCategories(draft)));
       if (result.status === 'running') return json({ status: 'running' });
       if (result.status === 'failed') {
         await ref.update({ status: 'failed', error: result.error });
@@ -102,10 +108,14 @@ export const POST = route(async (request) => {
     }
 
     case 'latest': {
-      const last = await drafts.orderBy('createdAt', 'desc').limit(1).get();
-      const doc = last.docs[0];
+      // Écran normal : dernier brouillon hors montante ; montante : celui de ce jour.
+      const wanted = pickMontante(body.montante)?.category ?? null;
+      const last = await drafts.orderBy('createdAt', 'desc').limit(10).get();
+      const doc = last.docs.find((d) => (pickMontante(d.get('montante'))?.category ?? null) === wanted);
       if (!doc || !['running', 'ready'].includes(doc.get('status'))) return json({ draftId: null });
-      return json({ draftId: doc.id, status: doc.get('status'), coupons: doc.get('coupons') ?? [] });
+      return json({
+        draftId: doc.id, status: doc.get('status'), coupons: doc.get('coupons') ?? [], montante: doc.get('montante') ?? null,
+      });
     }
 
     case 'published': {

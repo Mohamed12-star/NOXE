@@ -99,3 +99,46 @@ test('les nouveaux paris (corners, cartons, 12 + BTTS) complètent une liste enr
   assert.match(DEFAULT_BETS, /Corners 1re mi-temps/);
   assert.match(DEFAULT_BETS, /Double chance 12 \+ les deux équipes marquent/);
 });
+
+test('montante : un seul coupon, au jour et à la cote visée, analyses gardées', async () => {
+  const { pickMontante, draftCategories, montanteCategory } = await import('../lib/ai.js');
+  assert.equal(pickMontante({ day: 0, target: 1.5 }), null);
+  assert.equal(pickMontante({ day: 3, target: 9 }), null);
+  const m = pickMontante({ day: 3, target: '1,5' });
+  assert.deepEqual(m, { day: 3, target: 1.5, challenge: 'recent', category: 'MONTANT-recent-J3' });
+  assert.equal(montanteCategory(2, 'history'), 'MONTANT-history-J2');
+  assert.deepEqual(draftCategories({ montante: { day: 3, target: 2 }, categories: ['COTE 2+'] }), ['MONTANT-recent-J3']);
+  assert.deepEqual(draftCategories({ categories: ['COTE 2+'] }), ['COTE 2+']);
+
+  const fixtures = [{ id: 1, day: '2026-12-27', kickoff: '15:00', league: 'L', home: 'A', away: 'B' }];
+  const { user } = buildPrompt({ fixtures, categories: [m.category], montante: m });
+  assert.match(user, /MONTANTE — JOUR 3/);
+  assert.match(user, /1,50/);
+  assert.doesNotMatch(user, /CATÉGORIES À REMPLIR/);
+  assert.match(user, /MÉTHODE D'ANALYSE/);
+
+  const out = buildCoupons({ coupons: [
+    { category: 'MONTANT-recent-J3', picks: [{ matchId: 1, prediction: 'Plus de 1,5 buts', odds: 1.5, analysis: 'Solide.', confidence: 5, alternative: 'Double chance 1X' }] },
+    { category: 'COTE 2+', picks: [{ matchId: 1, prediction: 'X', odds: 2, analysis: '', confidence: 3, alternative: '' }] },
+  ] }, fixtures, [m.category]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].category, 'MONTANT-recent-J3');
+  assert.equal(out[0].vip, true);
+  assert.equal(out[0].matches[0].analysis, 'Solide.');
+});
+
+test('nouveaux paris et bilans domicile / extérieur dans la consigne', async () => {
+  const { DEFAULT_BETS, BETS_VERSION, mergeExtraBets } = await import('../lib/ai.js');
+  assert.equal(BETS_VERSION, 3);
+  for (const b of ['Au moins une équipe marque plus de 1,5 buts', 'Plus de 1,5 buts + les deux équipes marquent',
+    'Victoire domicile (1) + les deux équipes marquent', "L'équipe à domicile gagne au moins une mi-temps"]) {
+    assert.ok(DEFAULT_BETS.includes(b), b);
+    assert.ok(mergeExtraBets('Match nul (X)').includes(b), b);
+  }
+  const fixtures = [{ id: 1, day: '2026-12-27', kickoff: '15:00', league: 'L', home: 'A', away: 'B',
+    homeStanding: '1e/20', awayStanding: '18e/20', homeAtHome: '8 matchs, 7V', awayAway: '8 matchs, 1V' }];
+  const { user } = buildPrompt({ fixtures, categories: ['COTE 50+ VIP'] });
+  assert.match(user, /A à domicile : 8 matchs, 7V/);
+  assert.match(user, /B à l'extérieur : 8 matchs, 1V/);
+  assert.match(user, /8 à 12 matchs/);
+});

@@ -14,13 +14,30 @@ import '../widgets/rtl_icons.dart';
 
 /// Paris proposés en un toucher dans le formulaire (mêmes mots que l'agent IA).
 const kQuickBets = [
-  'Victoire domicile (1)', 'Match nul (X)', 'Victoire extérieur (2)',
-  'Double chance 1X', 'Double chance X2', 'Double chance 12',
-  'Plus de 1,5 buts', 'Plus de 2,5 buts', 'Moins de 3,5 buts',
-  'Les deux équipes marquent', 'Double chance 12 + les deux équipes marquent',
-  'Corners 1re mi-temps : plus de 3,5', 'Corners 1re mi-temps : plus de 4,5',
-  'Corners (match) : plus de 8,5', 'Corners (match) : plus de 9,5',
-  'Cartons : plus de 3,5', 'Cartons : plus de 4,5',
+  'Victoire domicile (1)',
+  'Match nul (X)',
+  'Victoire extérieur (2)',
+  'Double chance 1X',
+  'Double chance X2',
+  'Double chance 12',
+  'Plus de 1,5 buts',
+  'Plus de 2,5 buts',
+  'Moins de 3,5 buts',
+  'Les deux équipes marquent',
+  'Double chance 12 + les deux équipes marquent',
+  'Corners 1re mi-temps : plus de 3,5',
+  'Corners 1re mi-temps : plus de 4,5',
+  'Corners (match) : plus de 8,5',
+  'Corners (match) : plus de 9,5',
+  'Cartons : plus de 3,5',
+  'Cartons : plus de 4,5',
+  'Au moins une équipe marque plus de 1,5 buts',
+  'Plus de 1,5 buts + les deux équipes marquent',
+  'Plus de 2,5 buts + les deux équipes marquent',
+  'Victoire domicile (1) + les deux équipes marquent',
+  'Victoire extérieur (2) + les deux équipes marquent',
+  "L'équipe à domicile gagne au moins une mi-temps",
+  "L'équipe à l'extérieur gagne au moins une mi-temps",
 ];
 
 /// Admin tool: add coupons to a category, set their result, delete them.
@@ -582,7 +599,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.of(context).maybePop(),
-                      icon: Icon(backIconFor(context), size: 18),
+                      icon: Icon(backIconFor(context), size: 24),
                       color: AppColors.textDark,
                     ),
                     Expanded(
@@ -787,7 +804,10 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                 const SizedBox(height: 12),
                 _field(_prediction, 'Pronostic (ex: Plus de 1.5 buts)'),
                 const SizedBox(height: 6),
-                Text('Touchez un pari pour le remplir :', style: AppTextStyles.chip.copyWith(color: AppColors.textGrey)),
+                Text(
+                  'Touchez un pari pour le remplir :',
+                  style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
+                ),
                 const SizedBox(height: 4),
                 Wrap(
                   spacing: 6,

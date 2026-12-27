@@ -126,7 +126,7 @@ class _Header extends StatelessWidget {
         children: [
           IconButton(
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(backIconFor(context), size: 18),
+            icon: Icon(backIconFor(context), size: 24),
             color: AppColors.textDark,
           ),
           Expanded(
