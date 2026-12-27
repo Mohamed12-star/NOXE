@@ -5,6 +5,7 @@ import '../services/casino_repository.dart';
 import '../theme/app_theme.dart';
 import 'admin_casino_dashboard_screen.dart';
 import 'admin_casino_data_screen.dart';
+import '../widgets/push_once.dart';
 
 /// Admin : bookmakers de la section Casino (VIP), leurs jeux, et pour chaque
 /// jeu ses données observées et son moteur mathématique.
@@ -28,13 +29,13 @@ class AdminCasinoScreen extends StatelessWidget {
                 tooltip: 'Tableau de bord des jeux',
                 icon: const Icon(Icons.dashboard_rounded),
                 onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminCasinoDashboardScreen())),
+                    pushOnce(context, MaterialPageRoute(builder: (_) => const AdminCasinoDashboardScreen())),
               ),
               IconButton(
                 tooltip: 'Analyses et performances',
                 icon: const Icon(Icons.query_stats_rounded),
                 onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminCasinoAnalysesScreen())),
+                    pushOnce(context, MaterialPageRoute(builder: (_) => const AdminCasinoAnalysesScreen())),
               ),
             ],
           ),
@@ -76,8 +77,7 @@ class AdminCasinoScreen extends StatelessWidget {
                             '${list[i].promoCode.isEmpty ? '' : ' • code ${list[i].promoCode}'}',
                           ),
                           onTap: () =>
-                              Navigator.of(context)
-                                  .push(MaterialPageRoute(builder: (_) => _AdminGamesScreen(index: i))),
+                              pushOnce(context, MaterialPageRoute(builder: (_) => _AdminGamesScreen(index: i))),
                           trailing: PopupMenuButton<String>(
                             onSelected: (action) async {
                               if (action == 'edit') {
@@ -261,7 +261,8 @@ class _AdminGamesScreen extends StatelessWidget {
                               IconButton(
                                 tooltip: 'Données et analyse',
                                 icon: const Icon(Icons.query_stats_rounded, color: Color(0xFF7C4DFF)),
-                                onPressed: () => Navigator.of(context).push(
+                                onPressed: () => pushOnce(
+                                  context,
                                   MaterialPageRoute(
                                     builder: (_) => AdminCasinoDataScreen(bookmaker: b, game: b.games[i]),
                                   ),

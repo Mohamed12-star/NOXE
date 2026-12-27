@@ -9,6 +9,7 @@ import '../widgets/challenge_day_card.dart';
 import '../widgets/challenge_overview_card.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/rtl_icons.dart';
+import '../widgets/push_once.dart';
 
 /// "DÉFI MONTANT" — a stake-growth challenge screen.
 ///
@@ -86,7 +87,8 @@ class _MontantChallengeScreenState extends State<MontantChallengeScreen> {
                             .map(
                               (day) => GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: () => Navigator.of(context).push(
+                                onTap: () => pushOnce(
+                                  context,
                                   MaterialPageRoute(
                                     builder: (_) => ChallengeDayScreen(
                                       dayNumber: day.dayNumber,

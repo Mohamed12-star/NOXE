@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/casino_analysis_view.dart';
 import '../widgets/casino_sheet_view.dart';
 import 'admin_casino_data_screen.dart';
+import '../widgets/push_once.dart';
 
 /// Une ligne du tableau de bord : un jeu chez un bookmaker.
 class DashboardEntry {
@@ -37,15 +38,15 @@ class DashboardEntry {
 
 /// Construit les lignes (fonction pure : testée sans Firestore).
 List<DashboardEntry> buildDashboard(List<CasinoBookmaker> bookmakers, Map<String, Map<String, dynamic>> saved) => [
-      for (final b in bookmakers)
-        for (final g in b.games)
-          DashboardEntry(
-            b,
-            g,
-            sheetForGame(g.name),
-            CasinoGameSettings.fromJson(saved[casinoGameKey(b.name, g.name)], g.name),
-          ),
-    ];
+  for (final b in bookmakers)
+    for (final g in b.games)
+      DashboardEntry(
+        b,
+        g,
+        sheetForGame(g.name),
+        CasinoGameSettings.fromJson(saved[casinoGameKey(b.name, g.name)], g.name),
+      ),
+];
 
 enum DashboardFilter { all, crash, grid, mines, odds, none, unverified, hypotheses, issues }
 
@@ -173,17 +174,17 @@ class _Summary extends StatelessWidget {
     final ready = all.where((e) => e.settings.rulesReady).length;
     final sims = all.fold<int>(0, (a, e) => a + e.settings.labSimulations);
     Widget tile(String v, String l) => Container(
-          width: 150,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(v, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20)),
-              Text(l, style: const TextStyle(color: AppColors.textGrey, fontSize: 12)),
-            ],
-          ),
-        );
+      width: 150,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(v, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20)),
+          Text(l, style: const TextStyle(color: AppColors.textGrey, fontSize: 12)),
+        ],
+      ),
+    );
     return Wrap(
       spacing: 10,
       runSpacing: 10,
@@ -200,9 +201,8 @@ class _Summary extends StatelessWidget {
   }
 }
 
-String _compact(int n) => n >= 1000000
-    ? '${num2(n / 1e6, digits: 1)} M'
-    : (n >= 1000 ? '${num2(n / 1e3, digits: 0)} k' : '$n');
+String _compact(int n) =>
+    n >= 1000000 ? '${num2(n / 1e6, digits: 1)} M' : (n >= 1000 ? '${num2(n / 1e3, digits: 0)} k' : '$n');
 
 class DashboardTile extends StatelessWidget {
   final DashboardEntry entry;
@@ -220,8 +220,11 @@ class DashboardTile extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => AdminCasinoDataScreen(bookmaker: e.bookmaker, game: e.game)),
+        onTap: () => pushOnce(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AdminCasinoDataScreen(bookmaker: e.bookmaker, game: e.game),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -236,7 +239,10 @@ class DashboardTile extends StatelessWidget {
                     '${e.game.name} • ${e.bookmaker.name}',
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
-                  Text(rel.label, style: TextStyle(color: rel.color, fontWeight: FontWeight.w700, fontSize: 12)),
+                  Text(
+                    rel.label,
+                    style: TextStyle(color: rel.color, fontWeight: FontWeight.w700, fontSize: 12),
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
@@ -263,8 +269,7 @@ class DashboardTile extends StatelessWidget {
                       warn: errors + warnings > 0,
                     );
                   }(),
-                  if (s.labRuns > 0)
-                    _chip('${_compact(s.labSimulations)} simulées • ${s.lastLabMs ?? '—'} ms'),
+                  if (s.labRuns > 0) _chip('${_compact(s.labSimulations)} simulées • ${s.lastLabMs ?? '—'} ms'),
                 ],
               ),
               const SizedBox(height: 6),
@@ -285,11 +290,11 @@ class DashboardTile extends StatelessWidget {
   }
 
   Widget _chip(String t, {bool warn = false}) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: warn ? const Color(0x1AE8590C) : const Color(0xFFF3F0FF),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(t, style: TextStyle(fontSize: 12, color: warn ? const Color(0xFFE8590C) : AppColors.textDark)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: warn ? const Color(0x1AE8590C) : const Color(0xFFF3F0FF),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(t, style: TextStyle(fontSize: 12, color: warn ? const Color(0xFFE8590C) : AppColors.textDark)),
+  );
 }

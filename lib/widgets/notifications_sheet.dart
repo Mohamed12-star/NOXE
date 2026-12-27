@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/locale_controller.dart';
 import '../theme/app_theme.dart';
 import 'rtl_icons.dart';
+import 'push_once.dart';
 
 /// Notification center opened from the top bar's bell icon, shown full screen.
 ///
@@ -25,7 +26,7 @@ const List<_NotificationItem> _mockNotifications = [
 
 /// Opens the notifications as a full-screen page.
 Future<void> showNotificationsSheet(BuildContext context) {
-  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _NotificationsScreen()));
+  return pushOnce(context, MaterialPageRoute<void>(builder: (_) => const _NotificationsScreen()));
 }
 
 class _NotificationsScreen extends StatelessWidget {

@@ -69,9 +69,34 @@ class ImageLoader {
     return future;
   }
 
+  /// Sites de logos qui refusent l'appli web (pas d'en-tête CORS) : passés par
+  /// l'adresse de la PWA (réécritures de web/vercel.json). Sinon le logo
+  /// serait affiché en HTML par-dessus le dessin Flutter, ce qui ralentit
+  /// beaucoup les listes.
+  static const _proxied = {
+    'crests.football-data.org': 'fd',
+    'www.footylogos.com': 'footy',
+    'encrypted-tbn0.gstatic.com': 'tbn',
+  };
+
+  static Uri? webProxy(Uri? uri, {bool web = kIsWeb, Uri? base}) {
+    if (!web || uri == null) return uri;
+    final key = _proxied[uri.host];
+    if (key == null) return uri;
+    final origin = base ?? Uri.base;
+    if (origin.host == 'localhost' || origin.host.isEmpty) return uri;
+    return Uri(
+      scheme: origin.scheme,
+      host: origin.host,
+      port: origin.port,
+      path: '/logos/$key${uri.path}',
+      query: uri.hasQuery ? uri.query : null,
+    );
+  }
+
   static Future<LoadedImage> _fetch(String url) async {
     final fixed = normalize(url);
-    final uri = fixed.isEmpty ? null : Uri.tryParse(fixed);
+    final uri = fixed.isEmpty ? null : webProxy(Uri.tryParse(fixed));
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
       throw const ImageLoadException("Ce texte n'est pas un lien d'image.");
     }

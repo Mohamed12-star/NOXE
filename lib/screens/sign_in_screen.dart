@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/google_logo.dart';
 import '../widgets/web_image.dart';
 import 'admin_login_screen.dart';
+import '../widgets/push_once.dart';
 
 /// Shown before anything else in the app until the user signs in with
 /// Google — see [AuthController].
@@ -55,7 +56,7 @@ class SignInScreen extends StatelessWidget {
                         // Accès admin caché : appui long sur ce texte.
                         GestureDetector(
                           onLongPress: () =>
-                              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminLoginScreen())),
+                              pushOnce(context, MaterialPageRoute(builder: (_) => const AdminLoginScreen())),
                           child: Text(
                             tr('signIn_tagline'),
                             textAlign: TextAlign.center,

@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../widgets/logo_frame.dart';
 import '../widgets/remote_image.dart';
 import '../widgets/rtl_icons.dart';
+import '../widgets/push_once.dart';
 
 /// Paris proposés en un toucher dans le formulaire (mêmes mots que l'agent IA).
 const kQuickBets = [
@@ -620,8 +621,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                       title: const Text('Gérer le DÉFI MONTANT'),
                       subtitle: const Text('Mise, cote, objectif et résultats par jour'),
                       trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () =>
-                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminChallengeScreen())),
+                      onTap: () => pushOnce(context, MaterialPageRoute(builder: (_) => const AdminChallengeScreen())),
                     ),
                   ),
                   const SizedBox(height: 12),

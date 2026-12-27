@@ -6,6 +6,7 @@ import 'admin_ai_coupons_screen.dart';
 import 'admin_coupons_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/rtl_icons.dart';
+import '../widgets/push_once.dart';
 
 /// Admin tool: publish / edit the "Défi Montant" shown to all users.
 /// Two challenges: "RÉCENT" (en cours) and "HISTORIQUE" (terminé).
@@ -138,7 +139,8 @@ class _AdminChallengeScreenState extends State<AdminChallengeScreen> {
       });
       return;
     }
-    final total = await Navigator.of(context).push<double>(
+    final total = await pushOnce<double>(
+      context,
       MaterialPageRoute(
         builder: (_) => AdminAiCouponsScreen(
           montante: MontanteRequest(day: day, target: target, challenge: _id),
@@ -321,7 +323,8 @@ class _AdminChallengeScreenState extends State<AdminChallengeScreen> {
                       visualDensity: VisualDensity.compact,
                       tooltip: 'Coupons du jour ${i + 1}',
                       icon: const Icon(Icons.sports_soccer_rounded),
-                      onPressed: () => Navigator.of(context).push(
+                      onPressed: () => pushOnce(
+                        context,
                         MaterialPageRoute(
                           builder: (_) => AdminCouponsScreen(
                             fixedCategory: ChallengeRepository.dayCategory(_id, i + 1),

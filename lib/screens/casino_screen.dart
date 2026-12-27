@@ -7,6 +7,7 @@ import '../services/casino_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/casino_analysis_view.dart';
 import '../widgets/category_art.dart';
+import '../widgets/push_once.dart';
 
 const _responsible =
     'Les jeux de casino reposent sur le hasard : aucun gain n\'est garanti. '
@@ -71,8 +72,7 @@ class CasinoScreen extends StatelessWidget {
                     _BookmakerTile(
                       bookmaker: b,
                       onTap: () =>
-                          Navigator.of(context)
-                              .push(MaterialPageRoute(builder: (_) => CasinoGamesScreen(bookmaker: b))),
+                          pushOnce(context, MaterialPageRoute(builder: (_) => CasinoGamesScreen(bookmaker: b))),
                     ),
                 ],
               ),
@@ -173,7 +173,8 @@ class CasinoGamesScreen extends StatelessWidget {
                 for (final g in b.games)
                   _GameTile(
                     game: g,
-                    onTap: () => Navigator.of(context).push(
+                    onTap: () => pushOnce(
+                      context,
                       MaterialPageRoute(
                         builder: (_) => CasinoGameScreen(bookmaker: b, game: g),
                       ),
@@ -355,8 +356,13 @@ class N23CodeNotice extends StatelessWidget {
               TextSpan(
                 style: const TextStyle(color: Colors.white, height: 1.4, fontSize: 13.5),
                 children: [
-                  const TextSpan(text: 'Pronostics Casino N23 : uniquement pour nos abonnés. Ça passe seulement avec un compte '),
-                  TextSpan(text: b == null ? 'bookmaker' : b.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  const TextSpan(
+                    text: 'Pronostics Casino N23 : uniquement pour nos abonnés. Ça passe seulement avec un compte ',
+                  ),
+                  TextSpan(
+                    text: b == null ? 'bookmaker' : b.name,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
                   const TextSpan(text: ' créé avec le code promo '),
                   TextSpan(
                     text: code,

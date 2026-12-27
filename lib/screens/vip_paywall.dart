@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/deferred_screen.dart';
 import 'affiliate_screen.dart' deferred as affiliate;
 import 'vip_history_screen.dart';
+import '../widgets/push_once.dart';
 
 /// Shown in the VIP tab until the user activates a key (or an admin signs in).
 class VipPaywall extends StatefulWidget {
@@ -54,11 +55,7 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
     } on ApiException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Paiement indisponible pour le moment. Réessayez.'),
-        ),
-      );
+      messenger.showSnackBar(const SnackBar(content: Text('Paiement indisponible pour le moment. Réessayez.')));
     }
   }
 
@@ -113,9 +110,7 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _messageIsError =
-          result.status != RedeemStatus.success &&
-          result.status != RedeemStatus.restored;
+      _messageIsError = result.status != RedeemStatus.success && result.status != RedeemStatus.restored;
       switch (result.status) {
         case RedeemStatus.success:
           _message = 'VIP activé pour ${result.days} jours !';
@@ -126,7 +121,8 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
         case RedeemStatus.invalid:
           _message = 'Clé invalide. Vérifiez-la et réessayez.';
         case RedeemStatus.alreadyUsed:
-          _message = "Cette clé a déjà été activée sur un autre compte. Une clé ne peut être utilisée qu'une seule fois.";
+          _message =
+              "Cette clé a déjà été activée sur un autre compte. Une clé ne peut être utilisée qu'une seule fois.";
         case RedeemStatus.expired:
           _message = 'Cet abonnement est terminé. Prenez un nouvel abonnement.';
         case RedeemStatus.signedOut:
@@ -134,8 +130,7 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
         case RedeemStatus.network:
           _message = 'Pas de connexion internet. Réessayez.';
         case RedeemStatus.error:
-          _message =
-              "Activation impossible pour le moment. Réessayez plus tard.";
+          _message = "Activation impossible pour le moment. Réessayez plus tard.";
       }
     });
   }
@@ -152,32 +147,18 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
               child: Container(
                 width: 72,
                 height: 72,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.lock_rounded,
-                  size: 34,
-                  color: AppColors.primaryDark,
-                ),
+                decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.15), shape: BoxShape.circle),
+                child: const Icon(Icons.lock_rounded, size: 34, color: AppColors.primaryDark),
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              'ACCÈS VIP',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.screenTitle,
-            ),
+            Text('ACCÈS VIP', textAlign: TextAlign.center, style: AppTextStyles.screenTitle),
             const SizedBox(height: 8),
             Text(
               'Débloquez les catégories VIP : Cote 1,5+, Cote 2+, Cote 5+, '
               'Cote 50+ et le Défi Montant.',
               textAlign: TextAlign.center,
-              style: AppTextStyles.chip.copyWith(
-                color: AppColors.textGrey,
-                fontSize: 13,
-              ),
+              style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 13),
             ),
             const SizedBox(height: 22),
             ListenableBuilder(
@@ -185,12 +166,7 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
               builder: (context, _) => Column(
                 children: [
                   for (final plan in kVipPlans) ...[
-                    _PlanButton(
-                      plan: plan,
-                      onTap: paymentService.busy
-                          ? null
-                          : () => _openPayment(plan),
-                    ),
+                    _PlanButton(plan: plan, onTap: paymentService.busy ? null : () => _openPayment(plan)),
                     const SizedBox(height: 12),
                   ],
                 ],
@@ -199,30 +175,21 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
             Text(
               'Paiement sécurisé par SasPay : Orange Money, Moov, MTN, Wave, carte bancaire...',
               textAlign: TextAlign.center,
-              style: AppTextStyles.chip.copyWith(
-                color: AppColors.textGrey,
-                fontSize: 12,
-              ),
+              style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 12),
             ),
             if (_hasPending) ...[
               const SizedBox(height: 12),
               ElevatedButton.icon(
                 onPressed: _checking ? null : () => _checkPayment(),
                 icon: _checking
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text("J'ai payé : vérifier mon paiement"),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   backgroundColor: AppColors.success,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
               ),
             ],
@@ -239,32 +206,25 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
             ],
             const SizedBox(height: 12),
             TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
+              onPressed: () => pushOnce(
+                context,
                 MaterialPageRoute(
-                  builder: (_) => DeferredScreen(
-                    load: affiliate.loadLibrary,
-                    builder: () => affiliate.AffiliateScreen(),
-                  ),
+                  builder: (_) =>
+                      DeferredScreen(load: affiliate.loadLibrary, builder: () => affiliate.AffiliateScreen()),
                 ),
               ),
               icon: const Icon(Icons.card_giftcard_rounded, size: 18),
-              label: const Text(
-                'Un ami vous a invité ? Entrez son code de parrainage',
-              ),
+              label: const Text('Un ami vous a invité ? Entrez son code de parrainage'),
             ),
             const SizedBox(height: 4),
             OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const VipHistoryScreen()),
-              ),
+              onPressed: () => pushOnce(context, MaterialPageRoute(builder: (_) => const VipHistoryScreen())),
               icon: const Icon(Icons.history_rounded, size: 18),
               label: const Text("Voir l'historique VIP (gratuit)"),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 foregroundColor: AppColors.textDark,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
             ),
             const SizedBox(height: 8),
@@ -274,18 +234,12 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
               style: AppTextStyles.chip.copyWith(color: AppColors.textGrey),
             ),
             const SizedBox(height: 24),
-            Text(
-              "J'ai déjà une clé",
-              style: AppTextStyles.leagueName.copyWith(fontSize: 15),
-            ),
+            Text("J'ai déjà une clé", style: AppTextStyles.leagueName.copyWith(fontSize: 15)),
             const SizedBox(height: 4),
             Text(
               "La clé est liée à votre compte : votre abonnement vous suit sur tous "
               "vos téléphones dès que vous vous connectez.",
-              style: AppTextStyles.chip.copyWith(
-                color: AppColors.textGrey,
-                fontSize: 12,
-              ),
+              style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 12),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -317,18 +271,13 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 backgroundColor: AppColors.textDark,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               child: _busy
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
                   : const Text('Activer ma clé'),
             ),
@@ -337,10 +286,7 @@ class _VipPaywallState extends State<VipPaywall> with WidgetsBindingObserver {
               '18+ — Les pronostics sont donnés à titre indicatif et ne garantissent '
               'aucun gain. Jouez de manière responsable.',
               textAlign: TextAlign.center,
-              style: AppTextStyles.chip.copyWith(
-                color: AppColors.textGrey,
-                fontSize: 11,
-              ),
+              style: AppTextStyles.chip.copyWith(color: AppColors.textGrey, fontSize: 11),
             ),
           ],
         ),
@@ -362,10 +308,7 @@ class _PlanButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(18),
-        ),
+        decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(18)),
         child: Row(
           children: [
             Expanded(
@@ -374,27 +317,16 @@ class _PlanButton extends StatelessWidget {
                 children: [
                   Text(
                     plan.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                    ),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
                   ),
-                  Text(
-                    '${plan.days} jours',
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
-                  ),
+                  Text('${plan.days} jours', style: const TextStyle(color: Colors.white, fontSize: 12)),
                 ],
               ),
             ),
             if (plan.priceLabel.isNotEmpty)
               Text(
                 plan.priceLabel,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                ),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
               ),
             const SizedBox(width: 8),
             const Icon(Icons.north_east_rounded, color: Colors.white, size: 18),

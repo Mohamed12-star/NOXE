@@ -1,32 +1,91 @@
 {
   "rewrites": [
-    { "source": "/__/auth/:path*", "destination": "https://noxe-pronos.firebaseapp.com/__/auth/:path*" },
-    { "source": "/__/firebase/:path*", "destination": "https://noxe-pronos.firebaseapp.com/__/firebase/:path*" }
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://noxe-pronos.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://noxe-pronos.firebaseapp.com/__/firebase/:path*"
+    },
+    {
+      "source": "/logos/fd/:path*",
+      "destination": "https://crests.football-data.org/:path*"
+    },
+    {
+      "source": "/logos/footy/:path*",
+      "destination": "https://www.footylogos.com/:path*"
+    },
+    {
+      "source": "/logos/tbn/:path*",
+      "destination": "https://encrypted-tbn0.gstatic.com/:path*"
+    },
+    {
+      "source": "/logos/wiki/:path*",
+      "destination": "https://upload.wikimedia.org/:path*"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {
       "source": "/n23-pronos.apk",
       "headers": [
-        { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
-        { "key": "Content-Disposition", "value": "attachment; filename=\"N23-Pronos.apk\"" },
-        { "key": "Cache-Control", "value": "no-cache" }
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"N23-Pronos.apk\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
       ]
     },
     {
       "source": "/(sw.js|flutter_service_worker.js|flutter_bootstrap.js|index.html|manifest.json|version.json)",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     },
     {
       "source": "/(assets|icons|canvaskit)/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/logos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, s-maxage=2592000"
+        }
+      ]
     }
   ]
 }
