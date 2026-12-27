@@ -177,7 +177,6 @@ class _PicksFrame extends StatelessWidget {
   }
 }
 
-
 // ------------------------------------------------------------ quoi jouer (tirage unique)
 
 /// Une étape du coup à jouer : les choix possibles et celui retenu par N23.
@@ -228,7 +227,9 @@ PlayPlan? playPlanFor({
     final pick = rng.nextInt(n);
     return PlayPlan(
       title: 'GOBELET N23',
-      steps: [PlayStep('Gobelet', [for (var i = 1; i <= n; i++) '$i'], pick)],
+      steps: [
+        PlayStep('Gobelet', [for (var i = 1; i <= n; i++) '$i'], pick),
+      ],
       footer: balls > 1
           ? 'Mode « $balls balles » • choisissez le gobelet ${pick + 1}'
           : 'Choisissez le gobelet ${pick + 1}',
@@ -259,7 +260,9 @@ PlayPlan? playPlanFor({
       final t = leadingCount(label.replaceAll(RegExp(r'[^0-9]'), ''), 50);
       return PlayPlan(
         title: 'PARI N23',
-        steps: [PlayStep('Pari', const ['Sous', 'Au-dessus'], 0)],
+        steps: [
+          PlayStep('Pari', const ['Sous', 'Au-dessus'], 0),
+        ],
         footer: 'Réglez le seuil sur $t et misez « Sous »',
         note: 'Le dé est tiré au hasard : seul le seuil fixe vos chances.',
       );
@@ -317,7 +320,9 @@ class PlayPlanCard extends StatelessWidget {
                     ),
                   ),
                   for (var i = 0; i < st.options.length; i++)
-                    Expanded(child: _Choice(text: st.options[i], picked: i == st.chosen)),
+                    Expanded(
+                      child: _Choice(text: st.options[i], picked: i == st.chosen),
+                    ),
                 ],
               ),
             ),
@@ -370,7 +375,6 @@ class _Choice extends StatelessWidget {
     );
   }
 }
-
 
 // ------------------------------------------------------------ choix du mode
 
@@ -431,7 +435,10 @@ class ModeSelector extends StatelessWidget {
           ),
           if (recommended != null) ...[
             const SizedBox(height: 8),
-            const Text('« conseillé » = le mode le plus sûr selon N23', style: TextStyle(color: Colors.black45, fontSize: 11.5)),
+            const Text(
+              '« conseillé » = le mode le plus sûr selon N23',
+              style: TextStyle(color: Colors.black45, fontSize: 11.5),
+            ),
           ],
         ],
       ),
@@ -594,6 +601,7 @@ class _N23AccessGateState extends State<N23AccessGate> {
           ),
           const SizedBox(height: 6),
           GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _checked = !_checked),
             child: Row(
               children: [

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../data/coupons.dart';
 import '../models/match_model.dart';
+import '../widgets/remote_image.dart';
 
 /// Coupons published by the admin, stored in the Firestore `coupons`
 /// collection (everyone can read, only the admin can write).
@@ -84,6 +85,16 @@ class CouponsRepository extends ChangeNotifier {
     }
     _loaded = true;
     notifyListeners();
+    // Logos des pronostics du jour téléchargés à l'avance : la liste
+    // s'ouvre avec ses logos, sans attendre.
+    for (final list in _byCategory.values) {
+      for (final m in list) {
+        if (m.status != MatchResultStatus.pending) continue;
+        ImageLoader.prefetch(m.leagueLogoUrl);
+        ImageLoader.prefetch(m.homeTeam.logoUrl);
+        ImageLoader.prefetch(m.awayTeam.logoUrl);
+      }
+    }
   }
 
   /// Everything in a category (used by the admin screen).

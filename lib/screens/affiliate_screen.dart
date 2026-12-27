@@ -1253,6 +1253,7 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
     final selected = _method == code;
     final color = _operatorColor(label);
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: _busy ? null : () => setState(() => _method = code),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),

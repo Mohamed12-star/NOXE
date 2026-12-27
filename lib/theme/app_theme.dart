@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Centralized color palette for the pronostics app.
 class AppColors {
@@ -31,64 +30,64 @@ class AppColors {
   static const Color annoncesTab = Color(0xFF42A5F5);
 }
 
-/// Reusable text styles built on top of Google Fonts (Poppins).
+/// Reusable text styles in Poppins (bundled in assets/fonts).
 ///
 /// These are `static final` (computed once and cached) rather than `get`
 /// (recomputed on every access) — with dozens of Text widgets rebuilding
-/// per frame across the app, recreating a fresh [GoogleFonts.poppins] +
+/// per frame across the app, recreating a fresh
 /// [TextStyle] object for every single one of them on every rebuild is
 /// wasted work that adds up to visible jank, especially in Flutter's
 /// slower web debug mode.
 class AppTextStyles {
   AppTextStyles._();
 
-  static final TextStyle categoryTitle = GoogleFonts.poppins(
+  static final TextStyle categoryTitle = TextStyle(fontFamily: 'Poppins', 
     fontSize: 15,
     fontWeight: FontWeight.w700,
     color: AppColors.textDark,
     letterSpacing: 0.3,
   );
 
-  static final TextStyle screenTitle = GoogleFonts.poppins(
+  static final TextStyle screenTitle = TextStyle(fontFamily: 'Poppins', 
     fontSize: 20,
     fontWeight: FontWeight.w700,
     color: AppColors.textDark,
     letterSpacing: 0.2,
   );
 
-  static final TextStyle leagueName = GoogleFonts.poppins(
+  static final TextStyle leagueName = TextStyle(fontFamily: 'Poppins', 
     fontSize: 13,
     fontWeight: FontWeight.w700,
     color: AppColors.textDark,
   );
 
-  static final TextStyle teamName = GoogleFonts.poppins(
+  static final TextStyle teamName = TextStyle(fontFamily: 'Poppins', 
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textDark,
   );
 
-  static final TextStyle score = GoogleFonts.poppins(
+  static final TextStyle score = TextStyle(fontFamily: 'Poppins', 
     fontSize: 20,
     fontWeight: FontWeight.w700,
     color: AppColors.textDark,
   );
 
-  static final TextStyle predictionLabel = GoogleFonts.poppins(
+  static final TextStyle predictionLabel = TextStyle(fontFamily: 'Poppins', 
     fontSize: 13,
     fontWeight: FontWeight.w700,
     color: AppColors.textDark,
   );
 
-  static final TextStyle odds = GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white);
+  static final TextStyle odds = TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white);
 
-  static final TextStyle chip = GoogleFonts.poppins(
+  static final TextStyle chip = TextStyle(fontFamily: 'Poppins', 
     fontSize: 11,
     fontWeight: FontWeight.w600,
     color: AppColors.textDark,
   );
 
-  static final TextStyle bottomNav = GoogleFonts.poppins(
+  static final TextStyle bottomNav = TextStyle(fontFamily: 'Poppins', 
     fontSize: 13,
     fontWeight: FontWeight.w700,
     color: AppColors.textDark,
@@ -100,11 +99,11 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get light {
-    final base = ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary));
+    final base = ThemeData(useMaterial3: true, fontFamily: 'Poppins', colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary));
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.screenBackground,
-      textTheme: GoogleFonts.poppinsTextTheme(base.textTheme),
+      textTheme: base.textTheme.apply(fontFamily: 'Poppins'),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.screenBackground,
         elevation: 0,

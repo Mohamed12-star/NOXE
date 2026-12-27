@@ -30,6 +30,18 @@ class ImageLoader {
 
   static final Map<String, Future<LoadedImage>> _cache = {};
 
+  /// Logos déjà téléchargés : affichés tout de suite, sans repasser par
+  /// les initiales (plus d'image qui « disparaît puis revient »).
+  static final Map<String, LoadedImage> _ready = {};
+
+  static LoadedImage? ready(String url) => _ready[url];
+
+  /// Télécharge à l'avance (les erreurs sont ignorées).
+  static void prefetch(String url) {
+    if (url.isEmpty || _cache.containsKey(url)) return;
+    load(url).then<void>((_) {}, onError: (Object _) {});
+  }
+
   /// Cleans up a pasted link: adds https:// when missing and upgrades http://
   /// (Android blocks plain http). Returns '' when it can't be a link.
   static String normalize(String raw) {
@@ -49,7 +61,7 @@ class ImageLoader {
     _cache[url] = future;
     // A failed download isn't kept: it can be retried later.
     future.then<void>(
-      (_) {},
+      (image) => _ready[url] = image,
       onError: (Object _) {
         _cache.remove(url);
       },
@@ -142,6 +154,10 @@ class RemoteImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pixelRatio = MediaQuery.maybeOf(context)?.devicePixelRatio ?? 2;
+    final ready = ImageLoader.ready(url);
+    if (ready != null) {
+      return SizedBox(width: size, height: size, child: _show(ready, pixelRatio));
+    }
     return SizedBox(
       width: size,
       height: size,
@@ -166,26 +182,30 @@ class RemoteImage extends StatelessWidget {
           }
           final image = snapshot.data;
           if (image == null) return fallback;
-          if (image.isSvg) {
-            return SvgPicture.memory(
-              image.bytes,
-              width: size,
-              height: size,
-              fit: BoxFit.contain,
-              placeholderBuilder: (_) => fallback,
-              errorBuilder: (_, _, _) => _failed(),
-            );
-          }
-          return Image.memory(
-            image.bytes,
-            width: size,
-            height: size,
-            fit: BoxFit.contain,
-            cacheWidth: (size * pixelRatio).round().clamp(32, 600),
-            errorBuilder: (_, _, _) => _failed(),
-          );
+          return _show(image, pixelRatio);
         },
       ),
+    );
+  }
+
+  Widget _show(LoadedImage image, double pixelRatio) {
+    if (image.isSvg) {
+      return SvgPicture.memory(
+        image.bytes,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        placeholderBuilder: (_) => fallback,
+        errorBuilder: (_, _, _) => _failed(),
+      );
+    }
+    return Image.memory(
+      image.bytes,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      cacheWidth: (size * pixelRatio).round().clamp(32, 600),
+      errorBuilder: (_, _, _) => _failed(),
     );
   }
 }

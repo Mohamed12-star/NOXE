@@ -85,6 +85,7 @@ class _MontantChallengeScreenState extends State<MontantChallengeScreen> {
                         children: challenge.days
                             .map(
                               (day) => GestureDetector(
+                                behavior: HitTestBehavior.opaque,
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => ChallengeDayScreen(

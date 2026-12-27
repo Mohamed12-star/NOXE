@@ -46,6 +46,7 @@ class MainBottomNav extends StatelessWidget {
             final isActive = tab == selectedTab;
             return Expanded(
               child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => onTabSelected(tab),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),

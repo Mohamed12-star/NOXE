@@ -35,6 +35,15 @@ class RootScreen extends StatefulWidget {
 class _RootScreenState extends State<RootScreen> {
   MainTab _selectedTab = MainTab.gratuit;
 
+  /// Onglets déjà ouverts : les autres ne sont construits qu'au premier
+  /// toucher (démarrage plus léger, changement d'onglet plus rapide).
+  final Set<MainTab> _opened = {MainTab.gratuit};
+
+  void _select(MainTab tab) => setState(() {
+    _selectedTab = tab;
+    _opened.add(tab);
+  });
+
   static const List<MainTab> _tabOrder = MainTab.values;
 
   @override
@@ -69,7 +78,7 @@ class _RootScreenState extends State<RootScreen> {
     final tab = tabRequest.value;
     if (tab == null) return;
     tabRequest.value = null;
-    if (mounted) setState(() => _selectedTab = tab);
+    if (mounted) _select(tab);
   }
 
   @override
@@ -86,10 +95,20 @@ class _RootScreenState extends State<RootScreen> {
   // happens to touch them. Their State (scroll position, repository data,
   // etc.) is still preserved across these rebuilds since type+key match.
   List<Widget> _tabBodies() => [
-    MainMenuScreen(key: const ValueKey('gratuit'), categories: mockGratuitCategories),
-    CodePromoScreen(),
-    const _VipTab(),
-    AnnouncementsScreen(),
+    for (final tab in _tabOrder)
+      if (!_opened.contains(tab))
+        const SizedBox.shrink()
+      else
+        // Un onglet caché ne fait tourner aucune animation.
+        TickerMode(
+          enabled: tab == _selectedTab,
+          child: switch (tab) {
+            MainTab.gratuit => MainMenuScreen(key: const ValueKey('gratuit'), categories: mockGratuitCategories),
+            MainTab.codePromo => CodePromoScreen(),
+            MainTab.vip => const _VipTab(),
+            MainTab.annonces => AnnouncementsScreen(),
+          },
+        ),
   ];
 
   @override
@@ -103,7 +122,7 @@ class _RootScreenState extends State<RootScreen> {
       listenable: appLocale,
       builder: (context, _) {
         return Scaffold(
-          drawer: AppDrawer(onGoHome: () => setState(() => _selectedTab = MainTab.gratuit)),
+          drawer: AppDrawer(onGoHome: () => _select(MainTab.gratuit)),
           body: Column(
             children: [
               const _TopBar(),
@@ -115,7 +134,7 @@ class _RootScreenState extends State<RootScreen> {
           ),
           bottomNavigationBar: MainBottomNav(
             selectedTab: _selectedTab,
-            onTabSelected: (tab) => setState(() => _selectedTab = tab),
+            onTabSelected: _select,
           ),
         );
       },

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../auth/auth_controller.dart';
 import '../auth/user_role.dart';
@@ -65,7 +64,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                 foregroundColor: SocialFeedColors.onHeader,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 13),
+                                textStyle: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 13),
                               ),
                             ),
                           ),
@@ -124,7 +123,7 @@ class _SocialFeedHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Text(
         tr('announcements_header'),
-        style: GoogleFonts.poppins(color: SocialFeedColors.onHeader, fontSize: 22, fontWeight: FontWeight.w700),
+        style: TextStyle(fontFamily: 'Poppins', color: SocialFeedColors.onHeader, fontSize: 22, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -141,7 +140,7 @@ class _EmptyState extends StatelessWidget {
         child: Text(
           tr('announcements_empty'),
           textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(color: SocialFeedColors.textSecondary, fontSize: 13),
+          style: TextStyle(fontFamily: 'Poppins', color: SocialFeedColors.textSecondary, fontSize: 13),
         ),
       ),
     );
