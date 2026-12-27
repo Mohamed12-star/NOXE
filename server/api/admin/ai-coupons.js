@@ -1,5 +1,6 @@
 import { HttpError, json, readJson, requireAdmin, preflight, route } from '../../lib/http.js';
 import { db, FieldValue } from '../../lib/firebase.js';
+import { loadEspnToday, mergeFixtures } from '../../lib/espn.js';
 import {
   BETS_VERSION, CATEGORIES, checkGeneration, DEFAULT_BETS, fillMissingLogos, loadFixtures, mergeExtraBets, model,
   draftCategories, pickCategories, pickMontante, startGeneration,
@@ -58,7 +59,15 @@ export const POST = route(async (request) => {
 
       // Clé football-data : celle de Vercel si elle existe, sinon celle de l'app admin.
       const footballKey = process.env.FOOTBALL_DATA_API_KEY || String(body.footballKey ?? '').trim();
-      const fixtures = await ai(() => loadFixtures(footballKey));
+      // COTE 50+ : matchs d'aujourd'hui seulement, tous championnats (football-data + ESPN).
+      const wants50 = !montante && categories.includes('COTE 50+ VIP');
+      const now = new Date();
+      let fixtures = await ai(() => loadFixtures(footballKey, now, { todayOnly: wants50 }));
+      if (wants50) fixtures = mergeFixtures(fixtures, await loadEspnToday(now));
+      if (fixtures.length === 0 && wants50) {
+        throw new HttpError(422, "Plus aucun match à venir aujourd'hui. Créez le COTE 50+ demain matin, "
+          + 'quand la journée commence.');
+      }
       if (fixtures.length === 0) {
         throw new HttpError(422, "Aucun match à venir dans les 7 prochains jours (compétitions de football-data.org). "
           + 'Réessayez un jour de championnat.');
@@ -88,7 +97,7 @@ export const POST = route(async (request) => {
       if (!snap.exists) throw new HttpError(404, 'Brouillon introuvable.');
       const draft = snap.data();
       if (draft.status !== 'running') {
-        return json({ status: draft.status, error: draft.error ?? null, coupons: draft.coupons ?? [] });
+        return json({ status: draft.status, error: draft.error ?? null, coupons: draft.coupons ?? [], warning: draft.warning ?? null });
       }
 
       const result = await ai(() => checkGeneration(draft.responseId, draft.fixtures ?? [], draftCategories(draft)));
@@ -103,8 +112,9 @@ export const POST = route(async (request) => {
         return json({ status: 'failed', error });
       }
       const coupons = await fillMissingLogos(result.coupons);
-      await ref.update({ status: 'ready', coupons, usage: result.usage, readyAt: FieldValue.serverTimestamp() });
-      return json({ status: 'ready', coupons });
+      const warning = cote50Warning(draft, coupons);
+      await ref.update({ status: 'ready', coupons, warning, usage: result.usage, readyAt: FieldValue.serverTimestamp() });
+      return json({ status: 'ready', coupons, warning });
     }
 
     case 'latest': {
@@ -115,6 +125,7 @@ export const POST = route(async (request) => {
       if (!doc || !['running', 'ready'].includes(doc.get('status'))) return json({ draftId: null });
       return json({
         draftId: doc.id, status: doc.get('status'), coupons: doc.get('coupons') ?? [], montante: doc.get('montante') ?? null,
+        warning: doc.get('warning') ?? null,
       });
     }
 
@@ -130,3 +141,15 @@ export const POST = route(async (request) => {
 });
 
 export const OPTIONS = preflight;
+
+/** COTE 50+ demandé mais absent ou sous 50 : on le dit à l'admin. */
+function cote50Warning(draft, coupons) {
+  if (!(draft.categories ?? []).includes('COTE 50+ VIP') || draft.montante) return null;
+  const c = coupons.find((x) => x.category === 'COTE 50+ VIP');
+  const n = (draft.fixtures ?? []).length;
+  if (!c) return `COTE 50+ non créé : seulement ${n} matchs à venir aujourd'hui. `
+    + 'Relancez avec seulement « COTE 50+ VIP » coché, ou ajoutez des matchs à la main.';
+  if (c.totalOdds < 50) return `COTE 50+ à ${String(c.totalOdds).replace('.', ',')} seulement (${n} matchs aujourd'hui). `
+    + 'Ajoutez un match dans « Gérer les coupons » après publication, ou relancez.';
+  return null;
+}

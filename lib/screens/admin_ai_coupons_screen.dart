@@ -94,7 +94,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
       if (_draftId != null && latest['status'] == 'running') {
         _startRunning();
       } else if (_draftId != null && latest['status'] == 'ready') {
-        _setCoupons(latest['coupons']);
+        _setCoupons(latest['coupons'], warning: latest['warning'] as String?);
       } else {
         setState(() => _phase = _Phase.idle);
       }
@@ -161,7 +161,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
       if (status == 'running') return;
       _stopTimers();
       if (status == 'ready') {
-        _setCoupons(r['coupons']);
+        _setCoupons(r['coupons'], warning: r['warning'] as String?);
       } else {
         setState(() {
           _phase = _Phase.idle;
@@ -189,7 +189,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
     _startedAt = null;
   }
 
-  void _setCoupons(Object? raw) {
+  void _setCoupons(Object? raw, {String? warning}) {
     final list = (raw as List? ?? const [])
         .whereType<Map>()
         .map((c) => _DraftCoupon.fromJson(Map<String, dynamic>.from(c)))
@@ -198,7 +198,7 @@ class _AdminAiCouponsScreenState extends State<AdminAiCouponsScreen> {
     setState(() {
       _coupons = list;
       _phase = list.isEmpty ? _Phase.idle : _Phase.ready;
-      if (list.isEmpty) _error = 'Brouillon vide. Relancez la génération.';
+      _error = list.isEmpty ? 'Brouillon vide. Relancez la génération.' : warning;
     });
   }
 

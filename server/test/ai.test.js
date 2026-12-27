@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCoupons, buildPrompt, flagEmoji, flagImage, outputText } from '../lib/ai.js';
+import { buildCoupons, buildPrompt, flagEmoji, flagImage, loadFixtures, outputText } from '../lib/ai.js';
+import { loadEspnToday, mergeFixtures } from '../lib/espn.js';
 
 const fixtures = [
   { id: 1, league: 'Premier League', flagEmoji: 'E', leagueLogo: 'pl.png', kickoff: '15:00', home: 'Arsenal',
@@ -141,4 +142,45 @@ test('nouveaux paris et bilans domicile / extérieur dans la consigne', async ()
   assert.match(user, /A à domicile : 8 matchs, 7V/);
   assert.match(user, /B à l'extérieur : 8 matchs, 1V/);
   assert.match(user, /8 à 12 matchs/);
+});
+
+test('loadFixtures : todayOnly garde seulement les matchs du jour', async () => {
+  const m = (id, utcDate) => ({ id, utcDate, status: 'TIMED', competition: { code: 'PL', name: 'PL' },
+    homeTeam: { id: id * 10, shortName: `H${id}` }, awayTeam: { id: id * 10 + 1, shortName: `A${id}` } });
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => new Response(JSON.stringify(String(url).includes('/matches')
+    ? { matches: [m(3, '2026-12-28T15:00:00Z'), m(4, '2026-12-29T15:00:00Z')] } : { standings: [] }), { status: 200 });
+  try {
+    const now = new Date('2026-12-27T10:00:00Z');
+    assert.deepEqual((await loadFixtures('k', now)).map((f) => f.id), [3]);
+    assert.deepEqual(await loadFixtures('k', now, { todayOnly: true }), []);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test('loadEspnToday et mergeFixtures : matchs du jour de tous les championnats, sans doublon', async () => {
+  const ev = (id, date, state, home, away) => ({ id: String(id), date, status: { type: { state } },
+    competitions: [{ competitors: [
+      { homeAway: 'home', form: 'WWDLW', records: [{ type: 'total', summary: '6-7-4' }],
+        team: { shortDisplayName: home, logo: `${home}.png` } },
+      { homeAway: 'away', team: { shortDisplayName: away, logo: `${away}.png` } }] }] });
+  const boards = {
+    'eng.1': { leagues: [{ name: 'English Premier League', logos: [{ href: 'pl.png' }] }],
+      events: [ev(1, '2026-12-27T15:00Z', 'pre', 'Arsenal', 'Chelsea'), ev(2, '2026-12-27T09:00Z', 'post', 'A', 'B')] },
+    'ksa.1': { leagues: [{ name: 'Saudi Pro League' }],
+      events: [ev(3, '2026-12-27T17:00Z', 'pre', 'Al Nassr', 'Al Hilal'), ev(4, '2026-12-28T17:00Z', 'pre', 'X', 'Y')] },
+  };
+  const fetchImpl = async (url) => {
+    const slug = String(url).split('/soccer/')[1].split('/')[0];
+    return new Response(JSON.stringify(boards[slug] ?? {}), { status: 200 });
+  };
+  const espn = await loadEspnToday(new Date('2026-12-27T10:00:00Z'), { fetchImpl, leagues: ['eng.1', 'ksa.1'] });
+  assert.deepEqual(espn.map((f) => f.id), [1, 3]);
+  assert.equal(espn[0].league, 'English Premier League');
+  assert.equal(espn[0].homeStanding, '17 matchs, 6V 7N 4D, 25 pts, forme VVNDV');
+  const fd = [{ id: 99, kickoff: '15:00', home: 'Arsenal FC', away: 'Chelsea FC', league: 'Premier League' }];
+  const merged = mergeFixtures(fd, espn);
+  assert.deepEqual(merged.map((f) => f.id), [99, 3]);
+  assert.equal('utc' in merged[1], false);
 });

@@ -104,7 +104,7 @@ const ymd = (d) => d.toISOString().slice(0, 10);
 /** Prochaine journée (GMT) qui a des matchs pas encore commencés : aujourd'hui,
  *  sinon le premier jour suivant (7 jours max, ex. trêve de Noël), avec le
  *  classement des équipes. Chaque match porte sa date `day` (AAAA-MM-JJ). */
-export async function loadFixtures(key, now = new Date()) {
+export async function loadFixtures(key, now = new Date(), { todayOnly = false } = {}) {
   if (!key) {
     throw new AiError("Clé football-data.org absente : ajoutez-la dans « Gérer les coupons » (icône clé).", 'config');
   }
@@ -114,22 +114,25 @@ export async function loadFixtures(key, now = new Date()) {
   const upcoming = (data.matches ?? [])
     .filter((m) => ['SCHEDULED', 'TIMED'].includes(m.status))
     .filter((m) => m.utcDate && new Date(m.utcDate) > now);
-  const day = upcoming.map((m) => m.utcDate.slice(0, 10)).sort()[0];
+  // COTE 50+ : uniquement aujourd'hui ; sinon le premier jour qui a des matchs.
+  const day = todayOnly ? today : upcoming.map((m) => m.utcDate.slice(0, 10)).sort()[0];
   const fixtures = upcoming
     .filter((m) => m.utcDate.startsWith(day))
+    .sort((a, b) => a.utcDate.localeCompare(b.utcDate))
     .map((m) => {
       const d = new Date(m.utcDate);
+      const mday = m.utcDate.slice(0, 10);
       const flag = AREA_FLAGS[m.area?.code] ?? '';
       const time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
       return {
-        day,
+        day: mday,
         id: m.id,
         competitionCode: m.competition?.code ?? '',
         league: m.competition?.name ?? '',
         leagueLogo: m.competition?.emblem || m.area?.flag || '',
         flagEmoji: flagEmoji(flag),
         // Match d'un autre jour : la date devant l'heure (« 26/12 12:30 »).
-        kickoff: day === today ? time : `${day.slice(8, 10)}/${day.slice(5, 7)} ${time}`,
+        kickoff: mday === today ? time : `${mday.slice(8, 10)}/${mday.slice(5, 7)} ${time}`,
         home: m.homeTeam?.shortName || m.homeTeam?.name || '',
         away: m.awayTeam?.shortName || m.awayTeam?.name || '',
         homeId: m.homeTeam?.id,
@@ -138,8 +141,7 @@ export async function loadFixtures(key, now = new Date()) {
         awayLogo: m.awayTeam?.crest || '',
       };
     })
-    .filter((f) => f.home && f.away)
-    .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+    .filter((f) => f.home && f.away);
 
   // Classements (une requête par compétition ; l'offre gratuite en permet 10/min).
   const rows = new Map();
@@ -262,7 +264,9 @@ const METHOD = `MÉTHODE D'ANALYSE (obligatoire, match par match, avant de chois
    l'objectif) et la confiance doit refléter ta probabilité estimée (5 = plus de 80 %, 4 = 70-80 %, 3 = 60-70 %).`;
 
 export function buildPrompt({ now = new Date(), fixtures, bets, instructions, categories = CATEGORIES, montante = null }) {
-  const day = fixtures[0]?.day || ymd(now);
+  const first = fixtures[0]?.day || ymd(now);
+  const last = fixtures.at(-1)?.day || first;
+  const day = first === last ? first : `${first} au ${last}`;
   const system = [
     "Tu es l'analyste football de N23 Pronos, une app de pronostics pour l'Afrique de l'Ouest (heure GMT).",
     'Tu choisis les paris UNIQUEMENT parmi les matchs fournis, en te basant sur les données fournies '
@@ -291,7 +295,9 @@ ${montante ? montanteLines(montante) : `CATÉGORIES À REMPLIR (uniquement celle
 ${categoryLines(categories)}
 Les paris les plus sûrs (confiance la plus forte) vont en VIP. Évite de répéter un match ; s'il y a trop peu
 de matchs, un match peut revenir dans une autre catégorie avec un pari différent, et une catégorie impossible
-à remplir peut être omise.`}
+à remplir peut être omise.${categories.includes('COTE 50+ VIP') ? `
+COTE 50+ VIP : ne l'omets jamais. Il peut reprendre des matchs déjà utilisés dans les autres catégories.
+S'il y a moins de 8 matchs, prends-les tous (6 au minimum) avec des cotes de 1,50 à 2,30 pour atteindre 50.` : ''}`}
 CORNERS ET CARTONS : les données fournies n'en parlent pas. Ne les choisis que pour des équipes dont tu connais
 bien le style de jeu (équipes offensives qui centrent beaucoup, matchs à enjeu, derbys), avec une cote prudente
 et une confiance de 3 au maximum.
